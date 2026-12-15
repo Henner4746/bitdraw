@@ -13,8 +13,7 @@ Du stellst eine Frage, und die Antwort zeichnet sich vor deinen Augen: als 3D-Mo
 
 Pixel-Antwort ist eine Android-App. Den Bauplan jeder Zeichnung schreibt die KI Claude, gezeichnet wird auf dem Handy.
 
-> [!NOTE]
-> Version 0.9, noch nicht im Store. „Pixel-Antwort“ ist ein Arbeitsname. Für eigene Fragen brauchst du einen eigenen Claude-API-Schlüssel, und jede Frage kostet Geld. Beispiele und Mathe gehen ohne.
+> **Stand:** Version 0.9, noch nicht im Store. „Pixel-Antwort“ ist ein Arbeitsname. Für eigene Fragen brauchst du einen eigenen Claude-API-Schlüssel, und jede Frage kostet Geld. Beispiele und Mathe gehen ohne.
 
 ## So entsteht eine Antwort
 
