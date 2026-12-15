@@ -1,0 +1,22 @@
+{"kopf":{"art":"modell","welt":"feuer","titel":"Ein Windrad ist innen ein Kraftwerk","unter":"Gondel durchsichtig, nicht maßstäblich","kipp":-0.25,"wiegen":0.5,"breit":1,"hoch":1}}
+{"koerper":{"form":"kegel","pos":[0.1,0.3,0],"r":[0.11,0.6,0.11],"oben":0.6,"ton":"#dfe4e8","name":"Turm","info":"Ein hohles Rohr aus Stahl oder Beton, oft über 100 m hoch, innen mit Leiter oder Aufzug.","label":"Turm"}}
+{"koerper":{"form":"kasten","pos":[0.05,-0.45,0],"r":[0.45,0.16,0.18],"ton":"#eef1f3","glas":true,"name":"Gondel","info":"Das Maschinenhaus oben auf dem Turm, etwa so groß wie ein Bus."}}
+{"satz":"Oben in der Gondel dreht der Wind über eine Welle ein Getriebe und einen Generator."}
+{"koerper":{"form":"kugel","pos":[-0.52,-0.45,0],"r":[0.09,0.09,0.09],"ton":"#c9d1d6","name":"Nabe","info":"Hier sind die drei Rotorblätter befestigt."}}
+{"koerper":{"form":"rohr","pfad":[[-0.55,-0.45,0],[-0.55,-0.75,0],[-0.55,-0.98,0]],"r":0.04,"ton":"#f2f4f5","name":"Rotorblatt","info":"Der Wind drückt auf das gebogene Blatt wie auf einen Flugzeugflügel und dreht es.","label":"Rotorblatt"}}
+{"koerper":{"form":"rohr","pfad":[[-0.55,-0.45,0],[-0.55,-0.3,0.26],[-0.55,-0.18,0.46]],"r":0.04,"ton":"#f2f4f5","name":"Rotorblatt","info":"Drei Blätter laufen am ruhigsten."}}
+{"koerper":{"form":"rohr","pfad":[[-0.55,-0.45,0],[-0.55,-0.3,-0.26],[-0.55,-0.18,-0.46]],"r":0.04,"ton":"#f2f4f5","name":"Rotorblatt","info":"Drei Blätter laufen am ruhigsten."}}
+{"koerper":{"form":"zylinder","pos":[-0.3,-0.45,0],"r":[0.045,0.13,0.045],"achse":"x","ton":"#8fa3b0","name":"Hauptwelle","info":"Dicke Stahlachse, dreht sich langsam, etwa 10- bis 20-mal pro Minute.","label":"1 Welle"}}
+{"koerper":{"form":"kasten","pos":[-0.08,-0.45,0],"r":[0.1,0.1,0.11],"ton":"#4f7fa8","name":"Getriebe","info":"Übersetzt die langsame Drehung auf über 1000 Umdrehungen pro Minute.","label":"2 Getriebe"}}
+{"koerper":{"form":"zylinder","pos":[0.08,-0.45,0],"r":[0.022,0.06,0.022],"achse":"x","ton":"#8fa3b0","name":"Schnelle Welle","info":"Führt vom Getriebe zum Generator."}}
+{"koerper":{"form":"zylinder","pos":[0.26,-0.45,0],"r":[0.11,0.11,0.11],"achse":"x","ton":"#c0662f","name":"Generator","info":"Magnete drehen sich an Kupferspulen vorbei, so entsteht Strom.","label":"3 Generator"}}
+{"koerper":{"form":"ring","pos":[0.1,-0.29,0],"r":[0.05,0.13],"ton":"#6b7780","name":"Drehkranz","info":"Dreht die ganze Gondel, damit der Rotor immer in den Wind zeigt."}}
+{"koerper":{"form":"zylinder","pos":[0.4,-0.64,0],"r":[0.008,0.05,0.008],"ton":"#6b7780","name":"Windmesser-Mast","info":"Hält den Windmesser."}}
+{"koerper":{"form":"kugel","pos":[0.4,-0.7,0],"r":[0.03,0.02,0.03],"ton":"#e0b04a","name":"Windmesser","info":"Misst Windstärke und Richtung, danach steuert der Computer das Windrad."}}
+{"koerper":{"form":"rohr","pfad":[[0.26,-0.35,0.12],[0.14,-0.25,0.12],[0.12,0.3,0.12],[0.14,0.88,0.12]],"r":0.015,"ton":"#2b2b2b","name":"Stromkabel","info":"Leitet den Strom durch den Turm nach unten.","label":"4 Kabel"}}
+{"strom":{"pfad":[[0.26,-0.35,0.14],[0.14,-0.25,0.14],[0.12,0.3,0.14],[0.14,0.88,0.14],[0.4,0.88,0.14]],"ton":1,"name":"Strom","info":"Fließt von der Gondel hinunter zum Trafo."}}
+{"koerper":{"form":"kasten","pos":[0.48,0.84,0],"r":[0.09,0.08,0.09],"ton":"#5f8f3e","name":"Trafo","info":"Erhöht die Spannung, damit der Strom verlustarm ins Netz fließt.","label":"5 Trafo"}}
+{"satz":"Der Generator macht aus der Drehung Strom, wie ein Fahrraddynamo."}
+{"satz":"Ein Kabel bringt ihn durch den hohlen Turm nach unten ins Netz."}
+{"mehr":{"text":"Manche Windräder haben kein Getriebe: Dort sitzt ein sehr großer, ringförmiger Generator direkt an der Nabe. Außerdem gibt es Bremsen, Kühlung und Motoren, die die Blätter schräg stellen. Bei Sturm drehen sie die Blätter aus dem Wind."}}
+{"weiter":"Wie viel Strom macht ein Windrad?"}

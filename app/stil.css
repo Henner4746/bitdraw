@@ -1,0 +1,170 @@
+@font-face{font-family:Overpass;font-weight:300;src:url(fonts/overpass-latin-300-normal.woff2) format('woff2')}
+@font-face{font-family:Overpass;font-weight:400;src:url(fonts/overpass-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Overpass;font-weight:800;src:url(fonts/overpass-latin-800-normal.woff2) format('woff2')}
+/* Der Farbwechsel läuft in bedienung.js. Als CSS-Übergang auf Variablen lässt er ältere WebViews abstürzen, sobald das Eingabefeld den Fokus verliert. */
+:root{--grund:#080b20;--tinte:#eef0ff;--leise:#a3acd8;--flaeche:#171c40}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{font:400 17px/1.42 Overpass,sans-serif;background:radial-gradient(85% 42% at 50% 37%,color-mix(in srgb,var(--grund) 91%,var(--tinte-licht,#fff)),var(--grund));color:var(--tinte);-webkit-tap-highlight-color:transparent;caret-color:var(--akzent)}
+::selection{background:var(--akzent);color:var(--grund)}
+button,input{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--akzent);outline-offset:2px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+#rahmen{position:relative;height:100dvh;max-width:560px;margin:auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#schwarm{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+header,main,#eingabe{position:relative;pointer-events:none}
+header button,main button,#eingabe{pointer-events:auto}
+header{display:flex;padding:8px 10px;height:66px;flex:none}
+#update{align-self:center;min-height:44px;margin-left:10px;padding:0 18px;border-radius:22px;background:var(--akzent);color:var(--grund);font-weight:800;font-size:16px}
+#update{white-space:nowrap}
+[data-zustand=start] :is(#zurueck,#nochmal,#teilen){display:none}
+body:not([data-zustand=start]) #update{display:none}
+.punkteliste{padding-left:20px;display:grid;gap:6px}
+.wort{display:grid;justify-items:center;align-content:center;gap:1px;min-width:66px;height:52px;border-radius:16px;font-size:13px;line-height:1.1}
+.wort svg{width:22px;height:22px}
+.wort:active{background:var(--flaeche)}
+.luft{flex:1}
+.rund{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;transition:background .2s,opacity .2s}
+.rund:active{background:var(--flaeche)}
+@media(hover:hover){.rund:hover{background:var(--flaeche)}}
+[data-zustand=start] :is(#zurueck,#nochmal,#teilen),[data-zustand=denkt] :is(#nochmal,#teilen){visibility:hidden}
+
+main{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:0 20px;min-height:0}
+#start,#antwort{display:none}
+[data-zustand=start] #start{display:block}
+:is([data-zustand=denkt],[data-zustand=antwort]) #antwort{display:block}
+h1{font-size:31px;line-height:1.12;font-weight:800;letter-spacing:-.015em;text-wrap:pretty;max-width:12.4em;min-height:2.24em;display:flex;align-items:flex-end}
+#vorschlag{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:64px;margin-top:20px;padding:12px 18px;border-radius:20px;background:var(--flaeche);text-align:left;font-size:18px;line-height:1.25}
+#vorschlag svg{color:var(--akzent)}
+#vorschlag:active{transform:scale(.985)}
+#start{touch-action:pan-y;user-select:none;pointer-events:auto}
+#blaettern{display:flex;justify-content:space-between;align-items:center;margin:4px -8px 0}
+#punkte{display:flex;justify-content:center}
+#punkte button{width:34px;height:44px;display:grid;place-items:center}
+#punkte button::after{content:'';width:10px;height:10px;border-radius:5px;background:var(--leise);opacity:.6;transition:width .3s,opacity .3s,background .3s}
+#punkte [aria-current=true]::after{width:24px;background:var(--akzent);opacity:1}
+
+#hinweis{font-size:16px;color:var(--leise);height:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px;transition:opacity .4s}
+#satz{height:112px;line-height:1.3;text-wrap:pretty}
+#satz span{animation:ein .7s both}
+@keyframes ein{from{opacity:0}}
+.reihe{display:flex;align-items:center;gap:8px;height:54px;margin:8px 0 2px}
+.reihe button{min-height:48px;max-height:54px;padding:7px 16px;border-radius:16px;background:var(--flaeche);text-align:left;line-height:1.2;font-size:16px;text-wrap:balance}
+#weiter{flex:1}
+#mehr{flex:none;margin-left:auto;background:none!important;display:flex;align-items:center;gap:6px;padding-right:4px}
+#mehr svg{width:20px;height:20px}
+.laedt{color:var(--leise)}
+.laedt::after{content:'';animation:punkte 1.2s steps(4) infinite}
+@keyframes punkte{25%{content:'.'}50%{content:'..'}75%,to{content:'...'}}
+#zeiger{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;border:3px solid var(--grund);background:var(--akzent);opacity:0;pointer-events:none}
+.reihe button:empty,.reihe [hidden]{display:none}
+
+#eingabe{display:flex;align-items:center;flex:none;margin:12px;padding:6px;border-radius:28px;background:var(--flaeche)}
+#eingabe:focus-within{outline:2px solid var(--akzent)}
+#feld{flex:1;min-width:0;height:44px;padding:0 12px;outline:0}
+#feld::placeholder{color:var(--leise);opacity:1}
+#los,#mikro.hoert{background:var(--akzent);color:var(--grund)}
+#los:active{opacity:.8}
+#los .halt,[data-zustand=denkt] #feld:placeholder-shown~#los .pfeil{display:none}
+[data-zustand=denkt] #feld:placeholder-shown~#los .halt{display:block}
+
+#lupe{position:absolute;left:12px;right:12px;padding:14px 18px 16px;border-radius:20px;background:var(--flaeche);color:var(--tinte);border:1.5px solid color-mix(in srgb,var(--akzent) 75%,var(--flaeche));box-shadow:0 14px 34px color-mix(in srgb,#000 26%,transparent);pointer-events:none;opacity:0;transition:opacity .18s}
+#lupe.an{opacity:1}
+#lupe>*{display:block}
+#lupe small{font-size:15px;line-height:1.2}
+#lupe strong{font-size:26px;line-height:1.12;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#lupe span{font-size:15px;line-height:1.3;margin-top:4px}
+#lupe :empty{display:none}
+
+#blatt{position:absolute;inset:0;display:flex;align-items:flex-end;background:color-mix(in srgb,var(--grund) 72%,transparent)}
+#blatt[hidden]{display:none}
+.inhalt{width:100%;max-height:82%;overflow:auto;padding:22px 20px calc(24px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;outline:0;
+  /* Auch das Blatt besteht aus Teilchen: Druckpunkte, die nach unten ausdünnen */
+  background:linear-gradient(color-mix(in srgb,var(--flaeche) 0%,transparent),var(--flaeche) 15px) 0 0/100% 100% no-repeat,radial-gradient(circle,color-mix(in srgb,var(--akzent) 85%,var(--flaeche)) 1.5px,transparent 2px) 0 0/7px 7px,var(--flaeche);animation:hoch .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes hoch{from{transform:translateY(40%);opacity:0}}
+.kopf{display:flex;justify-content:space-between;align-items:center;margin-right:-10px}
+h2{font-size:22px;line-height:1.15;font-weight:800}
+#blatt-text{display:grid;gap:16px;padding-top:10px}
+#blatt-text p{max-width:65ch}
+#blatt-text a{color:inherit;text-underline-offset:3px}
+#blatt-text table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--leise);font-size:15px;padding-bottom:4px}
+td{padding:9px 0;border-top:1px solid color-mix(in srgb,var(--leise) 35%,transparent)}
+td:last-child{text-align:right;font-weight:800}
+.alt{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:10px 16px;border-radius:18px;background:color-mix(in srgb,var(--grund) 55%,transparent);text-align:left;line-height:1.25}
+.alt:has(img,.leer){padding:8px 14px 8px 8px}
+.alt:not(:has(img,.leer))::after{content:'';flex:none;margin-left:auto;width:9px;height:9px;border:solid var(--akzent);border-width:2px 2px 0 0;transform:rotate(45deg)}
+#blatt-text{--luecke:10px}
+.alt+.alt{margin-top:-6px}
+.alt img{border-radius:14px;flex:none}
+.haupt{min-height:52px;border-radius:16px;background:var(--akzent);color:var(--grund);font-weight:800}
+.vorschau{display:block;max-height:46vh;max-width:100%;margin:auto;border-radius:16px;border:1px solid color-mix(in srgb,var(--leise) 35%,transparent)}
+.klein{font-size:15px;color:var(--leise)}
+
+h3{font-size:17px;font-weight:800;margin-bottom:8px}
+#blatt-text section{display:grid;gap:10px}
+#blatt-text h3{margin:0}
+.wahl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.wahl button{min-height:48px;padding:8px 6px;border-radius:14px;background:color-mix(in srgb,var(--grund) 55%,transparent);font-size:16px;line-height:1.15}
+.wahl small{display:block;font-size:13px;margin-top:3px;text-wrap:balance}
+.wahl [aria-checked=true]{background:var(--tinte);color:var(--grund);font-weight:800}
+.wahl [aria-checked=true] small{font-weight:400}
+label{display:grid;gap:4px;font-size:15px;color:var(--leise)}
+label input{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--leise) 45%,transparent);min-height:48px;padding:0 14px;border-radius:14px;background:color-mix(in srgb,var(--grund) 55%,transparent);color:var(--tinte);font-size:17px}
+label input::placeholder{color:var(--leise);opacity:.85}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.zwei button{min-height:48px;border-radius:14px;background:color-mix(in srgb,var(--grund) 55%,transparent)}
+.meldung{padding:12px 16px;border-radius:14px;background:var(--tinte);color:var(--grund)}
+#modus{height:44px;padding:0 13px;border-radius:22px;font-size:15px;background:color-mix(in srgb,var(--grund) 55%,transparent);flex:none}
+[hidden]{display:none!important}
+
+#rahmen{overflow:clip}
+#ohne{margin-top:12px;font-size:16px;color:var(--leise)}
+#ohne button{padding:0;min-height:44px;margin:-11px 0;color:var(--tinte);text-decoration:underline;text-underline-offset:3px}
+#quelle{position:relative;display:block;font-size:16px;line-height:23px;height:23px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--leise);text-underline-offset:3px;pointer-events:auto}
+#quelle:not([hidden]){margin:-11px 0 -5px;padding:11px 0;height:45px}
+#quelle:not([hidden])~#satz{position:relative}
+#satz small{display:block;font-size:15px;color:var(--leise);margin-top:4px}
+#dok{box-shadow:inset 0 0 0 2px var(--akzent);font-weight:800}
+#los b{display:none;font-weight:800;font-size:16px}
+#feld:not(:placeholder-shown)~#mikro{display:none}
+#feld:not(:placeholder-shown)~#los{width:auto;border-radius:22px;padding:0 12px 0 16px;grid-auto-flow:column;gap:4px}
+#feld:not(:placeholder-shown)~#los b{display:block}
+[data-laeuft] #feld:placeholder-shown~#los .pfeil{display:none}
+[data-laeuft] #feld:placeholder-shown~#los .halt{display:block}
+#lupe.an{pointer-events:auto}
+.alt span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.alt em{display:block;font-style:normal;font-size:15px;color:var(--leise)}
+.alt .leer{width:64px;height:64px;border-radius:14px;flex:none;background:color-mix(in srgb,var(--grund) 55%,transparent);display:grid;place-items:center}
+summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:800;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'';width:10px;height:10px;margin-right:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+details[open] summary::after{transform:rotate(225deg)}
+details>div{display:grid;gap:16px;padding:6px 0 4px}
+.schritte{padding-left:22px;display:grid;gap:8px}
+.schritte li::marker{font-weight:800}
+.dokument{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--grund) 55%,transparent);user-select:text;-webkit-user-select:text}
+.dokument.code{white-space:pre;overflow-x:auto;font:14px/1.5 ui-monospace,monospace;tab-size:4}
+.knopf2{min-height:52px;padding:8px 16px;border-radius:16px;background:color-mix(in srgb,var(--grund) 55%,transparent);text-align:left;line-height:1.25}
+.knopf2 small{display:block;font-size:15px;color:var(--leise)}
+.knopf2{font-weight:800}.knopf2 small{font-weight:400}
+.knopf2[aria-pressed=true]{background:var(--tinte);color:var(--grund)}
+.knopf2[aria-pressed=true] small{color:inherit}
+@media(max-width:379px){.wort{min-width:60px}header{padding:8px 6px}}
+
+@media(max-height:700px){h1{font-size:26px}#satz{height:105px;font-size:16px}#hinweis{margin-bottom:2px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#balken{position:absolute;left:20px;right:20px;height:4px;margin-top:-72px;border-radius:2px;background:var(--flaeche);overflow:hidden;opacity:0;transition:opacity .3s}
+#balken::after{content:'';position:absolute;inset:0;border-radius:2px;background:var(--akzent);transform:scaleX(0);transform-origin:left}
+[data-zustand=denkt][data-laeuft] #balken{opacity:1}
+[data-zustand=denkt][data-laeuft] #balken::after{transform:scaleX(.93);transition:transform var(--dauer,14s) cubic-bezier(.15,.55,.45,1)}
+@media(prefers-reduced-motion:reduce){#balken{display:none}}
+@media(max-height:560px){[data-zustand=start] #schwarm{opacity:.22}#blaettern,#ohne{display:none!important}}
+
+/* Auf der Antwort führt die Zeichnung: Die Leiste tritt zurück, die Wörter bleiben lesbar */
+body:not([data-zustand=start]) header .wort{opacity:.74}
+#eingabe{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tinte) 9%,transparent)}
+#schwarm{transition:opacity .25s}

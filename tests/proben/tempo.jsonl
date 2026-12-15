@@ -1,0 +1,11 @@
+{"kopf":{"art":"balken","welt":"halbton","titel":"Der Wanderfalke schlägt alle","unter":"Höchsttempo in km/h, teils geschätzt","max":400,"anzahl":6}}
+{"balken":{"name":"Wanderfalke","wert":389,"anzeige":"389","gross":"bis 389 km/h","info":"Nur im Sturzflug, wenn er mit angelegten Flügeln auf Beute herabstürzt.","ton":1}}
+{"satz":"Der Wanderfalke schafft im Sturzflug bis zu 389 km/h."}
+{"balken":{"name":"Steinadler","wert":240,"anzeige":"etwa 240","gross":"etwa 240 km/h","info":"Auch dieser Wert gilt für den Sturzflug, nicht für normales Fliegen.","ton":0}}
+{"balken":{"name":"Gepard","wert":120,"anzeige":"etwa 120","gross":"etwa 110 bis 120 km/h","info":"Das schnellste Landtier. Er hält das Tempo nur ganz kurz durch.","ton":2}}
+{"satz":"An Land gewinnt der Gepard, aber nur auf kurzer Strecke."}
+{"balken":{"name":"Gabelbock","wert":88.5,"anzeige":"etwa 88","gross":"etwa 88 km/h","info":"Er ähnelt einer Antilope, lebt in Nordamerika und ist sehr ausdauernd.","ton":0}}
+{"balken":{"name":"Mensch","wert":44,"anzeige":"etwa 44","gross":"etwa 44 km/h","info":"Zum Vergleich: Usain Bolt auf dem schnellsten Stück seines Weltrekords.","ton":3}}
+{"balken":{"name":"Fächerfisch","wert":30,"anzeige":"etwa 30","gross":"etwa 30 km/h","info":"Oft liest man 110 km/h. Eine Studie von 2016 kam auf viel weniger.","ton":0}}
+{"mehr":{"text":"Tempo bei wilden Tieren ist schwer zu messen, darum nennen Quellen verschiedene Werte. Beim Gepard reichen sie von etwa 103 bis 120 km/h. Im Sturzflug hilft den Vögeln die Schwerkraft, geradeaus fliegen sie viel langsamer. Der Wert zum Fächerfisch steht bei Live Science.","kopf":"Schnellste nach Lebensraum","werte":[["Luft","Wanderfalke, 389 km/h"],["Land","Gepard, etwa 120 km/h"],["Wasser","umstritten"]],"quelle":["Wikipedia: Fastest animals","https://wikipedia.com/wiki/Fastest_animal"]}}
+{"weiter":"Warum ist der Gepard so schnell?"}

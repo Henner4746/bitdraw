@@ -1,0 +1,14 @@
+{"kopf":{"art":"modell","welt":"galaxie","titel":"Raketen drücken heißes Gas nach unten","unter":"nicht maßstäblich","kipp":-0.2,"wiegen":0.4,"breit":0.7,"hoch":1}}
+{"koerper":{"form":"zylinder","pos":[0,0.05,0],"r":[0.14,0.5,0.14],"ton":"#e8e8ee","name":"Rumpf mit Tanks","info":"Innen liegen Treibstoff und Sauerstoff, die meiste Masse der Rakete.","label":"Tanks"}}
+{"satz":"Die Rakete verbrennt Treibstoff und stößt das heiße Gas mit großer Wucht nach unten aus."}
+{"koerper":{"form":"kegel","pos":[0,-0.6,0],"r":[0.14,0.15,0.14],"ton":"#d04a3a","name":"Spitze mit Nutzlast","info":"Hier sitzt die Fracht, etwa ein Satellit oder eine Kapsel.","label":"Nutzlast"}}
+{"koerper":{"form":"kegel","pos":[0,0.62,0],"r":[0.12,0.08,0.12],"oben":0.6,"ton":"#6f7d8a","name":"Triebwerk","info":"In der Brennkammer verbrennt der Treibstoff, die Düse lenkt das Gas nach unten.","label":"Triebwerk"}}
+{"koerper":{"form":"kegel","pos":[-0.18,0.45,0],"r":[0.06,0.12,0.02],"ton":"#d04a3a","name":"Flosse","info":"Hilft, in der Luft stabil zu fliegen."}}
+{"koerper":{"form":"kegel","pos":[0.18,0.45,0],"r":[0.06,0.12,0.02],"ton":"#d04a3a","name":"Flosse","info":"Hilft, in der Luft stabil zu fliegen."}}
+{"koerper":{"form":"kegel","pos":[0,0.85,0],"r":[0.1,0.18,0.1],"dreh":3.14,"ton":"#ffa630","name":"Abgasstrahl","info":"Das Gas wird nach unten gedrückt, dadurch wird die Rakete nach oben gedrückt.","label":"Heißes Gas"}}
+{"strom":{"pfad":[[0,0.68,0.15],[0,0.85,0.15],[0,1,0.15]],"ton":0,"name":"Gas nach unten"}}
+{"strom":{"pfad":[[0.3,0.4,0.15],[0.3,0,0.15],[0.3,-0.4,0.15]],"ton":4,"name":"Rakete nach oben","info":"Rückstoß: Wer etwas nach hinten stößt, wird selbst nach vorn geschoben.","label":"Schub"}}
+{"satz":"Wie beim losgelassenen Luftballon schiebt dieser Rückstoß sie nach oben, stärker als ihr Gewicht sie hinunterzieht."}
+{"satz":"Leere Stufen fallen ab, damit sie leichter wird und rund 28.000 km/h schafft."}
+{"mehr":{"text":"Die Rakete braucht keine Luft zum Abstoßen, darum funktioniert sie auch im Weltall. Sie bringt ihren eigenen Sauerstoff mit. Nach dem Start neigt sie sich zur Seite: Um im All zu bleiben, muss sie vor allem sehr schnell seitwärts fliegen, sonst fällt sie zurück. Echte Raketen haben meist zwei oder mehr Stufen, hier vereinfacht als eine.","kopf":"Zahlen","werte":[["Grenze zum All","ca. 100 km Höhe"],["Tempo für die Umlaufbahn","ca. 28.000 km/h"]]}}
+{"weiter":"Warum fällt ein Satellit nicht herunter?"}

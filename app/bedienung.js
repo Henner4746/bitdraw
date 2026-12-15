@@ -1,0 +1,376 @@
+(() => {
+  'use strict';
+  const $ = (q) => document.querySelector(q), body = document.body;
+  const warte = (ms) => new Promise((r) => setTimeout(r, ms));
+  const ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const A = window.ANTWORTEN, start = A.filter((a) => !a.folge), feld = $('#feld'), H = window.Huelle;
+  let lauf = 0, aktuell = null, idx = 0, takt, s;
+  const getippt = {};
+  // Wächter: Vor dem ersten Bild mit Schatten steht hier „versuch“, nach drei flüssigen Sekunden „gut“. Hängt das Handy dazwischen, startet die App beim nächsten Mal ohne.
+  function merker(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function halte(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* Speicher gesperrt */ } }
+  try { s = new Schwarm($('#schwarm'), (navigator.deviceMemory || 8) < 6 ? 48000 : 92000, { ohneSchatten: merker('schatten') === 'versuch' || merker('schatten') === 'aus' }); if (merker('schatten') === 'versuch') halte('schatten', 'aus'); }
+  catch (e) { body.textContent = 'Dieses Gerät kann die Grafiken nicht zeichnen (WebGL 2 fehlt).'; return; }
+  s.beiOhne = () => halte('schatten', 'aus');
+  const z = new Zeichner(s); s.stufe = Math.min(2, +localStorage.getItem('stufe') || 0);
+
+  const zustand = (n) => { body.dataset.zustand = n; $('#los').setAttribute('aria-label', n === 'denkt' ? 'Abbrechen' : 'Frage stellen'); };
+  const oben = (e) => e.getBoundingClientRect().top - $('#rahmen').getBoundingClientRect().top;
+  const finde = (id) => A.find((a) => a.id === id) || (id && id.startsWith('f:') ? window.rechenPlan(id.slice(2)) : id && id.startsWith('k:') ? kiAntworten().find((a) => a.id === id) : null);
+  function kiAntworten() { try { return JSON.parse(localStorage.getItem('ki-antworten')) || []; } catch (e) { return []; } }
+  function el(t, o = {}, ...k) { const e = Object.assign(document.createElement(t), o); e.append(...k); return e; }
+  const farben = { von: null, jetzt: null, ziel: null, t: 1 }, rgbZ = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  function farbTakt(dt) {   // weicher Wechsel der vier Seitenfarben in 1,1 Sekunden
+    if (!farben.ziel || (farben.t >= 1 && farben.jetzt === farben.ziel)) return; farben.t = Math.min(1, farben.t + dt / 1.1); const t = farben.t * farben.t * (3 - 2 * farben.t);
+    farben.jetzt = farben.t >= 1 ? farben.ziel : Object.fromEntries(Object.keys(farben.ziel).map((k) => [k, farben.ziel[k].map((v, i) => farben.von[k][i] + (v - farben.von[k][i]) * t)]));
+    for (const k in farben.jetzt) body.style.setProperty('--' + k, `rgb(${farben.jetzt[k].map(Math.round).join(' ')})`);
+  }
+  function welt(name) {
+    const w = z.weltSetzen(name);
+    farben.ziel = Object.fromEntries(['grund', 'tinte', 'leise', 'flaeche'].map((k) => [k, rgbZ(w[k])])); farben.von = farben.jetzt; farben.t = farben.von && !ruhig() ? 0 : 1; farbTakt(0);
+    body.style.setProperty('--akzent', w.farben[w.form === 2 ? 1 : 0]);
+    $('meta[name=theme-color]').content = w.grund;
+    const hell = [1, 3, 5].reduce((q, i) => q + parseInt(w.grund.slice(i, i + 2), 16), 0) > 380;
+    document.documentElement.style.colorScheme = hell ? 'light' : 'dark'; if (H) H.farbe(w.grund, hell);
+  }
+
+  // ---------- Infokarte: liegt über dem Text, nie über der Zeichnung ----------
+  function lupeZu() { $('#lupe').classList.remove('an'); $('#zeiger').style.opacity = 0; s.fokus = 0; }
+  function lupe(t, X) {
+    const g = t.werte ? { info: t.info, ...t.werte(X) } : t, l = $('#lupe'), [n, w, i] = l.children, p = $('#zeiger');
+    s.fokus = t.kurve ? 0 : t.id; getippt[z.art] = true;
+    n.textContent = g.name === g.wert ? '' : g.name; w.textContent = g.wert; i.textContent = g.info || '';
+    w.style.fontSize = g.wert.length > 17 ? '24px' : '';
+    l.style.top = Math.min(oben($('#antwort')) - 6, oben($('#eingabe')) - l.offsetHeight - 6) + 'px'; l.classList.add('an');
+    p.style.opacity = g.ort ? 1 : 0; if (g.ort) p.style.transform = `translate(${s.mitte[0] + g.ort[0]}px,${s.mitte[1] + g.ort[1]}px)`;
+  }
+
+  $('#lupe').onclick = lupeZu;
+
+  // ---------- Start ----------
+  function zeige(i) {
+    idx = (i + start.length) % start.length;
+    const a = start[idx], b = a.bild;
+    lupeZu(); welt(a.welt); z.leeren(); s.ruheZiel = 1;
+    $('h1').textContent = a.zeile; $('#vorschlag span').textContent = a.frage;
+    [...$('#punkte').children].forEach((p, j) => p.setAttribute('aria-current', j === idx));
+    const h = oben($('#start')) - 50;
+    s.mitte = [s.W / 2, 44 + h / 2];
+    z.mass = Math.min(s.W * .44 / (b.breit || 1), h / 2 / (b.hoch || 1) * .94);
+    s.kipp = b.kipp || 0; s.wiegen = b.wiegen || 0; s.pulsAn = !!b.puls;
+    if (b.malen) b.malen(z); else b.koerper.forEach((k) => z.koerper({ ...k, name: undefined }));
+  }
+  function takten() {
+    clearInterval(takt); if (ruhig()) return;
+    takt = setInterval(() => {
+      if (body.dataset.zustand === 'start' && !document.hidden && document.activeElement !== feld && !feld.value && $('#blatt').hidden) zeige(idx + 1);
+    }, 8000);
+  }
+  function blaettern(d) { zeige(idx + d); takten(); }
+  function heim() { retten(); lauf++; KI.abbrechen(); laeuft(false); neuGroesse(); $('.reihe').style.visibility = ''; aktuell = null; blattZu(); zustand('start'); zeige(idx); takten(); }
+
+  // ---------- Antwort ----------
+  let neuGross = false; const neuGroesse = () => { if (neuGross) { neuGross = false; s.groesse(); } }; const laeuft = (an) => { if (an) body.dataset.laeuft = ''; else delete body.dataset.laeuft; $('#los').setAttribute('aria-label', an ? 'Anhalten' : 'Frage stellen'); };
+  const HINWEIS = { modell: 'Ziehen dreht, Tippen erklärt', diagramm: 'Tippen erklärt jeden Schritt', mathe: 'Tippen erklärt jeden Schritt', funktion: 'Zieh den Finger über den Graphen', linie: 'Zieh den Finger über den Graphen' };
+  // Wer weiterfragt oder anhält, bevor alles da ist, behält trotzdem, was schon gezeichnet wurde
+  function retten() {
+    const a = aktuell; if (!a || !('laeuft' in body.dataset) || a.roh || body.dataset.zustand !== 'antwort' || !a.plan || a.plan.length < 6) return false;
+    a.roh = a.plan.map(([, q]) => JSON.stringify(q)).join('\n'); a.mehr = a.mehr || { text: 'Diese Antwort wurde unterbrochen, deshalb fehlt der Rest.' }; speichern(a); return true;
+  }
+  // Lange Vorschläge werden kleiner gesetzt statt dreizeilig
+  const passend = () => { const w = $('#weiter'); w.style.fontSize = ''; for (let px = 15.5; px >= 13.5 && w.scrollHeight > 56; px -= .5) w.style.fontSize = px + 'px'; };
+  async function fragen(a, { merken = true, sofort = false } = {}) {
+    const gerettet = retten(), ich = ++lauf, unterbrochen = !gerettet && 'laeuft' in body.dataset && a.strom; KI.abbrechen(); neuGroesse();
+    clearInterval(takt); lupeZu(); blattZu(); feld.blur(); feld.value = ''; entwurf('');
+    if (body.dataset.zustand === 'start') history.pushState({ a: 1 }, '');
+    if (s.schatten && !merker('schatten')) halte('schatten', 'versuch');
+    if (a.strom) a.davor = aktuell && (aktuell.roh || !aktuell.id.startsWith('k:')) ? aktuell : aktuell && aktuell.davor;   // dorthin geht es nach dem Anhalten zurück
+    aktuell = a; zustand('denkt'); laeuft(!!a.strom); if (a.strom) offenMerken(a); const seitFrage = Date.now(), ueblich = Math.max(5, Math.min(40, +localStorage.getItem('dauer') || 14)); document.body.style.setProperty('--dauer', ueblich * 1.3 + 's'); s.ruheZiel = 1;
+    const w = finde(a.weiter); $('#weiter').textContent = w ? w.frage : a.weiterFrage || (a.strom ? '\u00a0' : ''); $('#mehr').hidden = false; $('#dok').hidden = $('#quelle').hidden = true; $('#hinweis').hidden = false; $('#weiter').hidden = false; $('.reihe').style.visibility = 'hidden';
+    $('#hinweis').textContent = sofort || !a.strom ? a.frage : ''; $('#hinweis').style.opacity = 1;
+    $('#satz').replaceChildren(el('span', { className: 'laedt', textContent: a.strom ? 'Denkt nach' : 'Wird gezeichnet' }), ...(unterbrochen ? [el('small', { textContent: 'Deine vorige Frage liegt im Verlauf.' })] : []));
+    if (a.strom) for (const [s2, t] of [[9, 'Plant die Zeichnung'], [22, 'Dauert diesmal länger'], [45, 'Ist noch dran']]) setTimeout(() => { const q = $('.laedt'); if (q && ich === lauf && !q.dataset.fest) q.textContent = t; }, s2 * 1000);
+    if (a.welt) welt(a.welt); await warte(60); if (ich !== lauf) return;
+    z.feld = { x: 20, y: 70, b: s.W - 40, h: oben($('#antwort')) - 84 };
+    s.mitte = [s.W / 2, 70 + z.feld.h / 2];
+    if (!sofort) { z.denken(a.rechnung ? '' : a.frage); if (!a.strom) await warte(a.rechnung ? 800 : 1500); }
+    let erster = true; const strom = a.strom; delete a.strom; if (strom) a.plan = [];
+    const quelle = strom ? KI.fragen(a.frage, a.vorher || [], a, (t) => { const q = $('.laedt'); if (q && ich === lauf) { q.textContent = t; q.dataset.fest = 1; } }) : a.plan;
+    try { for await (const [ms, zeile] of quelle) {
+      if (ich !== lauf) return;
+      if (strom) { a.plan.push([ms, zeile]); if (zeile.kopf) welt(a.welt); }
+      if (zeile.satz) { if (erster) $('#satz').textContent = ''; erster = false; const neu = el('span', { textContent: zeile.satz + ' ' }), feldS = $('#satz'); feldS.append(neu);
+        if (feldS.childElementCount > 1 && feldS.scrollHeight > feldS.clientHeight + 4) { neu.remove(); (a.uebrig = a.uebrig || new Set()).add(zeile.satz); } }   // fünf Zeilen haben Platz, der Rest steht unter „Mehr dazu“
+      else z.zeile(zeile);
+      if (zeile.kopf) { if (strom) try { localStorage.setItem('dauer', (ueblich * .7 + (Date.now() - seitFrage) / 1000 * .3).toFixed(1)); } catch (e) { /* Speicher gesperrt */ } zustand('antwort'); s.ruheZiel = .55; }
+      if (!sofort) await warte(ms);
+    } } catch (e) {
+      if (ich !== lauf) return; if (!(e instanceof KI.KiFehler)) { console.error(e); e = new KI.KiFehler('sonst'); }
+      feld.value = a.frage; entwurf(a.frage);   // die Frage geht bei Fehlern nicht verloren
+      laeuft(false); if (a.plan.length < 4) { if (a.davor) fragen(a.davor, { merken: false, sofort: true }); else heim(); feld.value = a.frage; entwurf(a.frage); } else { s.ruheZiel = .12; a.mehr = a.mehr || { text: 'Die Antwort ist nicht ganz fertig geworden.' }; $('.reihe').style.visibility = ''; $('#weiter').textContent = ''; }
+      blatt(e.titel, el('p', { textContent: e.text }), ...(e.profil ? [el('button', { className: 'haupt', textContent: 'Profil öffnen', onclick: () => profilZeigen('', true) })] : [el('button', { className: 'haupt', textContent: 'Nochmal versuchen', onclick: () => stellen(a.frage, a.vorher) })])); return;
+    }
+    if (ich !== lauf) return; laeuft(false);
+    if (strom && a.rechnung) offenWeg(a.id);
+    if (strom && a.rechnung) { fragen(a.rechnung, { merken }); return; }
+    a.mehr = a.mehr || { text: 'Du hast die Antwort angehalten. Frag noch einmal, wenn du den Rest sehen willst.' };
+    if (strom) $('#weiter').textContent = a.weiterFrage || ''; passend();
+    if (a.dokument) { $('#dok').textContent = a.dokument.titel; $('#dok').hidden = false; $('#weiter').hidden = true; }
+    s.ruheZiel = z.w.form === 2 || z.art === 'mathe' ? .03 : .1; if (s.fest) z.einpassen(); z.fertig();
+    $('.reihe').style.visibility = ''; passend();
+    $('#hinweis').textContent = a.hinweis || HINWEIS[z.art] || 'Tippen zeigt mehr';
+    $('#hinweis').style.opacity = getippt[z.art] ? 0 : 1;
+    if (a.mehr.quelle) { $('#quelle').textContent = 'Quelle: ' + a.mehr.quelle[0]; $('#quelle').href = a.mehr.quelle[1]; $('#quelle').hidden = false; $('#hinweis').hidden = true; }
+    if (neuGross) { neuGross = false; s.groesse(); speichern(a); fragen(a, { merken: false, sofort: true }); return; }
+    if (merken) { if (strom) speichern(a, false); const ab = s.zeit; while (ich === lauf && s.zeit < ab + 3.5) await warte(300); if (ich === lauf) speichern(a); }   // Das Vorschaubild wartet, bis die Teilchen wirklich stehen
+  }
+
+  function entwurf(t) { try { if (t) localStorage.setItem('entwurf', t); else localStorage.removeItem('entwurf'); } catch (e) { /* Speicher gesperrt */ } }
+  feld.addEventListener('input', () => entwurf(feld.value));
+  feld.value = localStorage.getItem('entwurf') || '';
+
+  // ---------- Verlauf mit kleinen Vorschaubildern ----------
+  function gemerkt() { try { return (JSON.parse(localStorage.getItem('verlauf2')) || []).filter((v) => v && v.id); } catch (e) { return []; } }
+  const offene = () => { try { return JSON.parse(localStorage.getItem('offen')) || []; } catch (e) { return []; } }, offenSetzen = (l) => { try { localStorage.setItem('offen', JSON.stringify(l.slice(0, 10))); } catch (e) { /* Speicher gesperrt */ } };
+  const offenMerken = (a) => offenSetzen([{ id: a.id, frage: a.frage, vorher: a.vorher || [] }, ...offene().filter((e) => e.frage !== a.frage)]), offenWeg = (id) => offenSetzen(offene().filter((e) => e.id !== id));
+  function speichern(a, mitBild = true) {
+    if (a.id.startsWith('k:') && !a.roh) return; offenWeg(a.id);
+    const g = 128, k = el('canvas', { width: g, height: g }), x = k.getContext('2d'), d = s.dpr, h = oben($('#antwort')), q = Math.min(s.W, h - 110);
+    x.fillStyle = z.w.grund; x.fillRect(0, 0, g, g); if (mitBild) s.bild(0);
+    if (mitBild) x.drawImage($('#schwarm'), (s.W - q) / 2 * d, (h - q - 4) * d, q * d, q * d, 0, 0, g, g);
+    if (a.id.startsWith('k:') && a.roh) { const { id, frage, welt: w, plan, mehr, weiterFrage, roh, kosten, dokument } = a; let q = [{ id, frage, welt: w, plan, mehr, weiterFrage, roh, kosten, dokument }, ...kiAntworten().filter((e) => e.id !== id)].slice(0, 40); while (q.length) { try { localStorage.setItem('ki-antworten', JSON.stringify(q)); break; } catch (e) { q = q.slice(0, -5); } } }
+    const v = gemerkt().filter((e) => e.id !== a.id); v.unshift({ id: a.id, bild: k.toDataURL('image/webp', .7) });
+    try { localStorage.setItem('verlauf2', JSON.stringify(v.slice(0, 40))); } catch (e) { /* Speicher voll oder gesperrt */ }
+  }
+  function suchen(t) {
+    const q = t.toLowerCase(); let b = null, l = 0;
+    for (const a of A) for (const w of [a.frage.toLowerCase(), ...a.worte]) if (q.includes(w) && w.length > l) { b = a; l = w.length; }
+    return b;
+  }
+
+  // ---------- Blatt ----------
+  let vorher;
+  function blatt(titel, ...k) {
+    lupeZu(); vorher = document.activeElement;
+    $('#blatt-titel').textContent = titel; $('#blatt-text').replaceChildren(...k);
+    $('#blatt').hidden = false; $('.inhalt').scrollTop = 0; $('.inhalt').focus({ preventScroll: true });
+  }
+  function blattZu() { if ($('#blatt').hidden) return; $('#blatt').hidden = true; if (vorher) vorher.focus({ preventScroll: true }); }
+  const eintrag = (a, bild) => el('button', { className: 'alt', onclick: () => fragen(a) }, ...(bild ? [el('img', { src: bild, alt: '', width: 64, height: 64 })] : []), el('span', { textContent: a.frage }));
+
+  $('#mehr').onclick = () => {
+    const m = aktuell.mehr, k = [el('p', { textContent: [...(aktuell.uebrig || []), m.text].join(' ') })];
+    const werte = m.werte || aktuell.plan.map(([, q]) => q.balken || q.kugel).filter(Boolean).map((q) => [q.name, q.gross]);
+    if (werte.length) {
+      const t = el('table'); if (m.kopf) t.append(el('caption', { textContent: m.kopf }));
+      for (const [a, b] of werte) t.append(el('tr', {}, el('td', { textContent: a }), el('td', { textContent: b })));
+      k.push(t);
+    }
+    if (m.quelle) k.push(el('p', {}, 'Quelle: ', el('a', { href: m.quelle[1], target: '_blank', rel: 'noopener', textContent: m.quelle[0] })));
+    if (aktuell.id.startsWith('k:')) k.push(el('p', { className: 'klein', textContent: 'Von Claude geschrieben, kann Fehler enthalten.' }));
+    if (aktuell.dokument && aktuell.weiterFrage) k.push(el('button', { className: 'knopf2', textContent: aktuell.weiterFrage, onclick: () => stellen(aktuell.weiterFrage) }));
+    else if (!aktuell.rechnung) k.push(el('p', { className: 'klein', textContent: 'Beispielantwort aus der Vorschau.' }));
+    blatt('Mehr dazu', ...k);
+  };
+  $('#dok').onclick = () => {
+    const d = aktuell.dokument, text = el('pre', { className: 'dokument' + (d.code ? ' code' : ''), textContent: d.inhalt, tabIndex: 0 }), knopf = el('button', { className: 'haupt', textContent: 'Kopieren' });
+    knopf.onclick = async () => {
+      let ok = false; const w = getSelection(), b = document.createRange(); b.selectNodeContents(text); w.removeAllRanges(); w.addRange(b);
+      try { ok = document.execCommand('copy'); } catch (e) { /* nächster Weg */ } if (!ok) try { await navigator.clipboard.writeText(d.inhalt); ok = true; } catch (e) { /* bleibt markiert */ }
+      if (ok) w.removeAllRanges(); knopf.textContent = ok ? 'Kopiert' : 'Bitte markierten Text kopieren'; setTimeout(() => { knopf.textContent = 'Kopieren'; }, 2500);
+    };
+    blatt(d.titel, text, knopf);
+  };
+  $('#verlauf').onclick = () => {
+    const v = gemerkt().map((e) => [finde(e.id), e.bild]).filter((e) => e[0]);
+    const o = offene().filter((e) => !('laeuft' in body.dataset && aktuell && e.id === aktuell.id)).map((e) => el('button', { className: 'alt', onclick: () => { offenWeg(e.id); stellen(e.frage, e.vorher || []); } }, el('i', { className: 'leer', textContent: '?' }), el('span', {}, e.frage, el('em', { textContent: 'Noch ohne Antwort. Tippen fragt noch einmal.' }))));
+    blatt('Frühere Antworten', ...o, ...(v.length || o.length ? v.map((e) => eintrag(...e)) : [el('p', { textContent: 'Noch nichts da. Deine Antworten erscheinen hier, sobald du etwas gefragt hast.' })]));
+  };
+  $('#zu').onclick = blattZu;
+  $('#blatt').onclick = (e) => { if (e.target.id === 'blatt') blattZu(); };
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { blattZu(); lupeZu(); } });
+
+  // ---------- Bedienung ----------
+  $('#weiter').onclick = () => { const w = finde(aktuell.weiter); if (w) fragen(w); else if (aktuell.weiterFrage) stellen(aktuell.weiterFrage); };
+  $('#nochmal').onclick = () => {
+    if (!aktuell.id.startsWith('k:')) { fragen(aktuell, { merken: false }); return; }
+    const k = (t, klein, f) => el('button', { className: 'knopf2', onclick: f }, t, el('small', { textContent: klein }));
+    blatt('Nochmal', k('Noch einmal ansehen', 'Die Zeichnung baut sich neu auf.', () => fragen(aktuell, { merken: false })), ...(KI.bereit() ? [k('Neu zeichnen lassen', 'Claude zeichnet ein neues Bild. Zählt wie eine neue Frage.', () => stellen(aktuell.frage, aktuell.vorher || []))] : []));
+  };
+  $('#zurueck').onclick = () => history.back();
+  $('#links').onclick = () => blaettern(-1); $('#rechts').onclick = () => blaettern(1);
+  addEventListener('popstate', heim);
+  $('#eingabe').onsubmit = (e) => {
+    e.preventDefault();
+    const t = feld.value.trim();
+    if (!t && body.dataset.zustand === 'antwort' && 'laeuft' in body.dataset) { retten(); KI.abbrechen(); return; }   // Anhalten: was da ist, bleibt
+    if (!t && body.dataset.zustand === 'denkt') { const f = aktuell.frage, d = aktuell.davor; if (d) { fragen(d, { merken: false, sofort: true }); feld.value = f; entwurf(f); return; } history.back(); setTimeout(() => { feld.value = f; entwurf(f); }, 60); return; }   // Abbrechen holt die Frage zurück
+    if (!t) { feld.focus(); return; }
+    stellen(t);
+  };
+  // Nur reine Rechenaufgaben gehen an den eigenen Rechner, Fragen in Worten an Claude
+  const nurRechnen = (t) => (t.toLowerCase().match(/[a-zäöüß]{2,}/g) || []).every((w) => /^(löse|lös|lösen|auflösen|berechne|bestimme|rechne|ausrechnen|zeichne|zeichnen|zeig|zeige|plotte|graph|graphen|funktion|gleichung|parabel|gerade|der|die|das|den|dem|von|zu|zur|nach|und|mir|bitte|mal|auf|aus|für|ist|was|wie|eine|einen|nullstellen|nullstelle|sin|cos|tan|sqrt|wurzel|ln|lg|log|exp|abs|plus|minus|hoch|durch|geteilt|gleich|quadrat|zum|pi)$/.test(w));
+  function stellen(t, frueher) {
+    retten();
+    const fertig = A.find((a) => a.frage.toLowerCase() === t.toLowerCase()); if (fertig) { fragen(fertig); return; }
+    const da = KI.bereit(), r = !da || nurRechnen(t) ? window.rechenPlan(t) : null; if (r) { fragen(r); return; }
+    if (da) {
+      const vorher = frueher || (body.dataset.zustand !== 'start' && aktuell && !aktuell.roh && aktuell.vorher ? aktuell.vorher : body.dataset.zustand === 'antwort' && aktuell && aktuell.roh ? [...(aktuell.vorher || []), { frage: aktuell.frage, roh: aktuell.roh }].slice(-2) : []);
+      fragen({ id: 'k:' + Date.now(), frage: t, worte: [], strom: true, vorher }); return;
+    }
+    const a = suchen(t); if (a) { fragen(a); return; }
+    feld.blur();
+    blatt('Eigene Fragen brauchen einen Zugang', el('p', { textContent: 'Die Antworten schreibt die KI Claude, und die kostet pro Frage etwa 5 Cent. Du brauchst ein Konto bei der Firma Anthropic und eine Karte zum Aufladen.' }), el('button', { className: 'haupt', textContent: 'Zugang einrichten', onclick: () => profilZeigen('', true) }),
+      el('h3', { textContent: 'Das geht kostenlos' }), el('p', { textContent: 'Rechnen, zum Beispiel 3x + 5 = 20 oder y = x² − 4, und diese Beispiele:' }), ...start.map((q) => eintrag(q)));
+  }
+
+  // ---------- Profil und Zugang ----------
+  const geld = (d) => (d < .01 ? 'weniger als 0,01 $' : d.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $');
+  let bilder = 0;
+  function wahl(titel, werte, jetzt, setzen) {
+    const g = el('div', { className: 'wahl' }); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', titel);
+    for (const [w, t, klein] of werte) { const b = el('button', { type: 'button', onclick: () => { setzen(w); KI.merken(); for (const q of g.children) q.setAttribute('aria-checked', q === b); } }, t, ...(klein ? [el('small', { textContent: klein })] : [])); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', w === jetzt); g.append(b); }
+    return el('section', {}, el('h3', { textContent: titel }), g);
+  }
+  function profilZeigen(meldung, auf) {
+    const p = KI.profil, da = KI.bereit(), k = KI.kosten(), feldchen = (t, w, max, platz, setzen) => { const i = el('input', { value: w, maxLength: max, placeholder: platz, onchange: () => { setzen(i.value.trim()); KI.merken(); } }); return el('label', {}, t, i); };
+    const zugang = el('section', {}, el('h3', { textContent: 'Zugang zu Claude' }));
+    if (typeof meldung === 'string' && meldung) zugang.append(el('p', { className: 'meldung', textContent: meldung }));
+    if (!H) zugang.append(el('p', { textContent: 'Den Zugang kannst du nur in der Android-App einrichten.' }));
+    else if (da) zugang.append(el('p', { textContent: `Eigener API-Schlüssel, endet auf ${H.schluesselEnde()}. Diesen Monat: ${k.fragen === 1 ? '1 Frage' : k.fragen + ' Fragen'}, ${k.fragen ? 'etwa ' + geld(k.summe) : 'keine Kosten'}.` }), el('div', { className: 'zwei' }, el('button', { textContent: 'Schlüssel ändern', onclick: () => H.schluesselFragen() }), el('button', { textContent: 'Entfernen', onclick: (e) => { if (e.target.dataset.sicher) H.schluesselWeg(); else { e.target.dataset.sicher = 1; e.target.textContent = 'Wirklich entfernen?'; } } })));
+    else { const ol = el('ol', { className: 'schritte' }); ol.append(el('li', {}, el('a', { href: 'https://platform.claude.com/settings/keys', textContent: 'Claude Console öffnen' }), ' und ein Konto anlegen.'), el('li', { textContent: 'Unter „Billing“ Guthaben aufladen, zum Beispiel 5 $.' }), el('li', { textContent: 'Unter „API keys“ einen Schlüssel erstellen. Das ist ein langes Passwort, nur für diese App. Kopieren und hier eingeben.' }));
+      zugang.append(el('p', { textContent: 'Claude beantwortet deine eigenen Fragen. Bezahlt wird pro Frage direkt bei Anthropic, im Schnitt etwa 5 Cent. Ein Claude-Abo gilt dafür nicht.' }), ol, el('button', { className: 'haupt', textContent: 'Schlüssel eingeben', onclick: () => H.schluesselFragen() }), el('p', { className: 'klein', textContent: 'Der Schlüssel bleibt verschlüsselt auf diesem Handy. Deine Fragen gehen direkt an Anthropic, sonst an niemanden.' })); }
+    const kosten = da ? [wahl('Modell', Object.entries(KI.MODELLE).map(([id, m]) => [id, m.name, m.text]), p.modell, (w) => { p.modell = w; }), wahl('Monatsgrenze', [[2, '2 $'], [5, '5 $'], [20, '20 $'], [0, 'keine']], p.grenze, (w) => { p.grenze = w; }), el('p', { className: 'klein', textContent: 'Die Kosten sind geschätzt. Genau steht es in der Claude Console.' })] : [];
+    const klappe = el('details', { open: !!auf || typeof meldung === 'string' }, el('summary', { textContent: 'Zugang und Kosten' }), el('div', {}, zugang, ...kosten));
+    blatt('Dein Profil', ...(da ? [] : [zugang]),
+      wahl('Erkläre es mir', [['einfach', 'Einfach'], ['normal', 'Normal'], ['genau', 'Genau']], p.stufe, (w) => { p.stufe = w; }),
+      el('section', {}, feldchen('Name', p.name, 30, 'freiwillig', (w) => { p.name = w; }), feldchen('Über dich', p.umfeld, 160, 'z. B. 9. Klasse, mag Autos', (w) => { p.umfeld = w; })),
+      ...(da ? [klappe] : []),
+      ...(H && H.version ? [el('section', {}, el('h3', { textContent: `Version ${H.version()}` }), gesucht = el('p', { className: 'klein', textContent: 'Updates kommen automatisch.' }), el('div', { className: 'zwei' }, el('button', { textContent: 'Jetzt suchen', onclick: () => { gesucht.textContent = 'Wird gesucht'; H.updateSuchen(); } })))] : []),
+      el('p', { className: 'klein', textContent: bilder ? `Dieses Handy zeichnet gerade ${bilder} Bilder pro Sekunde.` : '' }));
+  }
+  // ---------- Updates ----------
+  let gesucht = null;   // Textzeile im Profil, die auf das Suchergebnis wartet
+  const punkte = (l) => { const u = el('ul', { className: 'punkteliste' }); for (const t of l) u.append(el('li', { textContent: t })); return u; };
+  function updateZeigen(u) { blatt(`Version ${u.name} ist da`, ...(u.neu.length ? [punkte(u.neu)] : []), el('button', { className: 'haupt', textContent: 'Jetzt installieren', onclick: (e) => { e.target.textContent = 'Wird installiert'; H.updateInstallieren(); } }), el('p', { className: 'klein', textContent: 'Die App schließt sich dabei kurz, öffne sie danach einfach wieder. Schlüssel und Verlauf bleiben erhalten.' })); }
+  window.vomUpdate = (u) => {
+    const b = $('#update');
+    if (u.stand === 'bereit') { b.textContent = `Update ${u.name}`; b.hidden = false; b.onclick = () => updateZeigen(u); try { localStorage.setItem('neu-' + u.name, JSON.stringify(u.neu)); } catch (e) { /* Speicher gesperrt */ } }
+    if (gesucht && gesucht.isConnected) { gesucht.textContent = { bereit: `Version ${u.name} ist geladen.`, aktuell: 'Du hast die neueste Version.', fehler: 'Das Update hat nicht geklappt. Versuch es später noch einmal.' }[u.stand] || ''; if (u.stand === 'bereit') updateZeigen(u); }
+  };
+  if (H && H.version) {   // Nach einem Update einmal zeigen, was neu ist
+    const v = H.version(), vorher2 = localStorage.getItem('version'), neu = JSON.parse(localStorage.getItem('neu-' + v) || '[]'); localStorage.setItem('version', v);
+    if (vorher2 && vorher2 !== v && neu.length) { const b = $('#update'); b.textContent = `Neu in ${v}`; b.hidden = false; b.onclick = () => { b.hidden = true; localStorage.removeItem('neu-' + v); blatt(`Neu in Version ${v}`, punkte(neu)); }; }
+  }
+  $('#profil').onclick = () => profilZeigen();
+  function zugangNeu() { const da = KI.bereit(); $('#modus').hidden = !da; $('#ohne').hidden = da; $('#modus').textContent = KI.profil.gruendlich ? 'Gründlich' : 'Schnell'; feld.placeholder = PLATZ = da ? 'Deine Frage' : 'Frage oder 3x + 5 = 20'; }
+  $('#modus').onclick = () => {
+    const k = (an, t, klein) => { const b = el('button', { className: 'knopf2', onclick: () => { KI.profil.gruendlich = an; KI.merken(); zugangNeu(); blattZu(); } }, t, el('small', { textContent: klein })); b.setAttribute('aria-pressed', KI.profil.gruendlich === an); return b; };
+    blatt('Wie soll Claude antworten?', k(false, 'Schnell', 'Für die meisten Fragen. Dauert meist 10 bis 30 Sekunden.'), k(true, 'Gründlich', 'Denkt länger nach und sucht mehr im Netz. Gut für Schweres, kostet mehr.'));
+  };
+  $('#ohne button').onclick = () => profilZeigen('', true);
+  // Ruft die Android-Hülle auf
+  window.vomZugang = (t) => { zugangNeu(); profilZeigen(t); };
+  window.vonAussen = (t) => { blattZu(); stellen(String(t).trim().slice(0, 2000)); };
+  window.zurueckGehen = () => { if (!$('#blatt').hidden) { blattZu(); return true; } if (body.dataset.zustand !== 'start') { history.back(); return true; } return false; };
+
+  // Startseite: wischen blättert, tippen fragt. Gilt auch auf dem Vorschlag.
+  let sx = null, gewischt = false;
+  $('#start').addEventListener('pointerdown', (e) => { sx = e.clientX; gewischt = false; });
+  addEventListener('pointerup', (e) => { if (sx === null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 35) { gewischt = true; blaettern(d < 0 ? 1 : -1); } });
+  addEventListener('pointercancel', () => { sx = null; });
+  $('#vorschlag').onclick = () => { if (!gewischt) fragen(start[idx]); gewischt = false; };
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, mikro = $('#mikro'); let PLATZ = feld.placeholder;
+  if (H) mikro.onclick = () => H.sprechen();
+  else if (!SR) mikro.style.display = 'none';
+  else mikro.onclick = () => {
+    const r = new SR(); r.lang = 'de-DE'; r.interimResults = true;
+    mikro.classList.add('hoert'); feld.placeholder = 'Ich höre zu';
+    r.onresult = (e) => { feld.value = [...e.results].map((q) => q[0].transcript).join(''); if (e.results[e.results.length - 1].isFinal) $('#eingabe').requestSubmit(); };
+    r.onerror = () => { feld.placeholder = 'Mikrofon geht nicht, bitte tippen'; setTimeout(() => { feld.placeholder = PLATZ; }, 3500); };
+    r.onend = () => { mikro.classList.remove('hoert'); if (feld.placeholder === 'Ich höre zu') feld.placeholder = PLATZ; };
+    try { r.start(); } catch (e) { mikro.classList.remove('hoert'); feld.placeholder = PLATZ; }
+  };
+
+  $('#teilen').onclick = async () => {
+    const c = $('#schwarm'), k = el('canvas'), g = k.getContext('2d'), d = s.dpr, ende = oben($('#antwort'));
+    lupeZu(); s.fokusMix = 0;
+    const zl = z.umbrechen($('#satz').textContent.trim(), 17, 400, s.W - 40), q = aktuell.mehr && aktuell.mehr.quelle; k.width = c.width; k.height = Math.round((ende + 24 + zl.length * 24 + (q ? 64 : 44)) * d);
+    g.fillStyle = z.w.grund; g.fillRect(0, 0, k.width, k.height); { const v = g.createRadialGradient(k.width / 2, ende * .46 * d, 0, k.width / 2, ende * .46 * d, k.width * .85); v.addColorStop(0, 'rgba(255,255,255,.09)'); v.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = v; g.fillRect(0, 0, k.width, k.height); }
+    s.bild(0); g.drawImage(c, 0, 0, c.width, ende * d, 0, 0, c.width, ende * d);
+    g.scale(d, d); g.fillStyle = z.w.tinte; g.font = '400 17px Overpass';
+    zl.forEach((t, i) => g.fillText(t, 20, ende + 24 + i * 24));
+    const fuss = ende + 24 + zl.length * 24 + 18; g.fillStyle = z.w.leise; g.font = '400 14px Overpass'; if (q) g.fillText(z.umbrechen('Quelle: ' + q[0], 14, 400, s.W - 40)[0], 20, fuss); g.textAlign = 'right'; g.fillText('Pixel-Antwort', s.W - 20, fuss + (q ? 20 : 0)); g.textAlign = 'left';
+    const b = await new Promise((r) => k.toBlob(r, 'image/png')), name = aktuell.id.replace(/[^a-z0-9]+/gi, '-') + '.png', f = new File([b], name, { type: 'image/png' });
+    const u = URL.createObjectURL(b), meldung = el('p', { className: 'klein' }), knopf = el('button', { className: 'haupt' });
+    if (H) { knopf.textContent = 'Bild verschicken'; knopf.onclick = () => { const l = new FileReader(); l.onload = () => H.teilen(l.result, aktuell.frage); l.readAsDataURL(b); }; }
+    else if (navigator.canShare && navigator.canShare({ files: [f] })) { knopf.textContent = 'Bild verschicken'; knopf.onclick = () => navigator.share({ files: [f] }).catch(() => {}); }
+    else { knopf.textContent = 'Bild speichern'; knopf.onclick = () => { el('a', { href: u, download: name }).click(); meldung.textContent = 'Gespeichert im Ordner Downloads.'; }; }
+    blatt('Bild teilen', el('img', { src: u, alt: 'Vorschau des Bildes', className: 'vorschau' }), knopf, meldung);
+  };
+
+  // ---------- Finger auf der Zeichnung ----------
+  const F = new Map(), cv = $('#schwarm'); let weg = 0, ab, zoom0;
+  const ort = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const abstand = () => { const [a, b] = [...F.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+  const graph = () => z.art === 'linie' || z.art === 'funktion';
+  function ablesen(p) {
+    const X = p[0] - s.mitte[0]; let t;
+    if (z.art === 'funktion') t = z.treffer.find((q) => q.kurve); else { let d = 1e9; for (const q of z.treffer) { const e = q.d(X, 0); if (e < d) { d = e; t = q; } } }
+    if (t) lupe(t, X);
+  }
+  cv.onpointerdown = (e) => {
+    cv.setPointerCapture(e.pointerId); F.set(e.pointerId, ort(e));
+    if (F.size === 1) { weg = 0; ab = ort(e); }
+    if (F.size === 2) { zoom0 = abstand() / s.zoom; weg = 99; }
+  };
+  cv.onpointermove = (e) => {
+    const p = ort(e), v = F.get(e.pointerId); if (!v) return;
+    F.set(e.pointerId, p);
+    if (F.size === 2) { z.zoomZiel = 0; if (z.art === 'modell') s.zoom = Math.max(.7, Math.min(3, abstand() / zoom0)); return; }
+    weg += Math.hypot(p[0] - v[0], p[1] - v[1]); if (weg <= 8) return;
+    if (body.dataset.zustand === 'antwort' && graph()) { ablesen(p); return; }
+    if (s.fokus) lupeZu();
+    if (z.art === 'modell' || body.dataset.zustand === 'start') { if (body.dataset.zustand === 'start') clearInterval(takt); /* wer dreht, will dieses Bild behalten */ s.drehX += (p[0] - v[0]) * .009; s.drehY = Math.max(-.6, Math.min(.6, s.drehY - (p[1] - v[1]) * .007)); }
+    else s.finger = [p[0] - s.mitte[0], p[1] - s.mitte[1], 1];
+  };
+  cv.onpointercancel = (e) => { F.delete(e.pointerId); s.finger[2] = 0; };
+  cv.onpointerup = (e) => {
+    const p = ort(e), war = F.delete(e.pointerId); s.finger[2] = 0; if (!war || F.size) return;
+    if (body.dataset.zustand === 'start') {
+      if (weg < 8 && p[1] > 66) fragen(start[idx]);   // Ziehen dreht nur, geblättert wird über Text, Pfeile und Punkte
+      return;
+    }
+    if (weg >= 8 || body.dataset.zustand !== 'antwort') return;
+    const t = z.treffen(...p); if (!t) { lupeZu(); return; }
+    lupe(t, p[0] - s.mitte[0]);
+  };
+
+  // ---------- Los ----------
+  start.forEach((a, i) => { const b = el('button', { onclick: () => { zeige(i); takten(); } }); b.setAttribute('aria-label', a.frage); $('#punkte').append(b); });
+  let zaeh = 0, gutGelaufen = 0; const drosseln = () => {
+    if (s.fest && s.schatten && merker('schatten') === 'versuch' && bilder > 8 && ++gutGelaufen >= 3) halte('schatten', 'gut');   // drei zähe Sekunden hintereinander: eine Stufe sparsamer, und das merkt sich die App
+    const sehr = bilder < 13; zaeh = s.fest && !document.hidden && bilder < 34 ? zaeh + 1 : 0; if (zaeh < (sehr ? 1 : 3) || s.stufe > 1 || window.TAKT_MAX) return; zaeh = 0; s.stufe = sehr ? 2 : s.stufe + 1; s.groesse(); try { localStorage.setItem('stufe', s.stufe); } catch (e) { /* Speicher gesperrt */ }
+  };
+  let alt = 0, bereit = false, geprueft = 0, gezaehlt = 0, seit = 0;
+  zugangNeu();
+  const bild = (t) => {
+    requestAnimationFrame(bild); gezaehlt++; if (t - seit > 1000) { bilder = Math.round(gezaehlt * 1000 / (t - seit)); gezaehlt = 0; seit = t; drosseln(); }
+    if (!document.hidden) { farbTakt(Math.min(.1, (t - alt) / 1000 || 0)); s.bild(Math.min(window.TAKT_MAX || .2, (t - alt) / 1000 || 0)); if (z.labels && z.labels.length && t - geprueft > 180) { geprueft = t; z.labelsPruefen(); } }
+    alt = t;
+  };
+  new ResizeObserver(() => {
+    if (!bereit || (cv.clientWidth === s.W && (cv.clientHeight === s.H || document.activeElement === feld))) { if (bereit && document.activeElement === feld) cv.style.height = s.H + 'px'; return; }
+    if ('laeuft' in body.dataset) { neuGross = true; return; }   // eine laufende Antwort nie abreißen
+    s.groesse(); if (aktuell) fragen(aktuell, { merken: false, sofort: true }); else zeige(idx);
+  }).observe(cv);
+  feld.addEventListener('blur', () => { cv.style.height = ''; });   // Tastatur staucht die Zeichnung nicht
+  Promise.all([300, 400, 800].map((g) => document.fonts.load(`${g} 20px Overpass`))).then(() => {
+    s.groesse(); zeige(0); takten(); bereit = true; requestAnimationFrame(bild);
+    // Für die Entwicklung: ?thema=herz zeigt die Startseite des Themas, ?antwort=herz gleich die Antwort
+    const q = new URLSearchParams(location.search), t = start.findIndex((a) => a.id === q.get('thema')), f = finde(q.get('antwort'));
+    if (t >= 0) { zeige(t); clearInterval(takt); } if (f) fragen(f, { sofort: q.has('sofort') });
+  });
+  window.APP = { s, z, fragen, zeige, finde };
+})();

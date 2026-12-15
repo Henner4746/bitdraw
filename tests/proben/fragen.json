@@ -1,0 +1,14 @@
+[
+  { "datei": "elefant.jsonl", "frage": "zeig mir einen elefant", "worte": ["elefant"] },
+  { "datei": "hai.jsonl", "frage": "wie sieht ein hai aus", "worte": ["hai"] },
+  { "datei": "loewe.jsonl", "frage": "wie sieht ein löwe aus", "worte": ["löwe", "loewe"] },
+  { "datei": "katze.jsonl", "frage": "warum schnurren katzen", "worte": ["katze", "schnurr"] },
+  { "datei": "spinne.jsonl", "frage": "Wie baut eine Spinne ihr Netz?", "worte": ["spinne"] },
+  { "datei": "windrad.jsonl", "frage": "wie sieht ein windrad innen aus", "worte": ["windrad"] },
+  { "datei": "rakete.jsonl", "frage": "wie kommt eine rakete ins all", "worte": ["rakete"] },
+  { "datei": "blutdruck.jsonl", "frage": "Was bedeutet ein Blutdruck von 150 zu 90?", "worte": ["blutdruck"] },
+  { "datei": "tempo.jsonl", "frage": "Welche Tiere sind am schnellsten?", "worte": ["schnellst"] },
+  { "datei": "sinus.jsonl", "frage": "Hypotenuse 10 cm, Winkel 35°. Wie lang ist die Gegenkathete?", "worte": ["gegenkathete"] },
+  { "datei": "scheitel.jsonl", "frage": "Bring x² − 4x + 1 in die Scheitelpunktform", "worte": ["scheitel"] },
+  { "datei": "linsensuppe.jsonl", "frage": "hast du ein einfaches rezept für linsensuppe", "worte": ["linsensuppe"] }
+]

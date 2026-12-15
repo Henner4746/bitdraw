@@ -1,0 +1,11 @@
+# Gebautes und Schlüssel gehören nie ins Repo
+ausgabe/
+android/build/
+android/schluessel/
+*.apk
+*.jks
+*.keystore
+update-pfad.txt
+.env
+__pycache__/
+node_modules/

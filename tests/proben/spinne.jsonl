@@ -1,0 +1,26 @@
+{"kopf":{"art":"modell","welt":"natur","titel":"Erst Rahmen und Speichen, dann die Spirale","unter":"Radnetz, z. B. Kreuzspinne, vereinfacht","kipp":-0.15,"wiegen":0.4,"breit":1,"hoch":1}}
+{"koerper":{"form":"rohr","pfad":[[-0.95,-1,0],[-0.9,-0.3,0],[-0.95,0.4,0],[-0.9,1,0]],"r":0.06,"ton":3,"name":"Linker Ast","info":"Ein fester Halt, an dem die Spinne ihre Fäden festklebt."}}
+{"koerper":{"form":"rohr","pfad":[[0.95,-1,0],[0.9,-0.3,0],[0.95,0.4,0],[0.9,1,0]],"r":0.06,"ton":3,"name":"Rechter Ast","info":"Der zweite Halt auf der anderen Seite."}}
+{"koerper":{"form":"rohr","pfad":[[-0.88,-0.8,0],[0,-0.82,0],[0.88,-0.8,0]],"r":0.012,"ton":"#f2efe6","name":"Brückenfaden","info":"Die Spinne lässt einen Faden im Wind treiben, bis er drüben hängen bleibt.","label":"1 Brückenfaden"}}
+{"satz":"Zuerst lässt die Spinne einen Faden im Wind treiben, bis er drüben festklebt: die Brücke."}
+{"koerper":{"form":"rohr","pfad":[[-0.88,-0.8,0],[-0.75,0,0],[-0.88,0.8,0]],"r":0.01,"ton":"#f2efe6","name":"Rahmen links","info":"Rahmenfäden spannen das Netz wie ein Bilderrahmen.","label":"2 Rahmen"}}
+{"koerper":{"form":"rohr","pfad":[[0.88,-0.8,0],[0.75,0,0],[0.88,0.8,0]],"r":0.01,"ton":"#f2efe6","name":"Rahmen rechts","info":"Hält das Netz auf der rechten Seite."}}
+{"koerper":{"form":"rohr","pfad":[[-0.88,0.8,0],[0,0.78,0],[0.88,0.8,0]],"r":0.01,"ton":"#f2efe6","name":"Rahmen unten","info":"Schließt den Rahmen nach unten."}}
+{"koerper":{"form":"rohr","pfad":[[0,0,0],[0,-0.82,0]],"r":0.007,"ton":"#f2efe6","name":"Speiche","info":"Trockene Fäden von der Mitte zum Rahmen, wie Speichen am Fahrrad.","label":"3 Speichen"}}
+{"koerper":{"form":"rohr","pfad":[[0,0,0],[0,0.78,0]],"r":0.007,"ton":"#f2efe6","name":"Speiche","info":"Trockener, nicht klebriger Faden."}}
+{"koerper":{"form":"rohr","pfad":[[0,0,0],[-0.76,0,0]],"r":0.007,"ton":"#f2efe6","name":"Speiche","info":"Trockener, nicht klebriger Faden."}}
+{"koerper":{"form":"rohr","pfad":[[0,0,0],[0.76,0,0]],"r":0.007,"ton":"#f2efe6","name":"Speiche","info":"Trockener, nicht klebriger Faden."}}
+{"koerper":{"form":"rohr","pfad":[[0,0,0],[-0.8,-0.8,0]],"r":0.007,"ton":"#f2efe6","name":"Speiche","info":"Trockener, nicht klebriger Faden."}}
+{"koerper":{"form":"rohr","pfad":[[0,0,0],[0.8,-0.8,0]],"r":0.007,"ton":"#f2efe6","name":"Speiche","info":"Trockener, nicht klebriger Faden."}}
+{"koerper":{"form":"rohr","pfad":[[0,0,0],[-0.8,0.79,0]],"r":0.007,"ton":"#f2efe6","name":"Speiche","info":"Trockener, nicht klebriger Faden."}}
+{"koerper":{"form":"rohr","pfad":[[0,0,0],[0.8,0.79,0]],"r":0.007,"ton":"#f2efe6","name":"Speiche","info":"Trockener, nicht klebriger Faden."}}
+{"satz":"Dann spannt sie Speichen von der Mitte zum Rahmen und läuft eine weite Hilfsspirale als Gerüst."}
+{"koerper":{"form":"reifen","pos":[0,0,0],"r":[0.18,0.005],"achse":"z","ton":"#f2efe6","name":"Hilfsspirale","info":"Weite, trockene Spirale als Gerüst; sie frisst sie später wieder auf.","label":"4 Hilfsspirale"}}
+{"koerper":{"form":"reifen","pos":[0,0,0],"r":[0.32,0.006],"achse":"z","ton":"#e8d98a","name":"Fangspirale","info":"Klebrige Tröpfchen am Faden halten Insekten fest."}}
+{"koerper":{"form":"reifen","pos":[0,0,0],"r":[0.44,0.006],"achse":"z","ton":"#e8d98a","name":"Fangspirale","info":"Wird von außen nach innen gelegt, dicht an dicht."}}
+{"koerper":{"form":"reifen","pos":[0,0,0],"r":[0.56,0.006],"achse":"z","ton":"#e8d98a","name":"Fangspirale","info":"Klebriger Faden, der Beute festhält.","label":"5 Fangspirale"}}
+{"koerper":{"form":"reifen","pos":[0,0,0],"r":[0.66,0.006],"achse":"z","ton":"#e8d98a","name":"Fangspirale","info":"Äußerste Runde der Fangspirale."}}
+{"koerper":{"form":"figur","ton":"#7a4a2a","ton2":"#c49a6c","name":"Spinne","info":"Sitzt in der Mitte und spürt jedes Zittern im Netz.","knochen":[[[0,0.1,0.03,0.06],[0,0.02,0.03,0.05],[0,-0.06,0.03,0.035]],[[0,-0.02,0.03,0.012],[-0.1,-0.08,0.03,0.01],[-0.16,-0.02,0.03,0.006]],[[0,-0.02,0.03,0.012],[0.1,-0.08,0.03,0.01],[0.16,-0.02,0.03,0.006]],[[0,0,0.03,0.012],[-0.11,0.02,0.03,0.01],[-0.15,0.1,0.03,0.006]],[[0,0,0.03,0.012],[0.11,0.02,0.03,0.01],[0.15,0.1,0.03,0.006]]]}}
+{"satz":"Zum Schluss legt sie von außen nach innen die klebrige Fangspirale; die trockenen Fäden nutzt sie selbst zum Laufen."}
+{"mehr":{"text":"Die Seide kommt flüssig aus Spinnwarzen am Hinterleib und wird beim Ziehen fest. Eine Kreuzspinne braucht für ein Netz etwa eine Stunde und baut oft täglich neu; alte Fäden frisst sie auf. Die Spirale ist hier als Ringe vereinfacht, die Spinne lässt die Hilfsspirale nicht stehen."}}
+{"weiter":"Warum klebt die Spinne nicht fest?"}

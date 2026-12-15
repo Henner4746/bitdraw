@@ -1,0 +1,14 @@
+{"kopf":{"art":"modell","welt":"natur","titel":"Katzen schnurren aus Wohlgefühl und Not","unter":"vereinfacht, nicht maßstäblich","kipp":-0.2,"wiegen":0.4,"breit":1,"hoch":0.9}}
+{"koerper":{"form":"figur","ton":"#d08a3e","ton2":"#f2d9b0","name":"Katze","info":"Schnurrt beim Ein- und Ausatmen, mit 25 bis 150 Schwingungen pro Sekunde.","knochen":[[[-0.95,-0.55,0,0.03],[-0.85,-0.2,0,0.05],[-0.6,0.05,0,0.07],[-0.35,0,0,0.2],[0.1,-0.02,0,0.22],[0.4,-0.15,0,0.16],[0.55,-0.35,0,0.1],[0.65,-0.42,0,0.17]],[[-0.4,0.05,0.12,0.1],[-0.42,0.35,0.13,0.06],[-0.45,0.55,0.13,0.045],[-0.42,0.75,0.13,0.04],[-0.35,0.78,0.13,0.035]],[[-0.4,0.05,-0.12,0.1],[-0.38,0.35,-0.13,0.06],[-0.4,0.55,-0.13,0.045],[-0.37,0.75,-0.13,0.04],[-0.3,0.78,-0.13,0.035]],[[0.3,0.05,0.12,0.08],[0.32,0.35,0.13,0.05],[0.33,0.6,0.13,0.04],[0.33,0.75,0.13,0.04],[0.4,0.78,0.13,0.035]],[[0.3,0.05,-0.12,0.08],[0.28,0.35,-0.13,0.05],[0.29,0.6,-0.13,0.04],[0.29,0.75,-0.13,0.04],[0.36,0.78,-0.13,0.035]]]}}
+{"koerper":{"form":"kegel","pos":[0.6,-0.62,0.07],"r":[0.06,0.08,0.02],"ton":"#c27a30","name":"Ohr","dreh":-0.2}}
+{"koerper":{"form":"kegel","pos":[0.72,-0.62,-0.07],"r":[0.06,0.08,0.02],"ton":"#c27a30","name":"Ohr","dreh":0.2}}
+{"koerper":{"form":"kugel","pos":[0.74,-0.46,0.12],"r":[0.03,0.03,0.02],"ton":"#1b1b1b","name":"Auge"}}
+{"koerper":{"form":"kugel","pos":[0.745,-0.47,0.14],"r":[0.012,0.012,0.01],"ton":"#ffffff","name":"Lichtpunkt"}}
+{"koerper":{"form":"kugel","pos":[0.82,-0.38,0.03],"r":[0.025,0.02,0.02],"ton":"#d77a8a","name":"Nase"}}
+{"satz":"Katzen schnurren meist, wenn sie sich wohlfühlen, aber auch bei Stress oder Schmerz, um sich zu beruhigen."}
+{"marke":{"pos":[0.5,-0.25,0.1],"label":"1 Kehlkopf","name":"Kehlkopf","info":"Das Gehirn lässt die Muskeln hier sehr schnell zucken, etwa 25-mal pro Sekunde."}}
+{"strom":{"pfad":[[0.75,-0.35,0.2],[0.5,-0.2,0.2],[0.2,-0.05,0.25],[-0.2,0,0.25]],"ton":4,"name":"Atemluft","info":"Die Luft strömt durch die zuckende Stimmritze und brummt dabei.","label":"2 Atemluft"}}
+{"marke":{"pos":[0.1,-0.02,0.2],"label":"3 Brustkorb","name":"Brustkorb","info":"Hier spürt man das Vibrieren am deutlichsten."}}
+{"satz":"Dabei zucken Muskeln am Kehlkopf ganz schnell, und die Atemluft brummt hindurch."}
+{"mehr":{"text":"Kätzchen schnurren schon wenige Tage nach der Geburt, so merkt die Mutter, dass alles gut ist. Forschende vermuten, dass die tiefen Schwingungen auch beim Heilen von Knochen und Muskeln helfen könnten; das ist aber noch nicht sicher bewiesen. Ganz genau ist der Mechanismus noch nicht geklärt."}}
+{"weiter":"Warum treteln Katzen mit den Pfoten?"}
