@@ -1,11 +1,14 @@
 # Werkstatt
 
-Hier entstehen die Bilder der README. `aufnehmen.py` startet den Testserver, öffnet die App in Chrome, stellt die Uhr der Seite für jedes Bild von Hand weiter und packt das Ergebnis mit `webp.py` nach `docs/bilder/`.
+Hier entstehen die Bilder der README. Beide Skripte starten den Testserver, öffnen Chrome, stellen die Uhr für jedes Bild von Hand weiter und packen das Ergebnis mit `webp.py` nach `docs/bilder/`.
 
 ```
 pip install playwright pillow numpy
-python werkstatt/aufnehmen.py            alle Bilder
-python werkstatt/aufnehmen.py kopf       nur eines: kopf, aufbau, tempo, gleichung, dreieck, fotos, karte
+python werkstatt/aufnehmen.py            Handybilder aus der App: aufbau, gleichung, dreieck, karte
+python werkstatt/seite.py                alles ohne Rahmen: kopf, galerie, nah, bauplan, mathe, schluessel, handy
+python werkstatt/seite.py kopf           nur eines davon
 ```
 
-Braucht Node und Google Chrome. Das Skript ist für Windows geschrieben. Unter Linux und macOS den Schalter `--use-angle=d3d11` entfernen und für `consola.ttf` eine andere Festbreitenschrift eintragen.
+`seite.py` benutzt den Motor, die Baupläne und die Themen der App auf einer leeren Bühne (`buehne.html`) in der Seitenfarbe von GitHub. Den Namen im Kopfbild ändert eine Zeile: `NAME` in `seite.py`.
+
+Braucht Node und Google Chrome. Die Skripte sind für Windows geschrieben. Unter Linux und macOS den Schalter `--use-angle=d3d11` entfernen und für `consola.ttf` eine andere Festbreitenschrift eintragen.

@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- Bühne für die Bilder der README: derselbe Teilchen-Motor wie in der App, aber ohne Oberfläche und auf der Seitenfarbe von GitHub.
+     aufnehmen.py liefert die Seite unter /__buehne aus und stellt die Zeit mit B.takt() von Hand weiter. -->
+<html lang="de"><meta charset="utf-8"><title>Bühne</title>
+<style>
+  @font-face{font-family:Overpass;src:url(fonts/overpass-latin-400-normal.woff2);font-weight:400}
+  @font-face{font-family:Overpass;src:url(fonts/overpass-latin-800-normal.woff2);font-weight:800}
+  *{margin:0} html,body{height:100%;overflow:hidden} canvas{display:block;width:100vw;height:100vh}
+</style>
+<canvas id="schwarm"></canvas>
+<script>window.TAKT_MAX = 1.5; window.ANTWORTEN = [];</script>
+<script src="schwarm.js"></script><script src="zeichner.js"></script><script src="mathe.js"></script><script src="modell.js"></script>
+<script src="themen/sonnensystem.js"></script><script src="themen/herz.js"></script><script src="themen/mathe.js"></script><script src="themen/bevoelkerung.js"></script>
+<script src="ki.js"></script>
+<script>
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+// Zwei Welten in den Farben von GitHub
+WELTEN.dunkel = { grund: '#0d1117', tinte: '#f4f1e8', leise: '#9aa7b6', flaeche: '#161b22', farben: ['#ffc56b', '#86b6ff', '#ff7d55', '#f4f1e8', '#62d6cb', '#c3a0ff'], form: 2, add: false, halo: 0, wirbel: 60 };
+WELTEN.hell = { grund: '#ffffff', tinte: '#14215a', leise: '#57606a', flaeche: '#f6f8fa', farben: ['#c97a00', '#1f37b4', '#df3f28', '#14215a', '#08705f', '#7a34a0'], form: 2, add: false, halo: 0, wirbel: 60 };
+
+const B = window.B = {
+  async start(modus, { n = 92000, staub = 0 } = {}) {
+    await Promise.all([400, 800].map((g) => document.fonts.load(`${g} 20px Overpass`)));
+    const s = this.s = new Schwarm(document.querySelector('#schwarm'), n); this.z = new Zeichner(s); document.body.style.background = WELTEN[modus].grund;
+    this.z.weltSetzen(modus); s.welt.staub[3] = staub; for (let i = 0; i < s.N; i++) s.alsStaub(i, 0, .01);   // ohne Staub endet jeder Film auf leerer Fläche und läuft nahtlos weiter
+    this.masse = { W: s.W, H: s.H, dpr: s.dpr };
+  },
+  /** Zeit weiterstellen, in kleinen Schritten, damit auch die weichen Bewegungen stimmen */
+  takt(sek) { const n = Math.max(1, Math.round(sek / .04)); for (let i = 0; i < n; i++) { if (this.jeBild) this.jeBild(sek / n); this.s.bild(sek / n); } },
+  leeren() { this.z.leeren(); this.jeBild = null; },
+  /** Wie eine Lupe auf die Stelle (x, y): Abstände und Teilchen wachsen gemeinsam */
+  lupe(f, x, y, mitte) { const s = this.s, m = this.masse; s.W = m.W / f; s.H = m.H / f; s.dpr = m.dpr * f; const l = x - x / f, o = y - y / f; s.mitte = [mitte[0] - l, mitte[1] - o]; },
+  /** Runder Boden, kleiner und leiser als in der App, weil hier kein Rahmen darum liegt */
+  boden() {
+    const z = this.z, s = this.s; if (!z.groesse[0]) return; const R = Math.max(z.groesse[0], z.groesse[2]) * 1.16 + 6, r = Math.max(2.6, R / 52), y = z.unten + 1.5, P = [], g = s.grund, t = rgb(z.w.tinte), c = s.hell ? g.map((v, i) => v * .74 + t[i] * .12) : g.map((v, i) => v + (t[i] - v) * .15);
+    for (let j = Math.ceil(-R / r * 1.155); j * r * .866 < R; j++) for (let i = Math.ceil(-R / r) - 1; i * r < R; i++) { const x = (i + (j & 1) / 2) * r, q = j * r * .866, d = Math.hypot(x, q) / R; if (d < 1) P.push(x, y, q, 0, -1, 0, ...c, Math.min(1, (1 - d) * 1.5), r * 1.18); }
+    s.weit = Math.max(s.weit, R * 1.05); s.teil(P, { id: 9997, spin: 1.2, zug: .5, dauer: .9, reihe: (p, q) => Math.hypot(p[q], p[q + 2]) / R });
+  },
+  /** Die Zeilen eines gespeicherten Bauplans, geprüft wie in der App */
+  async plan(name) { const st = {}; return (await (await fetch(`/__proben/${name}.jsonl`)).text()).split('\n').map((q) => KI.pruefen(q, st)).filter(Boolean); },
+  /** Neuer Mittelpunkt: Was schon fliegt, bleibt dabei an seinem Ort im Bild */
+  mitte(x, y) {
+    const s = this.s, dx = s.mitte[0] - x, dy = s.mitte[1] - y, [A, P] = s.d; s.mitte = [x, y]; if (!dx && !dy) return;
+    for (let i = 0; i < s.N; i++) { A[i * 3] += dx; A[i * 3 + 1] += dy; if (P[i * 4 + 3] < .5) { P[i * 4] += dx; P[i * 4 + 1] += dy; } } s.dirty = true;
+  },
+  feld(x, y, b, h) { const z = this.z; this.mitte(x, y); z.l = -b / 2; z.r = b / 2; z.o = -h / 2; z.u = h / 2; z.feld = { x: x - b / 2, y: y - h / 2, b, h }; z.i = 0; },
+  /** Ein Modell nach dem Bauplan von Claude, auf Wunsch ohne Schilder */
+  modell(zeilen, { x, y, b, h, schilder = false, yaw = 0, kipp, wiegen, boden = true } = {}) {
+    const z = this.z, k = zeilen.find((q) => q.kopf).kopf; this.leeren(); this.feld(x, y, b, h);
+    z.k = k; z.art = 'modell'; z.festAnfang(); this.s.kipp = kipp == null ? k.kipp || 0 : kipp; this.s.yaw = yaw; this.s.wiegen = wiegen == null ? (k.wiegen == null ? .4 : k.wiegen) : wiegen;
+    z.boden = true;
+    for (const q of zeilen) for (const art of ['koerper', 'strom', 'marke']) if (q[art]) { if (art === 'marke' && !schilder) continue; z[art](schilder ? q[art] : { ...q[art], label: undefined, name: undefined }); }
+    if (boden) this.boden(); z.einpassen(); this.s.zoom = z.zoomZiel; this.s.ur = z.urZiel;
+  },
+  /** Startbild eines von Hand gestalteten Themas */
+  thema(id, { x, y, mass, n }) {
+    const a = ANTWORTEN.find((q) => q.id === id), b = a.bild, z = this.z; this.leeren(); this.mitte(x, y); z.mass = mass; this.s.kipp = b.kipp || 0; this.s.wiegen = b.wiegen || 0; this.s.pulsAn = !!b.puls;
+    if (b.malen) b.malen(z); else b.koerper.forEach((k) => z.koerper({ ...k, name: undefined }));
+  },
+  /** Text aus Teilchen, x und y vom Bildrand gemessen */
+  text(str, x, y, o = {}, flug = {}) { const P = []; const g = this.z.text(P, str, x - this.s.mitte[0], y - this.s.mitte[1], { px: 40, gew: 800, ...o, farbe: o.farbe ? rgb(o.farbe) : undefined }); this.s.teil(P, { zug: .4, dauer: .9, reihe: (p, q) => (p[q] + this.s.mitte[0] - (o.aus === 'mitte' ? x - g.b / 2 : x)) / g.b, ...flug }); return g; },
+};
+</script>
+</html>
