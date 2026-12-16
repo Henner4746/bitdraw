@@ -38,7 +38,9 @@
       const a = setze(k.bruch[0], f), b = setze(k.bruch[1], f), g = .86, w = Math.max(a.b, b.b) * g + 1.6, ya = 4.9 - a.u * g, yb = 2.3 - b.o * g, P = Array.from({ length: 13 }, (_, i) => [w * i / 12, 3.6 + Math.sin(i * .9) * .05]);
       return { b: w, o: ya + a.o * g, u: yb + b.u * g, S: [...schieben(a, (w - a.b * g) / 2, ya, g), { f, d: 1, P }, ...schieben(b, (w - b.b * g) / 2, yb, g)] };
     }
-    if (k.wurzel !== undefined) { const a = setze(k.wurzel, f), o = a.o + 1.3, u = Math.min(0, a.u), L = (x0, y0, x1, y1) => Array.from({ length: 9 }, (_, i) => [x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * i / 8]); return { b: a.b + 5, o: o + .3, u: u - .3, S: [{ f, d: 1, P: [...L(.2, 3.4, 1.1, 4.1), ...L(1.1, 4.1, 2.3, u), ...L(2.3, u, 3.7, o), ...L(3.7, o, a.b + 4.8, o + .15)] }, ...schieben(a, 4.1, 0)] }; }
+    if (k.betrag !== undefined) { const a = setze(k.betrag, f), o = Math.max(8, a.o) + .8, u = Math.min(0, a.u) - .8, B = (x) => ({ f, d: 1, P: Array.from({ length: 9 }, (_, i) => [x + Math.sin(i) * .06, o + (u - o) * i / 8]) }); return { b: a.b + 3.4, o, u, S: [B(.7), ...schieben(a, 1.7, 0), B(a.b + 2.7)] }; }
+    if (k.wurzel !== undefined && k.grad) { const a = setze({ wurzel: k.wurzel }, f), g = setze(k.grad, f), v = Math.max(0, g.b * .5 - 1.1); return { b: a.b + v, o: Math.max(a.o, 5.2 + g.o * .5), u: a.u, S: [...schieben(g, 0, 5.2, .5), ...schieben(a, v, 0)] }; }   // kleine 3 vor der Wurzel
+    if (k.wurzel !== undefined) { const a = setze(k.wurzel, f), o = Math.max(a.o, 7.4) + 1.3, u = Math.min(0, a.u), L = (x0, y0, x1, y1) => Array.from({ length: 9 }, (_, i) => [x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * i / 8]); return { b: a.b + 5, o: o + .3, u: u - .3, S: [{ f, d: 1, P: [...L(.2, 3.4, 1.1, 4.1), ...L(1.1, 4.1, 2.3, u), ...L(2.3, u, 3.7, o), ...L(3.7, o, a.b + 4.8, o + .15)] }, ...schieben(a, 4.1, 0)] }; }
     if (k.klammer !== undefined) { const a = setze(k.klammer, f), h = Math.max(8, a.o) + 1, u = Math.min(0, a.u) - 1, B = (x, r) => ({ f, d: 1, P: Array.from({ length: 13 }, (_, i) => [x + r * 1.5 * Math.sin(Math.PI * i / 12), h + (u - h) * i / 12]) }); return { b: a.b + 4.6, o: h, u, S: [B(2, -1), ...schieben(a, 2.2, 0), B(a.b + 2.6, 1)] }; }
     return leer();
   }
@@ -54,11 +56,11 @@
   let Z = null; const $ = (q) => document.querySelector(q);
   class Blatt {
     constructor(k, B, oben, unten) {
-      n0 = 4711; this.k = k; this.W = B; this.b = B - 24; this.oben = oben; this.hoch = unten - oben; this.St = []; this.y = 20; this.eq = null; this.dpr = Math.min(2.5, window.devicePixelRatio || 1); this.groesse(700);
+      n0 = 4711; this.k = k; this.W = B; this.b = B - 24; this.oben = oben; this.hoch = unten - oben; this.St = []; this.y = 20; this.eq = null; this.dpr = Math.min(2, window.devicePixelRatio || 1); this.groesse(700);
       this.roll = this.rollZiel = 0; this.funken = []; this.stift = [this.b * .8, 60]; this.da = 0; this.n = 0; this.i = -1; this.markA = 0; this.ruh = 0; this.ende = this.aus = this.pause = false;
       const T = this.absatz(k.titel || '', FARBE[5], 2.35, this.b - RAND - 20); this.kopfS = T.S; if (T.S.length) this.kopfS.push({ f: FARBE[1], d: .9, P: Array.from({ length: 24 }, (_, i) => [RAND + (T.b + 8) * i / 23, T.u + 4 + Math.sin(i * .5) * .9]) }); this.y = T.u + 20;
     }
-    groesse(h) { const alt = this.tinte, c = document.createElement('canvas'); c.width = Math.round(this.b * this.dpr); c.height = Math.round(h * this.dpr); if (alt) c.getContext('2d').drawImage(alt, 0, 0); this.tinte = c; this.g = c.getContext('2d'); this.H = h; }
+    groesse(h) { const alt = this.tinte, c = document.createElement('canvas'); c.width = Math.round(this.b * this.dpr); c.height = Math.round(h * this.dpr); const g = c.getContext('2d', { willReadFrequently: true }); if (alt) g.drawImage(alt, 0, 0); this.tinte = c; this.g = g; this.H = h; }   // im Arbeitsspeicher statt auf der Grafikkarte: Android räumt dort auf, und dann wäre alles bisher Geschriebene weg
     absatz(t, f, g, breit) { const S = []; let cx = 0, y = this.y, bm = 0; for (const w of t.split(/\s+/).filter(Boolean)) { const K = /[⁰¹²³⁴⁵⁶⁷⁸⁹₀-₉]/.test(w) ? text(w, f) : wort(w, f); if (cx && (cx + K.b) * g > breit) { cx = 0; y += 11.4 * g; } for (const s of K.S) S.push({ f, d: 1, P: s.P.map((p) => [RAND + (cx + p[0]) * g, y + (8 - p[1]) * g]) }); cx += K.b + 2.6; bm = Math.max(bm, (cx - 2.6) * g); } return { S, b: bm, u: y + 9.4 * g }; }
     // Setzt einen Schritt auf das Blatt und merkt sich seine Striche
     schritt(q) {
@@ -166,6 +168,6 @@
     tippen(y) { if (!Z) return; const yy = y - Z.oben + Z.roll, k = Z.w ? -1 : Z.St.findIndex((s, i) => i < Z.n && yy >= s.y0 && yy < s.y1); if (k >= 0 && k !== Z.i) { zeigen(k, true); Z.pause = true; } else this.weiter(); },
     rollen(d) { if (Z) { Z.hand = true; Z.rollZiel = klemm(Z.rollZiel - d, 0, Math.max(0, Z.y + 16 - Z.hoch)); } }, ganz: () => (Z ? Z.ganz() : null), weg() { if (Z) { window.Rundgang.stumm(); Z = null; } const c = $('#zettel'); if (c) c.hidden = true; },
     // Aus dem eingebauten Rechner: Gleichungen werden ohne Claude zum Zettel
-    ausPlan(p) { const K = p && p.plan[0] && p.plan[0][1].kopf; if (!K || !K.zeilen || K.zeilen.length < 2) return null; return { ...p, graph: p, welt: 'galaxie', hinweis: undefined, plan: [[10, { kopf: { art: 'zettel', titel: 'Aufgabe: nach x auflösen', mass: K.zeilen.length < 6 ? 1.4 : 1.15 } }], ...K.zeilen.map((z) => [10, { schritt: z.ergebnis ? { satz: z.ganz.in, gross: true, name: z.name, info: z.info, klar: z.klar } : { l: z.l, r: z.r, rand: z.op, name: z.name, info: z.info, klar: z.klar } }])] }; },
+    ausPlan(p) { const K = p && p.plan[0] && p.plan[0][1].kopf; if (!K || !K.zeilen || K.zeilen.length < 2) return null; return { ...p, graph: p, welt: 'galaxie', hinweis: undefined, plan: [[10, { kopf: { art: 'zettel', titel: 'Aufgabe: nach x auflösen', mass: K.zeilen.length < 6 ? 1.4 : 1.15 } }], ...K.zeilen.filter((z, i) => !(K.zeilen[i + 1] && K.zeilen[i + 1].ergebnis && K.zeilen[i + 1].klar === z.klar && K.zeilen.length > 2)).map((z) => [10, { schritt: z.ergebnis ? { satz: z.ganz.in, gross: true, name: z.name, info: z.info, klar: z.klar } : { l: z.l, r: z.r, rand: z.op, name: z.name, info: z.info, klar: z.klar } }])] }; },
   };
 })();

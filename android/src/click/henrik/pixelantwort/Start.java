@@ -44,7 +44,7 @@ public class Start extends Activity {
     private Uri fotoWartend;
     private WebView web;
     private FrameLayout rahmen;
-    private String wartend;
+    private String wartend; private boolean gesprochen;
     private int grund;
     private android.animation.ValueAnimator blende;
     private boolean geladen;
@@ -80,7 +80,7 @@ public class Start extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
-        s.setTextZoom(100);
+        schrift();
         s.setMediaPlaybackRequiresUserGesture(false);
         web.addJavascriptInterface(new Bruecke(), "Huelle");
         web.setWebViewClient(new WebViewClient() {
@@ -140,14 +140,14 @@ public class Start extends Activity {
     private void annehmen(Intent i) {
         if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return;
         if (i.getType() != null && i.getType().startsWith("image/")) { @SuppressWarnings("deprecation") Uri u = i.getParcelableExtra(Intent.EXTRA_STREAM); if (u != null && "content".equals(u.getScheme()) && !"click.henrik.pixelantwort.bilder".equals(u.getAuthority())) fotoWartend = u; }
-        else wartend = i.getStringExtra(Intent.EXTRA_TEXT);
+        else { wartend = i.getStringExtra(Intent.EXTRA_TEXT); gesprochen = false; }
         i.setAction(Intent.ACTION_MAIN);
         abgeben();
     }
     private void abgeben() {
         if (geladen && fotoWartend != null) { Uri u = fotoWartend; fotoWartend = null; fotoLesen(u); }
         if (!geladen || wartend == null) return;
-        web.evaluateJavascript("window.vonAussen && vonAussen(" + JSONObject.quote(wartend) + ")", null);
+        web.evaluateJavascript("window.vonAussen && vonAussen(" + JSONObject.quote(wartend) + "," + gesprochen + ")", null);
         wartend = null;
     }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); annehmen(i); }
@@ -158,7 +158,7 @@ public class Start extends Activity {
         if (nr == KAMERA && ok == RESULT_OK) { fotoLesen(FOTO); return; }
         if (nr != SPRACHE || ok != RESULT_OK || d == null) return;
         ArrayList<String> t = d.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-        if (t != null && !t.isEmpty()) { wartend = t.get(0); abgeben(); }
+        if (t != null && !t.isEmpty()) { wartend = t.get(0); gesprochen = true; abgeben(); }
     }
 
     private static final Uri FOTO = Uri.parse("content://click.henrik.pixelantwort.bilder/foto.jpg");
@@ -190,6 +190,9 @@ public class Start extends Activity {
     }
     @Override protected void onStop() { super.onStop(); offen = false; rahmen.postDelayed(still, 2500); }
     @Override protected void onPause() { super.onPause(); if (sprecher != null && sprecherBereit) sprecher.stop(); web.onPause(); }
+    /** Große Schrift aus den Android-Einstellungen gilt auch hier, höchstens 1,3-fach: darüber passt die Antwort nicht mehr neben das Bild. */
+    private void schrift() { web.getSettings().setTextZoom(Math.round(100 * Math.max(1f, Math.min(1.3f, getResources().getConfiguration().fontScale)))); }
+    @Override public void onConfigurationChanged(android.content.res.Configuration c) { super.onConfigurationChanged(c); if (web != null) schrift(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
     @Override protected void onDestroy() { if (sprecher != null) { sprecher.shutdown(); sprecher = null; } Update.zeigen(null); for (Leitung l : leitungen.values()) l.stopp(); rahmen.removeView(web); web.destroy(); super.onDestroy(); }
 

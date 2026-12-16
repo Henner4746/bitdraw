@@ -36,7 +36,7 @@
     const b = z.bau = { eng, S, gross: eng ? 32 : 58, klein: eng ? 24 : 34 };
     b.text = eng ? 117 : 168; b.router = eng ? 28 : 46;
     const oben = z.o + b.router, unten = z.u - b.text;                  // Anfang und Vorderkante der Straßen
-    b.Y = (unten - oben) / (1 - FERN);
+    b.Y = Math.max(90, unten - oben) / (1 - FERN);   // in niedrigen Fenstern sonst negativ: die Straße hätte kein Ende
     const dy = unten - b.Y; z.s.mitte = [z.s.mitte[0], z.s.mitte[1] + dy]; z.verschieben(-dy);   // Fluchtpunkt
     z.o -= dy; z.u -= dy; b.Z = 1000 - 1000 / FERN; b.menge = MENGE * Math.max(.5, Math.min(1.1, b.Y / 310)); b.yf = b.Y * FERN;
     // Spalten: gleiche Pixel je MHz für alle

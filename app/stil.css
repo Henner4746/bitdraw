@@ -307,3 +307,5 @@ h2{font-size:26px;letter-spacing:-.018em}
 .schrittleiste span{flex:1;text-align:center;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
 .schrittleiste [aria-pressed=false] .welle{opacity:0}
 #satz b.schrittname{display:block;font-weight:800}
+body:has(#lupe.an) #rundgang{opacity:0;pointer-events:none}
+.karte .ohnebild{position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,var(--leise,#8a90b8) 1px,transparent 1.4px) 0 0/12px 12px;opacity:.35}

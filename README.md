@@ -11,7 +11,7 @@
 
 Eine Android-App, die Antworten zeichnet statt schreibt. Du fragst, die KI Claude entwirft einen Bauplan, und auf deinem Handy fliegen Teilchen zu einem 3D-Modell, einem Diagramm oder einem Rechenweg zusammen.
 
-> **Stand:** Version 0.20, noch nicht im Store. Eigene Fragen brauchen einen eigenen Claude-API-Schlüssel und kosten Geld. 41 Beispiele und Mathe gehen ohne.
+> **Stand:** Version 0.21, noch nicht im Store. Eigene Fragen brauchen einen eigenen Claude-API-Schlüssel und kosten Geld. 41 Beispiele und Mathe gehen ohne.
 
 <p align="center">
 <picture>
@@ -169,7 +169,7 @@ Dann `http://localhost:8823/?zugang` öffnen und zum Beispiel „wie kann ein ko
 | [`app`](app) | Die ganze Oberfläche in HTML, CSS und JavaScript, ohne Abhängigkeiten |
 | [`schwarm.js`](app/schwarm.js), [`kino.js`](app/kino.js), [`leben.js`](app/leben.js) | Teilchen-Motor, Leuchten und Lichtschweife, Bewegung der Formen |
 | [`zeichner.js`](app/zeichner.js), [`modell.js`](app/modell.js), [`vorlage.js`](app/vorlage.js) | Machen aus Bauplanzeilen Grafiken, 3D-Körper und fertige Formen |
-| [`mathe.js`](app/mathe.js), [`geometrie.js`](app/geometrie.js), [`nachrechnen.js`](app/nachrechnen.js) | Rechner und Formelsatz, Figuren und Schaltpläne, Prüfung der Formeln |
+| [`mathe.js`](app/mathe.js), [`rechnen.js`](app/rechnen.js), [`geometrie.js`](app/geometrie.js), [`nachrechnen.js`](app/nachrechnen.js) | Rechner und Formelsatz, Figuren und Schaltpläne, Prüfung der Formeln |
 | [`zettel.js`](app/zettel.js), [`handschrift.js`](app/handschrift.js) | Rechenzettel mit Füller und die eigene Strich-Handschrift |
 | [`regler.js`](app/regler.js), [`menge.js`](app/menge.js), [`weitergeben.js`](app/weitergeben.js) | Regler, große Zahlen als Punkte, Link und Clip |
 | [`reise.js`](app/reise.js), [`rundgang.js`](app/rundgang.js), [`klang.js`](app/klang.js) | Flug durch die Größenordnungen, Kamerafahrt mit Stimme, Töne |

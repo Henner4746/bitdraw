@@ -241,7 +241,7 @@
     const opf = (k, t) => { const z = Z[Z.length - 1]; z.op = k; z.opText = t; };
     const seite = (a) => [satzbaum(a), klartext(a)], el = exakt(L), er = exakt(R);
     setz(seite(L), seite(R), 'Aufgabe', 'Gesucht ist das x, bei dem beide Seiten gleich groß sind.');
-    if (!el || !er) return { zeilen: Z, ...amGraphen(L, R) };
+    if (!el || !er) { const w = betragWurzel(L, R, er, Z, setz, opf) || betragWurzel(R, L, el, Z, setz, opf); return w || { zeilen: Z, ...amGraphen(L, R) }; }
     const tabu = [...el.tabu, ...er.tabu], verboten = (x) => tabu.some((p) => (x.b ? istNull(pwertB(p, x.b)) : grad(pggt(p, pab)) > 0 && Math.abs(pwert(p, x.x)) < 1e-9)); let pab = [];
     let pl, pr, sl = fertig(L) && seite(L), sr = fertig(R) && seite(R);
     if (grad(el.D) > 0 || grad(er.D) > 0) {
@@ -309,6 +309,23 @@
     const raus = X.filter(verboten); X = X.filter((x) => !verboten(x)); if (raus.length && !X.length && !art) art = 'nie';
     const ausnahmen = art === 'immer' ? [...new Set(tabu.flatMap((p) => nullstellenP(p)).map((q) => zahl(q.x)))] : [];
     return { zeilen: Z, X, art, raus, ausnahmen, voll: true };
+  }
+  // |2x − 1| = 7 und √(x + 5) = 3 mit echtem Rechenweg: innen linear, gegenüber eine Zahl
+  function betragWurzel(L, R, er, Z, setz, opf) {
+    if (!er || er.tabu.length || grad(er.N) > 0 || L.a !== 'fn' || !['abs', 'sqrt'].includes(L.n)) return null; const e = exakt(L.x); if (!e || e.tabu.length || grad(e.D) > 0 || grad(e.N) !== 1) return null;
+    const p = pskal(e.N, bd(EINS, e.D[0])), c = bd(ko(er.N, 0), er.D[0]), k = (v) => [bk(v), bt(v)], a = ko(p, 1), b = ko(p, 0), fertigX = (X, art = '') => ({ zeilen: Z, X, art, raus: [], ausnahmen: [], voll: true });
+    const drin = [satzbaum(L.x), klartext(L.x)], geht = c.z >= 0n;
+    const lin = (v) => {   // a·x + b = v zu Ende rechnen
+      let r = v; if (!istNull(b)) { const q = k(betrag(b)), o = b.z < 0n ? '+' : '−'; opf([o, q[0]], `${o} ${q[1]}`); r = ko(pminus([v], [b]), 0); if (!eins(a)) setz(polySatz([NULL, a]), k(r), 'Umformen', 'Die Zahl ohne x kommt auf die andere Seite.'); }
+      if (!eins(a)) { opf([':', inKl(a)], `: ${inKlT(a)}`); r = bd(r, a); } if (!istNull(b) || !eins(a)) setz(['x', 'x'], k(r), 'x steht allein', ''); return r;
+    };
+    if (L.n === 'abs') {
+      if (!geht) { Z[0].info = 'Ein Betrag ist der Abstand zur Null und nie negativ. Deshalb kann links keine negative Zahl herauskommen.'; return fertigX([], 'nie'); }
+      Z[0].info = 'Der Betrag ist der Abstand zur Null. Innen darf also beides stehen: die Zahl selbst oder ihr Gegenteil.'; const F = istNull(c) ? [c] : [c, bneg(c)], X = [];
+      F.forEach((v, i) => { setz(drin, k(v), F.length > 1 ? `${i + 1}. Fall` : 'Ohne Betrag', F.length < 2 ? 'Nur die Null hat den Abstand 0.' : i ? 'Innen steht das Gegenteil der Zahl.' : 'Innen steht die Zahl selbst.'); const x = lin(v); X.push({ x: wert(x), b: x }); }); return fertigX(X.sort((m, n) => m.x - n.x));
+    }
+    if (!geht) { Z[0].info = 'Eine Wurzel ist nie negativ. Deshalb gibt es keine Zahl, die hier passt.'; return fertigX([], 'nie'); }
+    opf([{ klammer: ' ' }, { hoch: ['', '2'] }], 'quadrieren'); setz(drin, k(bx(c, c)), 'Quadrieren', 'Quadrieren hebt die Wurzel auf. Das geht, weil rechts keine negative Zahl steht.'); const x = lin(bx(c, c)); return fertigX([{ x: wert(x), b: x }]);
   }
   function amGraphen(L, R) {
     const f = rechner(L), g = rechner(R), mf = groesse(L), mg = groesse(R), trig = [L, R].some((a) => hat(a, (q) => q.a === 'fn' && ['sin', 'cos', 'tan'].includes(q.n)));
@@ -760,7 +777,7 @@
     const bereich = `Zwischen −${E.bereich} und ${E.bereich}`, liste = X.length && X.length < 5 ? `x ${W.some(rund) ? '≈' : '='} ${und(X.map((q) => zahl(q.x)))}` : '';
     plan.push([200, { satz: art === 'nie' ? (raus ? `Es gibt keine Lösung.${raus}` : 'Sie treffen sich nie, es gibt keine Lösung.') : art === 'immer' ? (E.gesucht ? 'Beide stimmen an allen geprüften Stellen überein.' : E.ausnahmen.length ? `Beide sind immer gleich, nur bei x = ${und(E.ausnahmen)} gibt es keinen Wert.` : 'Beide liegen genau aufeinander, jede Zahl ist eine Lösung.') : art === 'unklar' ? `${bereich} habe ich keine Lösung gefunden.` : art === 'teils' ? 'Stellenweise liegen sie so dicht zusammen, dass ich keine genaue Lösung nennen kann.' : E.gesucht ? (X.length > 4 ? `${bereich} habe ich ${X.length} Lösungen gefunden.` : `${bereich} treffen sie sich bei ${liste}.`) : X.length > 4 ? `Es gibt ${X.length} Lösungen.` : `Bei ${liste} sind beide gleich groß.${raus}` }]);
     const tab = zeilen.map((z) => [z.name, z.klar + (z.opText ? `  | ${z.opText}` : '')]); if (X.length > 4) X.forEach((q, i) => tab.push([`Lösung ${i + 1}`, `x ${W[i].z} ${W[i].t}`]));
-    return { id: 'f:' + eingabe.trim(), welt: 'mathe', frage: eingabe.trim(), worte: [], plan, rechnung: true, hinweis: 'Zieh den Finger über den Graphen', ergebnis: { art, X, text, titel, gesucht: !!E.gesucht, zeilen: zeilen.map((z) => z.klar), ops: zeilen.map((z) => z.opText || ''), saetze: plan.map((q) => q[1].satz).filter(Boolean) }, mehr: { text: `Dein Handy hat das selbst ausgerechnet. Das Zeichen ≈ heißt: gerundet.${E.gesucht ? ' Diese Gleichung habe ich nicht umgeformt, sondern die Schnittpunkte der Kurven gesucht.' : ''}${zusatz([L, R])}`, kopf: 'Rechenweg', werte: tab } };
+    return { id: 'f:' + eingabe.trim(), welt: 'mathe', frage: eingabe.trim(), worte: [], plan, rechnung: true, hinweis: 'Zieh über den Graphen', ergebnis: { art, X, text, titel, gesucht: !!E.gesucht, zeilen: zeilen.map((z) => z.klar), ops: zeilen.map((z) => z.opText || ''), saetze: plan.map((q) => q[1].satz).filter(Boolean) }, mehr: { text: `Dein Handy hat das selbst ausgerechnet. Das Zeichen ≈ heißt: gerundet.${E.gesucht ? ' Diese Gleichung habe ich nicht umgeformt, sondern die Schnittpunkte der Kurven gesucht.' : ''}${zusatz([L, R])}`, kopf: 'Rechenweg', werte: tab } };
   }
 
   // ---------- Fertiger Bauplan: Funktion ----------
@@ -789,7 +806,7 @@
     else if (U.ab && U.ab[0] > lo) T.push(U.ab[1] ? `Links von x ${zei(U.ab[0])} ${zahl(U.ab[0])} gibt es keinen Wert.` : `Nur rechts von x ${zei(U.ab[0])} ${zahl(U.ab[0])} gibt es Werte.`); else if (U.bis && U.bis[0] < hi) T.push(U.bis[1] ? `Rechts von x ${zei(U.bis[0])} ${zahl(U.bis[0])} gibt es keinen Wert.` : `Nur links von x ${zei(U.bis[0])} ${zahl(U.bis[0])} gibt es Werte.`);
     else if (E.length === 1 && !beruehrt) T.push(`Ihr ${U.voll && U.grad === 2 ? (E[0][2] > 0 ? 'höchster Punkt' : 'tiefster Punkt') : E[0][2] > 0 ? 'Hochpunkt' : 'Tiefpunkt'} liegt bei x ${zei(E[0][0])} ${zahl(E[0][0])} und y ${zei(E[0][1])} ${zahl(E[0][1])}.`); else if (isFinite(y0) && Math.abs(y0) > 1e-9) T.push(`Die y-Achse trifft sie bei y ${zei(y0)} ${zahl(y0)}.`);
     for (const t of T) plan.push([200, { satz: t }]); const st = runder((hi - lo) / 9), werte = []; for (let i = Math.ceil(lo / st); i * st <= hi; i++) { const x = +(i * st).toPrecision(12), y = f(x); werte.push([`x = ${zahl(x)}`, isFinite(y) ? (genau(y) ? '' : '≈ ') + zahl(y) : 'kein Wert']); }
-    return { id: 'f:' + eingabe.trim(), welt: 'mathe', frage: eingabe.trim(), worte: [], plan, rechnung: true, hinweis: 'Zieh den Finger über den Graphen', untersucht: { ...U, titel: `${name === 'y' ? 'y' : name + '(x)'} = ${klartext(A)}`, saetze: T, x: [lo, hi], y: [yl, yh] }, mehr: { text: `Dein Handy hat die Kurve selbst ausgerechnet. Das Zeichen ≈ heißt: gerundet.${U.voll ? '' : ' Punkte außerhalb des gezeigten Bereichs habe ich nicht gesucht.'}${zusatz([A])}`, kopf: 'Wertetabelle', werte } };
+    return { id: 'f:' + eingabe.trim(), welt: 'mathe', frage: eingabe.trim(), worte: [], plan, rechnung: true, hinweis: 'Zieh über den Graphen', untersucht: { ...U, titel: `${name === 'y' ? 'y' : name + '(x)'} = ${klartext(A)}`, saetze: T, x: [lo, hi], y: [yl, yh] }, mehr: { text: `Dein Handy hat die Kurve selbst ausgerechnet. Das Zeichen ≈ heißt: gerundet.${U.voll ? '' : ' Punkte außerhalb des gezeigten Bereichs habe ich nicht gesucht.'}${zusatz([A])}`, kopf: 'Wertetabelle', werte } };
   }
 
   // „x = 5“ und „x-Achse“ sollen im Text nie am Zeilenende auseinanderfallen

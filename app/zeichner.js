@@ -53,7 +53,7 @@
       tafel.width = Math.ceil(b / st); tafel.height = Math.ceil(h / st);
       tx.setTransform(1 / st, 0, 0, 1 / st, 0, 0); tx.font = schrift(px, gew); tx.textBaseline = 'alphabetic'; tx.fillStyle = '#000'; tx.fillText(str, 1, px);
       const d = tx.getImageData(0, 0, tafel.width, tafel.height).data, x0 = o.aus === 'mitte' ? x - b / 2 : o.aus === 'rechts' ? x - b : x;
-      for (let i = 0; i < tafel.width; i++) for (let j = 0; j < tafel.height; j++) { const a = d[(j * tafel.width + i) * 4 + 3] / 255; if (a > .2) P.push(...(o.anker ? [...o.anker, x0 + i * st, y + j * st, 0] : [x0 + i * st, y + j * st, 0, 0, 0, 0]), c[0], c[1], c[2], Math.min(1, a * 1.25) * al, st * (fein ? 1.36 : 1.45)); }
+      for (let i = 0; i < tafel.width; i++) for (let j = 0; j < tafel.height; j++) { const a = d[(j * tafel.width + i) * 4 + 3] / 255; if (a > .2) P.push(...(o.anker ? [...o.anker, x0 + i * st, y + j * st, 0] : [x0 + i * st, y + j * st, 0, 0, 0, 0]), c[0], c[1], c[2], Math.min(1, a * 1.25) * al, Math.max(st * (fein ? 1.36 : 1.45), (px < 17 ? 1.5 : 1.95) / (this.s.dpr || 2))); }
       return { b, h, px };
     }
     punktlinie(P, x0, y0, x1, y1, c, a, ab = 5, g = 1.5) { const n = Math.max(1, Math.floor(Math.hypot(x1 - x0, y1 - y0) / ab)); for (let i = 0; i <= n; i++) P.push(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, 0, 0, 0, 0, ...c, a, g); }
@@ -125,7 +125,7 @@
       const k = this.k, P = [], le = rgb(this.w.leise); this.gu = this.u - 24; this.go = this.o + 26;
       this.X = (v) => this.l + 4 + (v - k.x[0]) / (k.x[1] - k.x[0]) * (this.r - this.l - 10); this.Y = (v) => this.gu - (v - k.y[0]) / (k.y[1] - k.y[0]) * (this.gu - this.go);
       for (const v of k.stufen || []) { const y = this.Y(v); this.punktlinie(P, this.l, y, this.r, y, le, v === k.y[0] ? .9 : .5, v === k.y[0] ? 2.5 : 6); if (v !== k.y[0]) { const t = this.text(P, v + (k.kurz ? ' ' + k.kurz : ''), this.l + 3, y - 21, { px: 15, farbe: le }); this.leer.push([this.l, y - 22, this.l + t.b + 8, y]); } }
-      for (const v of k.marken || []) this.text(P, String(v), Math.max(this.l + 16, Math.min(this.r - 16, this.X(v))), this.gu + 6, { px: 15, farbe: le, aus: 'mitte' });
+      for (const v of k.marken || []) this.text(P, v + (k.marke ? '\u00a0' + k.marke : ''), Math.max(this.l + 16, Math.min(this.r - 16, this.X(v))), this.gu + 6, { px: 15, farbe: le, aus: 'mitte' });
       this.s.teil(P, { zug: .5, reihe: (p, q) => (p[q] - this.l) / (this.r - this.l) });
     }
     punkt(p) {
