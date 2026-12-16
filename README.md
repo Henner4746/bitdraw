@@ -183,4 +183,6 @@ Dann `http://localhost:8823/?zugang` öffnen und zum Beispiel „wie kann ein ko
 
 </details>
 
-3D-Formen, Schrift und Landkarten stammen von anderen, siehe [FREMDES.md](FREMDES.md). Eine Lizenz für den Code ist noch nicht festgelegt.
+## Lizenz
+
+Der Code steht unter der [GNU Affero General Public License, Version 3](LICENSE) (AGPL-3.0-only): Du darfst ihn benutzen, ändern und weitergeben. Gibst du eine geänderte Fassung weiter oder bietest sie im Netz an, muss ihr Quelltext ebenfalls offen sein. 3D-Formen, Schrift und Landkarten stammen von anderen und behalten ihre eigenen Lizenzen, siehe [FREMDES.md](FREMDES.md) und [FORMEN.md](FORMEN.md).
