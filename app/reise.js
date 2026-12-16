@@ -81,6 +81,7 @@
     s.leben = q.l ? [{ von: id, bis: id, art: LB.ART[q.l[0]], tempo: q.l[1] || 1, st: q.l[2] || 1, c: [0, 0, 0], m, cw: 1, sw: 0, gy: Math.max(.1, q.g[1]) }] : [];
     { const f = window.Formen.lager.get(S.form); s.schein = q.e && f && f.hell ? [f.hell, (Math.min(1, q.e[1]) * m * 2 + 30) * 2.1] : null; } s.wiegen = 0; this.einpassen(); R.basis = this.zoomZiel * .94; this.zoomZiel = 0; s.ur = this.urZiel; this.urZiel = null; s.drehX = 0; s.drehY = 0; this.formen = R.S.map((e) => e.form); if (this.beiStufe) this.beiStufe(n, S);
   };
+  Z.reiseSpringen = function (k) { const R = this.reise; if (!R) return; R.ziel = R.u = klemm(k, 0, R.max); R.still = 0; this.reiseZeige(R.u); for (const z of this.ziffern) z.setze(); };
   Z.reiseZiel = function (u) { const R = this.reise; if (R) { R.ziel = klemm(u, 0, R.max); R.still = 0; } };
   Z.reiseTakt = function (dt) {
     const R = this.reise, s = this.s; if (!R || !dt) return; R.still += dt; if (R.still > .55 && R.frei) { const z = Math.round(R.ziel); R.ziel += (z - R.ziel) * Math.min(1, dt * 5); if (Math.abs(z - R.ziel) > .003 && this.beiRollen) this.beiRollen(R.ziel); }   // loslassen rastet auf der nächsten Ebene ein

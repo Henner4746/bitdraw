@@ -13,6 +13,7 @@
 <body data-zustand="start">
 <div id="rahmen">
   <canvas id="schwarm" aria-hidden="true"></canvas>
+  <canvas id="zettel" aria-hidden="true" hidden></canvas>
   <header>
     <button id="zurueck" class="rund" aria-label="Zurück zum Start"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <b id="marke" aria-hidden="true">BitDraw</b>
@@ -35,7 +36,7 @@
       <div id="regler" hidden></div>
       <button id="rundgang" hidden><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Rundgang</button>
       <p id="hinweis"></p><a id="quelle" target="_blank" rel="noopener" hidden></a>
-      <p id="satz"></p><i id="balken" aria-hidden="true"></i>
+      <i id="balken" aria-hidden="true"></i><p id="satz"></p>
       <div class="reihe"><button id="dok" hidden></button><button id="weiter"></button><button id="mehr">Mehr dazu<svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg></button></div>
     </section>
   </main>
@@ -73,6 +74,8 @@
 <script src="regler.js"></script>
 <script src="menge.js"></script>
 <script src="reise.js"></script>
+<script src="handschrift.js"></script>
+<script src="zettel.js"></script>
 <script src="nachrechnen.js"></script>
 <script src="geometrie.js"></script>
 <script src="anfang2.js"></script>
@@ -83,6 +86,7 @@
 <script src="themen/wlan.js"></script>
 <script src="themen/webseite.js"></script>
 <script src="themen/beispiele.js"></script>
+<script src="themen/zettel.js"></script>
 <script src="themen/reise.js"></script>
 <script src="ki.js"></script>
 <script src="weitergeben.js"></script>

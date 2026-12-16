@@ -10,7 +10,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION="${1:-19}"
+VERSION="${1:-20}"
 SDK="${ANDROID_HOME:?Bitte ANDROID_HOME auf den Ordner des Android-SDK setzen}"
 BT=$(ls -d "$SDK"/build-tools/36* | tail -1)
 JAR="$SDK/platforms/android-36/android.jar"

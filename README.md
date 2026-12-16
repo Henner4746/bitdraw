@@ -11,7 +11,7 @@
 
 Eine Android-App, die Antworten zeichnet statt schreibt. Du fragst, die KI Claude entwirft einen Bauplan, und auf deinem Handy fliegen Teilchen zu einem 3D-Modell, einem Diagramm oder einem Rechenweg zusammen.
 
-> **Stand:** Version 0.19, noch nicht im Store. Eigene Fragen brauchen einen eigenen Claude-API-Schlüssel und kosten Geld. 40 Beispiele und Mathe gehen ohne.
+> **Stand:** Version 0.20, noch nicht im Store. Eigene Fragen brauchen einen eigenen Claude-API-Schlüssel und kosten Geld. 41 Beispiele und Mathe gehen ohne.
 
 <p align="center">
 <picture>
@@ -94,7 +94,7 @@ Alles besteht aus Punkten, auch Schrift und Schatten. Bis zu 92.000 bewegt der s
 <p align="center">
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/bilder/gleichung-still.webp">
-  <img src="docs/bilder/gleichung.webp" width="260" alt="Jemand tippt 3x + 5 = 20 ein. Saturn zerfällt, daraus werden zwei Geraden, die sich bei x = 5 schneiden, und darunter der Rechenweg">
+  <img src="docs/bilder/gleichung.webp" width="260" alt="Jemand tippt 3x + 5 = 20 ein. Auf Karopapier schreibt ein Füller den Rechenweg Zeile für Zeile bis x = 5, darunter steht die Erklärung zu jedem Schritt">
 </picture>
 &nbsp;&nbsp;&nbsp;
 <picture>
@@ -108,7 +108,7 @@ Alles besteht aus Punkten, auch Schrift und Schatten. Bis zu 92.000 bewegt der s
 </picture>
 </p>
 
-Gleichungen löst ein eigener Rechner, mit jedem Schritt und ohne Netz. Geometrie und Schaltpläne zeichnet die App nach festen Regeln, damit zum Beispiel eine Höhe wirklich senkrecht steht. Beim Rundgang fliegt die Kamera von Teil zu Teil und liest vor. Wo eine Zahl alles ändert, gibt es einen Regler.
+Matheaufgaben landen auf einem Rechenzettel: Ein Füller schreibt den Weg Schritt für Schritt, die App erklärt ihn dazu und liest auf Wunsch vor. Gleichungen löst ein eigener Rechner ohne Netz. Geometrie und Schaltpläne zeichnet die App nach festen Regeln, damit zum Beispiel eine Höhe wirklich senkrecht steht. Beim Rundgang fliegt die Kamera von Teil zu Teil und liest vor. Wo eine Zahl alles ändert, gibt es einen Regler.
 
 ## Geprüft, bevor du es glaubst
 
@@ -153,7 +153,7 @@ Dann `http://localhost:8823/?zugang` öffnen und zum Beispiel „wie kann ein ko
 <details>
 <summary><b>Was noch fehlt</b></summary>
 
-- Mit einem echten API-Schlüssel ist die App noch nicht durchgetestet. Die Antworten hier stammen von Claude, kamen aber über eine Testumgebung.
+- Die gespeicherten Antworten hier stammen von Claude, kamen aber über eine Testumgebung.
 - Claude kann sich irren, und manche Figur gerät schief. Der zweite Blick findet nicht jeden Fehler.
 - Hier liegen 116 der 417 Formen. Die übrigen 301 sind zu groß für das Repo und fehlen in einer selbst gebauten App.
 - Eine Datenschutzerklärung und die Prüfung des Namens stehen noch aus.
@@ -170,6 +170,7 @@ Dann `http://localhost:8823/?zugang` öffnen und zum Beispiel „wie kann ein ko
 | [`schwarm.js`](app/schwarm.js), [`kino.js`](app/kino.js), [`leben.js`](app/leben.js) | Teilchen-Motor, Leuchten und Lichtschweife, Bewegung der Formen |
 | [`zeichner.js`](app/zeichner.js), [`modell.js`](app/modell.js), [`vorlage.js`](app/vorlage.js) | Machen aus Bauplanzeilen Grafiken, 3D-Körper und fertige Formen |
 | [`mathe.js`](app/mathe.js), [`geometrie.js`](app/geometrie.js), [`nachrechnen.js`](app/nachrechnen.js) | Rechner und Formelsatz, Figuren und Schaltpläne, Prüfung der Formeln |
+| [`zettel.js`](app/zettel.js), [`handschrift.js`](app/handschrift.js) | Rechenzettel mit Füller und die eigene Strich-Handschrift |
 | [`regler.js`](app/regler.js), [`menge.js`](app/menge.js), [`weitergeben.js`](app/weitergeben.js) | Regler, große Zahlen als Punkte, Link und Clip |
 | [`reise.js`](app/reise.js), [`rundgang.js`](app/rundgang.js), [`klang.js`](app/klang.js) | Flug durch die Größenordnungen, Kamerafahrt mit Stimme, Töne |
 | [`ki.js`](app/ki.js) | Auftrag an Claude, Prüfung jeder Zeile, Vorschau, zweiter Blick, Kosten |
@@ -183,5 +184,3 @@ Dann `http://localhost:8823/?zugang` öffnen und zum Beispiel „wie kann ein ko
 </details>
 
 3D-Formen, Schrift und Landkarten stammen von anderen, siehe [FREMDES.md](FREMDES.md). Eine Lizenz für den Code ist noch nicht festgelegt.
-
-<p align="center"><sub>Gebaut von Henrik</sub></p>

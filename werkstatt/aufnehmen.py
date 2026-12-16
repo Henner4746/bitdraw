@@ -241,7 +241,7 @@ TEILE = {
     'reise': reise,
     'rundgang': rundgang,
     'aufbau': aufbau,
-    'gleichung': lambda b: handy(b, 'gleichung', 20, tippen='3x + 5 = 20'),
+    'gleichung': lambda b: handy(b, 'gleichung', 32, tippen='3x + 5 = 20', danach=(24, None)),
     'bremsweg': lambda b: handy(b, 'bremsweg', 20, "void APP.fragen(APP.finde('bremsweg'), { merken: false })", 1.4, danach=(6.5, ziehen)),
 }
 

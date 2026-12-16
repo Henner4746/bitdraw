@@ -24,6 +24,9 @@
 
   // Papier: Jede dunkle Welt hat eine helle Schwester. Grund und Tinte kommen aus ihrem Lichthof, die Farben werden so weit abgedunkelt, bis sie auf Papier gut lesbar sind.
   const hex = (c) => '#' + c.map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join(''), hellwert = (c) => .3 * c[0] + .59 * c[1] + .11 * c[2], papierWelten = new Map();
+  // Auf Papier muss jede Schrift dunkel genug sein: Weiß wird Tinte, helle Farben werden satter und dunkler
+  const lesbar = (c, tinte, grund) => { if (hellwert(c) <= .46 || Math.max(...c.map((v, i) => Math.abs(v - grund[i]))) < .012) return c;   // Schrift in der Farbe des Papiers steht auf dunklen Flächen
+    if (Math.max(...c) - Math.min(...c) < .16) return tinte; let q = c.slice(), n = 0; while (hellwert(q) > .4 && n++ < 40) { const m = hellwert(q); q = q.map((v) => Math.max(0, (v + (v - m) * .06) * .95)); } return q; };
   function papier(w) {
     if (hellwert(rgb(w.grund)) > .5) return w; if (papierWelten.has(w)) return papierWelten.get(w); const h = rgb(w.hof || w.farben[1]), zu = (c, z, t) => c.map((v, i) => v + (z[i] - v) * t), tinte = zu(h, [0, 0, .04], .82), dunkler = (c) => { let q = c.slice(), n = 0; while (hellwert(q) > .36 && n++ < 30) { const m = hellwert(q); q = q.map((v) => Math.max(0, (v + (v - m) * .06) * .94)); } return q; };
     const p = { ...w, grund: hex(zu(h, [.97, .96, .93], .86)), tinte: hex(tinte), leise: hex(zu(tinte, h, .32)), flaeche: hex(zu(h, [.95, .94, .9], .74)), farben: w.farben.map((f) => (hellwert(rgb(f)) > .86 ? hex(tinte) : hex(dunkler(rgb(f))))), form: 2, add: false, halo: 0 }; papierWelten.set(w, p); return p;
@@ -31,7 +34,7 @@
 
   class Zeichner {
     constructor(schwarm) { this.s = schwarm; this.treffer = []; this.art = ''; }
-    weltSetzen(name) { const dunkel = { natur: 'wald', halbton: 'tafel', mathe: 'tafel' }; if (dunkel[name] && !Zeichner.hell) name = dunkel[name]; const w = this.w = Zeichner.hell && (!WELTEN[name] || ['galaxie', 'glut', 'meer', 'feuer', 'pixel', 'antike', 'beere'].includes(name)) ? papier(WELTEN[name] || WELTEN.galaxie) : WELTEN[name] || WELTEN.galaxie; this.s.grund = rgb(w.grund); this.s.hell = this.s.grund[0] + this.s.grund[1] + this.s.grund[2] > 1.5; this.s.rand = (this.s.hell ? [.75, .88, 1] : rgb(w.farben[1])).map((v) => v * v * (this.s.hell ? 1 : 1.7)); this.s.glut = rgb(w.farben[0]).map((v) => v * v); const a = rgb(w.farben[0]), b = rgb(w.farben[1]); this.s.lichtZiel = this.s.hell ? [0, 0, 0] : (w.hof ? rgb(w.hof) : b).map((v) => Math.pow(v, 1.5) * .24); void a; Object.assign(this.s.welt, { form: w.form, add: w.add, halo: w.halo, wirbel: w.wirbel, staub: [...rgb(w.tinte), w.add ? .4 : .3] }); this.s.staubFarbe(); return w; }
+    weltSetzen(name) { const dunkel = { natur: 'wald', halbton: 'tafel', mathe: 'tafel' }; if (dunkel[name] && !Zeichner.hell) name = dunkel[name]; const w = this.w = Zeichner.hell && (!WELTEN[name] || ['galaxie', 'glut', 'meer', 'feuer', 'pixel', 'antike', 'beere', 'weltraum', 'herz', 'funk', 'postweg'].includes(name)) ? papier(WELTEN[name] || WELTEN.galaxie) : WELTEN[name] || WELTEN.galaxie; this.s.grund = rgb(w.grund); this.s.hell = this.s.grund[0] + this.s.grund[1] + this.s.grund[2] > 1.5; this.s.rand = (this.s.hell ? [.75, .88, 1] : rgb(w.farben[1])).map((v) => v * v * (this.s.hell ? 1 : 1.7)); this.s.glut = rgb(w.farben[0]).map((v) => v * v); const a = rgb(w.farben[0]), b = rgb(w.farben[1]); this.s.lichtZiel = this.s.hell ? [0, 0, 0] : (w.hof ? rgb(w.hof) : b).map((v) => Math.pow(v, 1.5) * .24); void a; Object.assign(this.s.welt, { form: w.form, add: w.add, halo: w.halo, wirbel: w.wirbel, staub: [...rgb(w.tinte), w.add ? .4 : .3] }); this.s.staubFarbe(); return w; }
     ton(t) { return rgb(typeof t === 'string' && t[0] === '#' ? t : this.w.farben[(t || 0) % this.w.farben.length]); }
 
     // ---------- Bausteine ----------
@@ -44,7 +47,7 @@
     }
     // Schrift aus Teilchen; x/y ist die linke obere Ecke (bzw. Mitte/rechts je nach aus)
     text(P, str, x, y, o = {}) {
-      let px = o.px || 13; const gew = o.gew || 400, c = o.farbe || rgb(this.w.tinte), al = o.a == null ? 1 : o.a;
+      let px = o.px || 13; const gew = o.gew || 400, c = this.s.hell ? lesbar(o.farbe || rgb(this.w.tinte), rgb(this.w.tinte), this.s.grund) : o.farbe || rgb(this.w.tinte), al = o.a == null ? 1 : o.a;
       if (o.max) while (px > 9 && this.breite(str, px, gew) > o.max) px -= .5;
       const fein = this.s.N > 60000, st = px < 17 ? (fein ? .5 : .7) : px < 24 ? (fein ? .56 : .85) : fein ? .66 : 1, b = Math.ceil(this.breite(str, px, gew)) + 2, h = Math.ceil(px * 1.3);
       tafel.width = Math.ceil(b / st); tafel.height = Math.ceil(h / st);

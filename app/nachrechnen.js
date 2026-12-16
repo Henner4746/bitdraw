@@ -33,7 +33,8 @@
   const gleich = (a, b, t) => Math.abs(a - b) <= t * Math.max(Math.abs(a), Math.abs(b), 1e-9);
   // 'gut', 'falsch' (Zahlen stimmen nicht), 'anders' (Satz und Klartext widersprechen sich) oder '' (nicht beurteilbar)
   function pruefen(satz, klar) {
-    let t = zeile(satz); const E = new Set([...t.matchAll(/[\d)]\s*(mm|cm|dm|km|kg|€|Euro)(?![a-zäöü])/g)].map((m) => m[1])); if (E.size > 1) return ''; if (E.size) { const e = new RegExp(`\\s*(?:${[...E][0]})(?![a-zäöü])[²³]?`, 'g'); t = t.replace(e, ''); klar = (klar || '').replace(e, ''); }
+    let t = zeile(satz); const E = new Set([...t.matchAll(/[\d)]\s*(mm|cm|dm|km|kg|€|Euro)(?![a-zäöü])/g)].map((m) => m[1])); if (E.size > 1 || (E.size && t.includes('%'))) return '';   // Dreisatz: „15 % = 12 €“ ist eine Zuordnung
+    if (E.size) { const e = new RegExp(`\\s*(?:${[...E][0]})(?![a-zäöü])[²³]?`, 'g'); t = t.replace(e, ''); klar = (klar || '').replace(e, ''); }
     if (t.length > 400 || /[<>≤≥≠→⇒|,;]\s|[|→⇒<>≤≥≠]/.test(t)) return ''; const S = seiten(t); let gut = '';
     const namen = [], F = S.map(([q]) => lesen(q, namen)); if (!namen.length && F.length > 1 && F.every(Boolean)) { const W = F.map((f) => f({})); if (W.every(Number.isFinite)) { for (let i = 1; i < W.length; i++) if (!gleich(W[i - 1], W[i], S[i][1] === '≈' ? .035 : .012) && Math.abs(W[i - 1] - W[i]) > .06) return 'falsch'; gut = 'gut'; } }
     if (klar && /[=≈]/.test(klar) && !/[|→⇒<>≤≥≠;]/.test(klar)) {
