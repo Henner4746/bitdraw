@@ -1,0 +1,7 @@
+{"kopf":{"art":"balken","welt":"halbton","titel":"Bei Kälte macht 1 kWh Strom weniger Wärme","unter":"Luft-Wasser-Wärmepumpe, 35 °C Heizwasser, Näherung","max":6,"anzahl":2,"regler":[{"id":"t","name":"Außentemperatur","einheit":"°C","von":-15,"bis":15,"start":2,"schritt":1}],"anzeigen":[{"name":"Aus 1 kWh Strom werden","f":"max(2,min(5.5,3.6+0.09*t))","einheit":"kWh Wärme","stellen":1}]}}
+{"satz":"Aus 1 kWh Strom macht eine Wärmepumpe etwa 2,2 kWh Wärme bei -15 °C und rund 5 kWh bei 15 °C."}
+{"balken":{"name":"Strom rein","f":"1","einheit":"kWh","stellen":1,"info":"Der Strom treibt den Verdichter an, der die Wärme aus der Luft hochpumpt.","ton":0}}
+{"balken":{"name":"Wärme raus","f":"max(2,min(5.5,3.6+0.09*t))","einheit":"kWh","stellen":1,"info":"Strom plus kostenlose Wärme aus der Außenluft.","ton":1}}
+{"satz":"Je kälter es draußen ist, desto mehr muss sie die Wärme anheben, das kostet Strom. Zieh am Regler und schau, wie der rote Balken schrumpft."}
+{"mehr":{"text":"Die Zahl heißt Leistungszahl (COP). Die Werte sind typische Richtwerte für moderne Luft-Wärmepumpen mit Fußbodenheizung; bei heißem Heizwasser (55 °C) liegen sie etwa ein Drittel niedriger. Über das Jahr gemittelt schaffen gute Anlagen etwa 3 bis 4.","kopf":"Richtwerte (COP)","werte":[["-15 °C","ca. 2,2"],["-7 °C","ca. 3"],["2 °C","ca. 3,8"],["7 °C","ca. 4,2"],["15 °C","ca. 5"]],"quelle":["Fraunhofer ISE, Feldmessungen, geschätzte Richtwerte","https://www.ise.fraunhofer.de"]}}
+{"weiter":"Lohnt sich eine Wärmepumpe im Altbau?"}

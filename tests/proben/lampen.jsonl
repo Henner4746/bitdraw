@@ -1,0 +1,28 @@
+{"kopf":{"art":"mathe","welt":"halbton","titel":"Parallel leuchten beide Lampen heller","unter":"gleiche Lampen, gleiche Batterie","raum":[-1,-1.2,11,3.8],"formeln":1}}
+{"bauteil":{"art":"batterie","von":[0,1],"nach":[0,2],"text":"U","name":"Batterie","info":"Sie liefert die Spannung, die den Strom durch die Lampen drückt.","fliesst":true}}
+{"strecke":{"von":[0,2],"nach":[0,3],"fliesst":true}}
+{"strecke":{"von":[0,3],"nach":[0.5,3],"fliesst":true}}
+{"bauteil":{"art":"lampe","von":[0.5,3],"nach":[1.7,3],"text":"L₁","hell":0.5,"name":"Lampe 1 in Reihe","info":"Sie bekommt nur die halbe Spannung und leuchtet deshalb schwach.","fliesst":true}}
+{"strecke":{"von":[1.7,3],"nach":[2.3,3],"fliesst":true}}
+{"bauteil":{"art":"lampe","von":[2.3,3],"nach":[3.5,3],"text":"L₂","hell":0.5,"name":"Lampe 2 in Reihe","info":"Derselbe Strom muss erst durch L₁, dann durch L₂.","fliesst":true}}
+{"strecke":{"von":[3.5,3],"nach":[4,3],"fliesst":true}}
+{"strecke":{"von":[4,3],"nach":[4,0],"fliesst":true}}
+{"strecke":{"von":[4,0],"nach":[0,0],"fliesst":true}}
+{"strecke":{"von":[0,0],"nach":[0,1],"fliesst":true}}
+{"ecke":{"ort":[2,-0.7],"text":"Reihe: schwach"}}
+{"satz":"Parallel leuchten beide heller, denn jede Lampe bekommt die volle Spannung der Batterie."}
+{"bauteil":{"art":"batterie","von":[6,1],"nach":[6,2],"text":"U","name":"Batterie","info":"Gleiche Batterie wie links.","fliesst":true}}
+{"strecke":{"von":[6,2],"nach":[6,3],"fliesst":true}}
+{"strecke":{"von":[6,3],"nach":[8,3],"fliesst":true}}
+{"strecke":{"von":[8,3],"nach":[10,3],"fliesst":true}}
+{"bauteil":{"art":"lampe","von":[8,3],"nach":[8,0],"text":"L₃","hell":1.3,"name":"Lampe 1 parallel","info":"Sie hängt direkt an der Batterie und bekommt die ganze Spannung.","fliesst":true}}
+{"bauteil":{"art":"lampe","von":[10,3],"nach":[10,0],"text":"L₄","hell":1.3,"name":"Lampe 2 parallel","info":"Eigener Weg zur Batterie, darum genauso hell wie allein.","fliesst":true}}
+{"strecke":{"von":[10,0],"nach":[8,0],"fliesst":true}}
+{"strecke":{"von":[8,0],"nach":[6,0],"fliesst":true}}
+{"strecke":{"von":[6,0],"nach":[6,1],"fliesst":true}}
+{"ecke":{"ort":[8,-0.7],"text":"Parallel: hell"}}
+{"satz":"In Reihe teilen sie sich die Spannung: Jede bekommt nur die Hälfte und leuchtet deutlich schwächer."}
+{"formel":{"satz":["Reihe: je ",{"bruch":["U","2"]}," → nur etwa ",{"bruch":["1","4"]}," der Leistung"],"klar":"Reihe: je U/2, also etwa 1/4 der Leistung","name":"Warum so viel schwächer","info":"Halbe Spannung bedeutet auch halben Strom, zusammen also ungefähr ein Viertel der Leistung.","gross":true}}
+{"satz":"Dafür ist die Batterie bei der Parallelschaltung schneller leer."}
+{"mehr":{"text":"Bei der Parallelschaltung hat jede Lampe ihren eigenen Weg zur Batterie. Deshalb leuchtet jede so hell wie allein, und wenn eine kaputtgeht, leuchtet die andere weiter. In Reihe geht dann auch die zweite aus. Vereinfacht: Echte Glühlampen ändern ihren Widerstand mit der Temperatur, deshalb ist es nicht genau ein Viertel.","kopf":"Vergleich","werte":[["Spannung pro Lampe","Reihe U/2, parallel U"],["Eine Lampe kaputt","Reihe: beide aus"],["Batterie hält","in Reihe länger"]]}}
+{"weiter":"Wie sind die Lampen im Haus geschaltet?"}

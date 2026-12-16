@@ -1,0 +1,9 @@
+{"kopf":{"art":"modell","welt":"feuer","titel":"Kleine Explosionen drücken Kolben nach unten","unter":"vereinfacht, Viertaktmotor","kipp":-0.25,"wiegen":0.4,"breit":1,"hoch":1}}
+{"vorlage":{"id":"motor","name":"Verbrennungsmotor","info":"In jedem Zylinder verbrennt Benzin und Luft und schiebt einen Kolben an.","stellen":[{"an":"Luftfilter","label":"1 Luft rein","info":"Takt 1: Der Kolben geht runter und saugt gereinigte Luft mit Kraftstoff an."},{"an":"Ansaugrohr","label":"2 Verdichten","info":"Takt 2: Ventile zu, der Kolben drückt das Gemisch eng zusammen."},{"an":"Motorblock","label":"3 Zünden","info":"Takt 3: Ein Funke zündet, das heiße Gas dehnt sich aus und drückt den Kolben runter."},{"an":"Abgaskrümmer","label":"4 Abgas raus","info":"Takt 4: Der Kolben fährt hoch und schiebt die Abgase hinaus."}]}}
+{"satz":"Im Motor verbrennt Kraftstoff mit Luft in kleinen, eingeschlossenen Explosionen."}
+{"strom":{"pfad":[[-0.9,-0.6,0.4],[-0.5,-0.5,0.4],[-0.1,-0.3,0.4]],"ton":3,"name":"Frische Luft","info":"Luft wird angesaugt, denn ohne Sauerstoff brennt nichts."}}
+{"strom":{"pfad":[[0.1,-0.3,0.4],[0.5,-0.2,0.4],[0.9,0,0.4]],"ton":2,"name":"Abgas","info":"Heiße Verbrennungsgase verlassen den Motor über den Auspuff."}}
+{"satz":"Das heiße Gas dehnt sich aus und drückt den Kolben, die Kurbelwelle macht daraus Drehung."}
+{"satz":"Das wiederholt sich in vier Takten, viele Male pro Sekunde."}
+{"mehr":{"text":"Die vier Takte heißen Ansaugen, Verdichten, Arbeiten und Ausstoßen. Der Kolben bewegt sich auf und ab, eine Kurbelwelle macht daraus eine Drehung wie beim Fahrradpedal. Beim Diesel zündet kein Funke: Die stark zusammengedrückte Luft ist so heiß, dass sich der Kraftstoff selbst entzündet."}}
+{"weiter":"Was ist der Unterschied zum Diesel?"}

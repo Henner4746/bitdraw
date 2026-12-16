@@ -1,0 +1,8 @@
+{"kopf":{"art":"modell","welt":"natur","titel":"Kolibris schlagen die Flügel in einer Acht","unter":"vereinfacht, Flügelweg als Pfeil gezeigt","kipp":-0.2,"wiegen":0.4,"breit":1,"hoch":1}}
+{"vorlage":{"id":"kolibri","name":"Kolibri","info":"Er wiegt nur wenige Gramm und kann auf der Stelle schweben.","stellen":[{"an":"Flügel","label":"1 Flügel","info":"Bis zu 80 Schläge pro Sekunde, flach nach vorn und hinten wie ein Ruder."},{"an":"Schwanzfedern","label":"2 Schwanz","info":"Steuert und hält den Körper beim Schweben im Gleichgewicht."},{"an":"Schnabel","label":"3 Schnabel","info":"Steckt beim Schweben in der Blüte und trinkt Nektar."}]}}
+{"satz":"Er schlägt die Flügel waagerecht vor und zurück, wie eine liegende Acht."}
+{"strom":{"pfad":[[-0.3,-0.5,0.3],[0.1,-0.6,0.35],[0.3,-0.5,0.3],[0.1,-0.4,0.35],[-0.3,-0.5,0.3]],"ton":4,"name":"Flügelweg","info":"Der Flügel dreht an jedem Ende um, so drückt er in beide Richtungen Luft nach unten.","label":"Flügelweg"}}
+{"strom":{"pfad":[[0,-0.3,0.4],[0,0.2,0.4],[0,0.7,0.4]],"ton":4,"name":"Luft nach unten","info":"Die nach unten gedrückte Luft schiebt den Vogel nach oben.","label":"Luft"}}
+{"satz":"Weil er den Flügel am Ende umdreht, drückt er in beide Richtungen Luft nach unten. Das hält ihn oben."}
+{"mehr":{"text":"Andere Vögel erzeugen fast nur beim Abschlag Auftrieb. Kolibris schaffen etwa 75 % beim Vorschlag und 25 % beim Rückschlag, weil ihr Schultergelenk sehr beweglich ist. Das kostet viel Kraft, deshalb brauchen sie ständig Nektar.","werte":[["Flügelschläge","ca. 20–80 pro Sekunde"],["Gewicht","ca. 2–20 g"]]}}
+{"weiter":"Warum brauchen Kolibris so viel Zucker?"}

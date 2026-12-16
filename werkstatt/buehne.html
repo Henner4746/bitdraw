@@ -9,8 +9,14 @@
 </style>
 <canvas id="schwarm"></canvas>
 <script>window.TAKT_MAX = 1.5; window.ANTWORTEN = [];</script>
-<script src="schwarm.js"></script><script src="zeichner.js"></script><script src="mathe.js"></script><script src="modell.js"></script>
-<script src="themen/sonnensystem.js"></script><script src="themen/herz.js"></script><script src="themen/mathe.js"></script><script src="themen/bevoelkerung.js"></script>
+<script>
+// Das Kinolicht der App, aber ohne dunklen Rand, Korn und Lichtstrahlen: Sie würden auf der Seite von GitHub als Kästen auffallen
+{ const x = new XMLHttpRequest(); x.open('GET', 'kino.js', false); x.send(); let t = x.responseText;
+  for (const [alt, neu] of [['* 2.1) * .42', '* 2.1) * 0.'], ['- .5) / 255.', '- .5) * 0.'], ['(uL * .8 + .035)', 'vec3(0.)']]) { if (!t.includes(alt)) throw new Error('kino.js hat sich geändert: ' + alt); t = t.replace(alt, neu); } (0, eval)(t); }
+</script>
+<script src="leben.js"></script>
+<script src="schwarm.js"></script><script src="zeichner.js"></script><script src="mathe.js"></script><script src="modell.js"></script><script src="formen.js"></script><script src="vorlage.js"></script><script src="regler.js"></script><script src="menge.js"></script><script src="reise.js"></script><script src="nachrechnen.js"></script><script src="geometrie.js"></script>
+<script src="themen/sonnensystem.js"></script><script src="themen/herz.js"></script><script src="themen/mathe.js"></script><script src="themen/bevoelkerung.js"></script><script src="themen/beispiele.js"></script>
 <script src="ki.js"></script>
 <script>
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -22,7 +28,7 @@ const B = window.B = {
   async start(modus, { n = 92000, staub = 0 } = {}) {
     await Promise.all([400, 800].map((g) => document.fonts.load(`${g} 20px Overpass`)));
     const s = this.s = new Schwarm(document.querySelector('#schwarm'), n); this.z = new Zeichner(s); document.body.style.background = WELTEN[modus].grund;
-    this.z.weltSetzen(modus); s.welt.staub[3] = staub; for (let i = 0; i < s.N; i++) s.alsStaub(i, 0, .01);   // ohne Staub endet jeder Film auf leerer Fläche und läuft nahtlos weiter
+    this.z.weltSetzen(modus); s.welt.staub[3] = staub; s.licht = s.lichtZiel = [0, 0, 0]; if (!staub) s.ruhe = s.ruheZiel = 0; for (let i = 0; i < s.N; i++) s.alsStaub(i, 0, .01);   // ohne Staub endet jeder Film auf leerer Fläche und läuft nahtlos weiter
     this.masse = { W: s.W, H: s.H, dpr: s.dpr };
   },
   /** Zeit weiterstellen, in kleinen Schritten, damit auch die weichen Bewegungen stimmen */
@@ -30,10 +36,10 @@ const B = window.B = {
   leeren() { this.z.leeren(); this.jeBild = null; },
   /** Wie eine Lupe auf die Stelle (x, y): Abstände und Teilchen wachsen gemeinsam */
   lupe(f, x, y, mitte) { const s = this.s, m = this.masse; s.W = m.W / f; s.H = m.H / f; s.dpr = m.dpr * f; const l = x - x / f, o = y - y / f; s.mitte = [mitte[0] - l, mitte[1] - o]; },
-  /** Runder Boden, kleiner und leiser als in der App, weil hier kein Rahmen darum liegt */
+  /** Schatten auf dem Boden, nur auf hellem Grund. Auf dunklem fällt er in der App kaum auf und sähe hier wie ein Teller aus */
   boden() {
-    const z = this.z, s = this.s; if (!z.groesse[0]) return; const R = Math.max(z.groesse[0], z.groesse[2]) * 1.16 + 6, r = Math.max(2.6, R / 52), y = z.unten + 1.5, P = [], g = s.grund, t = rgb(z.w.tinte), c = s.hell ? g.map((v, i) => v * .74 + t[i] * .12) : g.map((v, i) => v + (t[i] - v) * .15);
-    for (let j = Math.ceil(-R / r * 1.155); j * r * .866 < R; j++) for (let i = Math.ceil(-R / r) - 1; i * r < R; i++) { const x = (i + (j & 1) / 2) * r, q = j * r * .866, d = Math.hypot(x, q) / R; if (d < 1) P.push(x, y, q, 0, -1, 0, ...c, Math.min(1, (1 - d) * 1.5), r * 1.18); }
+    const z = this.z, s = this.s; if (!z.groesse[0]) return; const R = Math.max(z.groesse[0], z.groesse[2]) * 1.16 + 6, r = Math.max(2, R / 70), y = z.unten + 1.5, P = [], g = s.grund, t = rgb(z.w.tinte), c = s.hell ? g.map((v, i) => v * .74 + t[i] * .12) : g.map((v, i) => v + (t[i] - v) * .1);
+    for (let j = Math.ceil(-R / r * 1.155); j * r * .866 < R; j++) for (let i = Math.ceil(-R / r) - 1; i * r < R; i++) { const x = (i + (j & 1) / 2) * r, q = j * r * .866, d = Math.hypot(x, q) / R; if (d < 1) P.push(x, y, q, 0, -1, 0, ...c, Math.min(1, (1 - d) * 1.5), r * 1.5); }
     s.weit = Math.max(s.weit, R * 1.05); s.teil(P, { id: 9997, spin: 1.2, zug: .5, dauer: .9, reihe: (p, q) => Math.hypot(p[q], p[q + 2]) / R });
   },
   /** Die Zeilen eines gespeicherten Bauplans, geprüft wie in der App */
@@ -45,13 +51,18 @@ const B = window.B = {
   },
   feld(x, y, b, h) { const z = this.z; this.mitte(x, y); z.l = -b / 2; z.r = b / 2; z.o = -h / 2; z.u = h / 2; z.feld = { x: x - b / 2, y: y - h / 2, b, h }; z.i = 0; },
   /** Ein Modell nach dem Bauplan von Claude, auf Wunsch ohne Schilder */
-  modell(zeilen, { x, y, b, h, schilder = false, yaw = 0, kipp, wiegen, boden = true } = {}) {
-    const z = this.z, k = zeilen.find((q) => q.kopf).kopf; this.leeren(); this.feld(x, y, b, h);
-    z.k = k; z.art = 'modell'; z.festAnfang(); this.s.kipp = kipp == null ? k.kipp || 0 : kipp; this.s.yaw = yaw; this.s.wiegen = wiegen == null ? (k.wiegen == null ? .4 : k.wiegen) : wiegen;
+  async modell(zeilen, { x, y, b, h, schilder = false, yaw, kipp, wiegen, boden = this.s.hell, nur = ['vorlage', 'koerper', 'strom', 'marke'] } = {}) {
+    const z = this.z, k = zeilen.find((q) => q.kopf).kopf; for (const q of zeilen) if (q.vorlage) await Formen.laden(q.vorlage.id); this.leeren(); this.feld(x, y, b, h);
+    z.k = k; z.art = 'modell'; z.festAnfang(); this.s.kipp = kipp == null ? k.kipp || 0 : kipp; this.s.yaw = yaw || 0;
     z.boden = true;
-    for (const q of zeilen) for (const art of ['koerper', 'strom', 'marke']) if (q[art]) { if (art === 'marke' && !schilder) continue; z[art](schilder ? q[art] : { ...q[art], label: undefined, name: undefined }); }
+    for (const q of zeilen) for (const art of nur) if (q[art]) { if (art === 'marke' && !schilder) continue; z[art](schilder ? q[art] : { ...q[art], label: undefined, name: undefined, ...(art === 'vorlage' ? { stellen: undefined, beschriften: false } : {}) }); }
+    if (yaw != null) this.s.yaw = yaw; if (kipp != null) this.s.kipp = kipp; this.s.wiegen = wiegen == null ? (k.wiegen == null ? .4 : k.wiegen) : wiegen;   // jede fertige Form bringt ihre beste Ansicht mit
     if (boden) this.boden(); z.einpassen(); this.s.zoom = z.zoomZiel; this.s.ur = z.urZiel;
   },
+  /** Eine einzelne fertige Form */
+  form(id, o = {}) { return this.modell([{ kopf: { ki: true, art: 'modell', kipp: -.2, wiegen: 0, breit: 1, hoch: 1 } }, { vorlage: { id } }], o); },
+  /** Die Zeilen eines Beispiels aus der App */
+  beispiel: (id) => ANTWORTEN.find((a) => a.id === id).plan.map(([, q]) => q),
   /** Startbild eines von Hand gestalteten Themas */
   thema(id, { x, y, mass, n }) {
     const a = ANTWORTEN.find((q) => q.id === id), b = a.bild, z = this.z; this.leeren(); this.mitte(x, y); z.mass = mass; this.s.kipp = b.kipp || 0; this.s.wiegen = b.wiegen || 0; this.s.pulsAn = !!b.puls;

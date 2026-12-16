@@ -1,0 +1,21 @@
+{"kopf":{"art":"mathe","welt":"halbton","titel":"Das Bild ist kleiner und steht auf dem Kopf","unter":"Beispiel: f = 2, Gegenstand bei 6 (über 2f)","raum":[-7,-2.5,5,2.8],"formeln":2}}
+{"strecke":{"von":[-7,0],"nach":[5,0],"ton":5,"name":"Optische Achse","info":"Die gedachte Mittellinie, die durch die Mitte der Linse läuft."}}
+{"strecke":{"von":[0,-2.5],"nach":[0,2.5],"ton":0,"text":"Linse","name":"Sammellinse","info":"Sie ist in der Mitte dicker und lenkt Licht zur Achse hin."}}
+{"strecke":{"von":[-6,0],"nach":[-6,2],"ton":3,"pfeil":true,"text":"G","name":"Gegenstand","info":"Er steht weiter als die doppelte Brennweite von der Linse entfernt."}}
+{"satz":"Von der Spitze des Gegenstands gehen Lichtstrahlen aus, die sich hinter der Linse wieder in einem Punkt treffen."}
+{"strecke":{"von":[-6,2],"nach":[0,2],"ton":1,"name":"Parallelstrahl","info":"Er läuft parallel zur Achse und wird so gebrochen, dass er durch F' geht."}}
+{"strecke":{"von":[0,2],"nach":[3,-1],"ton":1}}
+{"strecke":{"von":[-6,2],"nach":[3,-1],"ton":2,"name":"Mittelpunktstrahl","info":"Er geht durch die Mitte der Linse und wird nicht abgelenkt."}}
+{"strecke":{"von":[-6,2],"nach":[0,-1],"ton":4,"name":"Brennpunktstrahl","info":"Er geht durch F und läuft nach der Linse parallel zur Achse weiter."}}
+{"strecke":{"von":[0,-1],"nach":[3,-1],"ton":4}}
+{"strecke":{"von":[3,0],"nach":[3,-1],"ton":3,"pfeil":true,"text":"B","name":"Bild","info":"Hier treffen sich die Strahlen: Das Bild ist kleiner, umgedreht und echt."}}
+{"ecke":{"ort":[-2,0],"text":"F"}}
+{"ecke":{"ort":[2,0],"text":"F'"}}
+{"ecke":{"ort":[-4,0],"text":"2F"}}
+{"ecke":{"ort":[4,0],"text":"2F'"}}
+{"satz":"Der Treffpunkt liegt zwischen F' und 2F'. Deshalb ist das Bild kleiner und steht auf dem Kopf."}
+{"formel":{"satz":[{"bruch":["1",{"t":"f","ton":0}]}," = ",{"bruch":["1",{"t":"g","ton":3}]}," + ",{"bruch":["1",{"t":"b","ton":3}]}],"klar":"1/f = 1/g + 1/b","name":"Linsengleichung","info":"g ist der Abstand des Gegenstands zur Linse, b der Abstand des Bildes, f die Brennweite."}}
+{"formel":{"satz":["g > 2f  ⇒  f < b < 2f"],"klar":"g > 2f, also f < b < 2f","gross":true,"name":"Ergebnis","info":"Hier: g = 6, f = 2, also b = 3 und das Bild ist halb so groß."}}
+{"satz":"So arbeitet zum Beispiel eine Fotokamera: Sie bildet große, weit entfernte Dinge klein auf dem Sensor ab."}
+{"mehr":{"text":"Für die Konstruktion reichen zwei der drei Strahlen, der dritte dient zur Kontrolle. Das Bild ist reell, man kann es also auf einem Schirm auffangen. Je weiter der Gegenstand weg ist, desto näher rückt das Bild an F' und desto kleiner wird es. Die Linse ist hier vereinfacht als dünner Strich gezeichnet.","werte":[["Lage","zwischen f und 2f"],["Größe","verkleinert"],["Richtung","umgekehrt"],["Art","reell (auffangbar)"]]}}
+{"weiter":"Und wenn der Gegenstand zwischen f und 2f steht?"}

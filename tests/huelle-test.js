@@ -23,7 +23,7 @@
 
   const hinweis = (text) => alert(`${text}\n\n(Nachgespielt: Das gibt es nur in der Android-App.)`);
   window.Huelle = {
-    version: () => '0.9',
+    version: () => 'Test',
     farbe() {},
     schluesselDa: () => !!L.getItem('test-zugang'),
     schluesselEnde: () => L.getItem('test-zugang') || '',
@@ -31,6 +31,9 @@
     schluesselFragen: () => hinweis('Hier würdest du deinen API-Schlüssel eingeben.'),
     sprechen: () => hinweis('Hier würde die Spracheingabe starten.'),
     teilen: () => hinweis('Hier würde sich das Teilen-Menü öffnen.'),
+    teilenText: () => hinweis('Hier würde sich das Teilen-Menü mit dem Link öffnen.'),
+    foto: () => hinweis('Hier würde sich die Kamera oder die Galerie öffnen.'),
+    fuehlen() {},
     updateInstallieren() {},
     updateSuchen: () => setTimeout(() => vomUpdate({ stand: 'aktuell', name: '', neu: [] }), 600),
     async kiStart(id, koerper) {

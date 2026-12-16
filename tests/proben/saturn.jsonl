@@ -1,0 +1,12 @@
+{"kopf":{"art":"modell","welt":"galaxie","titel":"Saturns Ringe: Milliarden Eisbrocken","unter":"nicht maßstäblich","kipp":-0.3,"wiegen":0.4,"breit":1,"hoch":1}}
+{"vorlage":{"id":"saturn","name":"Saturn","info":"Gasplanet. Seine Ringe sind sehr breit, aber meist nur etwa 10 bis 100 m dick.","pos":[-0.35,0,0],"gross":0.6,"kreist":{"tempo":0.05,"achse":"y"}}}
+{"satz":"Die Ringe bestehen aus unzähligen Brocken, die fast nur aus Wassereis sind, dazu etwas Staub und Gestein."}
+{"koerper":{"form":"kugel","pos":[0.55,-0.45,0],"r":[0.2,0.2,0.2],"ton":"#dfe8f0","name":"Großer Eisbrocken","info":"Die größten Brocken sind so groß wie ein Haus, manche sogar noch größer.","label":"Hausgroß"}}
+{"koerper":{"form":"kugel","pos":[0.6,0.05,0.05],"r":[0.1,0.1,0.1],"ton":"#e8eef3","name":"Eisklumpen","info":"Viele Brocken sind ungefähr so groß wie ein Schneeball oder ein Fußball.","label":"Ballgroß"}}
+{"koerper":{"form":"kugel","pos":[0.55,0.4,0.05],"r":[0.035,0.035,0.035],"ton":"#c9b79a","name":"Staubkorn","info":"Das winzigste Material ist feiner Staub, oft mit etwas Gestein vermischt.","label":"Staub"}}
+{"koerper":{"form":"kugel","pos":[0.68,0.38,0],"r":[0.025,0.025,0.025],"ton":"#c9b79a","name":"Staubkorn","info":"Ein bisschen Gestein und Staub färbt die Ringe leicht rötlich-grau."}}
+{"koerper":{"form":"kugel","pos":[0.85,-0.15,-0.1],"r":[0.06,0.06,0.06],"ton":"#e8eef3","name":"Eisstück","info":"Alle Brocken kreisen wie winzige Monde um den Saturn."}}
+{"koerper":{"form":"kugel","pos":[0.3,0.15,0.1],"r":[0.05,0.05,0.05],"ton":"#e8eef3","name":"Eisstück","info":"Die Stücke stoßen ab und zu zusammen und zerbrechen oder kleben aneinander."}}
+{"satz":"Eis wirft das Sonnenlicht stark zurück, darum leuchten die Ringe so hell."}
+{"mehr":{"text":"Die Brocken reichen von Staubkörnern bis zu Hausgröße und kreisen alle einzeln um den Planeten. Rund 95 % der Ringmasse ist Wassereis. Wahrscheinlich sind die Ringe Reste von zerbrochenen Monden oder Kometen. Rechts sind die Brocken stark vergrößert gezeichnet.","quelle":["NASA Cassini-Mission"]}}
+{"weiter":"Wie alt sind die Ringe vom Saturn?"}

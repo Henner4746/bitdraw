@@ -1,0 +1,15 @@
+{"kopf":{"art":"modell","welt":"feuer","titel":"Heißes Gestein drückt sich nach oben","unter":"Schnitt durch einen Vulkan, nicht maßstäblich","kipp":-0.2,"wiegen":0.4,"breit":1,"hoch":1}}
+{"koerper":{"form":"kegel","pos":[0,0.1,0],"r":[0.85,0.5,0.6],"oben":0.2,"ton":"#8a6a52","glas":true,"name":"Vulkankegel","info":"Er besteht aus vielen Schichten erstarrter Lava und Asche.","label":"Vulkankegel"}}
+{"koerper":{"form":"kugel","pos":[0,0.82,0],"r":[0.45,0.14,0.3],"ton":"#e0461e","name":"Magmakammer","info":"Hier sammelt sich flüssiges Gestein, das Magma, tief unter der Erde.","label":"1 Magmakammer"}}
+{"satz":"Tief unten sammelt sich geschmolzenes Gestein, das Magma."}
+{"koerper":{"form":"zylinder","pos":[0,0.25,0],"r":[0.06,0.48,0.06],"ton":"#f06a1e","name":"Schlot","info":"Ein Kanal, durch den das Magma nach oben steigt.","label":"2 Schlot"}}
+{"strom":{"pfad":[[0,0.75,0.08],[0,0.3,0.08],[0,-0.35,0.08]],"ton":1,"name":"Aufsteigendes Magma","info":"Magma ist leichter als das feste Gestein ringsum und steigt deshalb auf."}}
+{"satz":"Es ist leichter als festes Gestein und steigt auf, Gase darin drücken wie in einer geschüttelten Sprudelflasche."}
+{"koerper":{"form":"kegel","pos":[0,-0.42,0],"r":[0.17,0.04,0.12],"oben":1.4,"ton":"#5a4636","name":"Krater","info":"Die Öffnung oben, aus der Lava, Asche und Gas kommen.","label":"3 Krater"}}
+{"koerper":{"form":"kugel","pos":[0,-0.62,0],"r":[0.15,0.12,0.12],"ton":"#7d7d86","name":"Asche und Gas","info":"Zerrissenes Gestein und Wasserdampf werden hoch hinausgeschleudert."}}
+{"koerper":{"form":"kugel","pos":[-0.12,-0.78,0],"r":[0.17,0.13,0.13],"ton":"#8b8b94","name":"Aschewolke"}}
+{"koerper":{"form":"kugel","pos":[0.12,-0.86,0],"r":[0.19,0.13,0.14],"ton":"#9a9aa3","name":"Aschewolke","label":"4 Asche"}}
+{"strom":{"pfad":[[0.08,-0.38,0.2],[0.35,-0.15,0.35],[0.6,0.15,0.4],[0.8,0.45,0.3]],"ton":0,"name":"Lavastrom","info":"An der Oberfläche heißt Magma Lava; sie fließt den Hang hinab und erstarrt.","label":"5 Lava"}}
+{"satz":"Wird der Druck zu groß, bricht es oben als Lava und Asche aus."}
+{"mehr":{"text":"Magma entsteht 50 bis 200 km tief, wo es über 1000 °C heiß ist, meist dort, wo Erdplatten auseinanderdriften oder untereinander abtauchen. Zähes Magma hält Gas fest und explodiert, dünnes fließt eher ruhig aus. Das Bild ist stark vereinfacht."}}
+{"weiter":"Warum explodieren manche Vulkane?"}

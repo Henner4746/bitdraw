@@ -134,9 +134,9 @@
   // Ferne Sterne, ganz hinten
   function sterne(s, ebene, n, o, u, frei) { const P = [], f = [[1, .9, .76], [.8, .88, 1], [1, 1, 1]]; for (let i = 0; i < n; i++) { const h = zufall() ** 3, x = (zufall() - .5) * s.W, y = o + zufall() * (u - o); if (frei && frei(x, y)) continue; P.push(x, y, 0, 0, 0, 0, ...f[i % 3], .16 + .7 * h, .9 + h * 1.1); } teil(s, ebene, P, { zug: .8, dauer: 1.4 }); }
   let takt = 0;
-  function tiefeHalten(z, a, b) {
-    clearInterval(takt); const s = z.s, k = z.k; let alt = [...s.R];
-    takt = setInterval(() => { if (z.k !== k || z.art !== 'modell') { clearInterval(takt); return; } const R = s.R; if (Math.abs(R[2] - alt[2]) + Math.abs(R[5] - alt[5]) + Math.abs(R[8] - alt[8]) < .1) return; alt = [...R]; sortieren(s, a, b); }, 180);
+  function tiefeHalten(z, a, b, gilt) {
+    clearInterval(takt); const s = z.s, k = z.k; gilt = gilt || (() => z.k === k && z.art === 'modell'); let alt = [...s.R];
+    takt = setInterval(() => { if (!gilt()) { clearInterval(takt); return; } const R = s.R; if (Math.abs(R[2] - alt[2]) + Math.abs(R[5] - alt[5]) + Math.abs(R[8] - alt[8]) < .1) return; alt = [...R]; sortieren(s, a, b); }, 90);
   }
   // Reihenfolge von hinten nach vorn: Licht (im ersten Fünftel, nur das bekommt vom Motor einen Schein), freier Staub, Modell, Schrift
   const ebenen = (s, licht, modell, schrift) => { if (s.N > 60000) schrift *= 2.5;   // feine Schrift braucht mehr Teilchen
@@ -153,9 +153,9 @@
 
   // ---------- Startmotiv: Saturn im Streiflicht ----------
   function titelSaturn(z) {
-    const s = z.s, E = ebenen(s, 900, 28000, 200), r = Math.min(s.W * .253, z.mass * .66), D = lage(-.4, -.52), hoehe = .36, seite = 2.62, L = hin(D, Math.cos(hoehe) * Math.cos(seite), -Math.sin(hoehe), Math.cos(hoehe) * Math.sin(seite)), Ll = her(D, L), q = sparsam(s), R = [], K = [];
+    const s = z.s, E = ebenen(s, 900, 40000, 200), r = Math.min(s.W * .253, z.mass * .66), D = lage(-.4, -.52), hoehe = .36, seite = 2.62, L = hin(D, Math.cos(hoehe) * Math.cos(seite), -Math.sin(hoehe), Math.cos(hoehe) * Math.sin(seite)), Ll = her(D, L), q = sparsam(s), R = [], K = [];
     s.kipp = 0; s.wiegen = .13; s.matrix(); s.kern = r * .9; sterne(s, E.licht, 300, 66 - s.mitte[1], s.mitte[1] - 50);
-    kugel(K, { x: 0, y: 0, z: 0, r, n: 10000 * q, vorn: true, haut: 'Saturn', lage: D, licht: L, platt: .902, ring: true, fuell: .03 });
+    kugel(K, { x: 0, y: 0, z: 0, r, n: 21000 * q, ohne: true, haut: 'Saturn', lage: D, licht: L, platt: .902, ring: true, fuell: .05 });   // ganze Kugel, man kann sie drehen
     ringe(R, { x: 0, y: 0, z: 0, r, n: 16500 * q, lage: D, licht: L, platt: .902, gr: 1.75 });
     teil(s, E.modell, K, { spin: 1, zug: .9, dauer: 1.1, reihe: (p, i) => (p[i + 1] + r) / (2 * r) });
     teil(s, E.modell, R, { spin: 1, zug: 1.3, dauer: 1.2, reihe: (p, i) => { const l = her(D, [p[i], p[i + 1], p[i + 2]]); return (Math.atan2(l[2], l[0]) + Math.PI) / TAU; } });
@@ -164,7 +164,7 @@
       const k = 62, ort = (a) => hin(D, Math.cos(-a * TAU) * e * r, 0, Math.sin(-a * TAU) * e * r);
       kette(s, E.modell, k, ort, (a) => { const m = 1 - .96 * ringSchatten(Math.cos(-a * TAU) * e, Math.sin(-a * TAU) * e, Ll, .902); return [m, .97 * m, .88 * m, 1]; }, 2.1, .95 / e ** 1.5 * k / TAU * .16, s.naechste++, 1.6);
     }
-    sortieren(s, E.modell.start, E.modell.von);
+    sortieren(s, E.modell.start, E.modell.von); const m = z.motiv = {}; tiefeHalten(z, E.modell.start, E.modell.von, () => z.motiv === m);
   }
 
   // ---------- Aufbau des Sonnensystems ----------

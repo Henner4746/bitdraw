@@ -412,6 +412,7 @@
     for (let i = 0; i < pts.length - 1; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], L = Math.hypot(x1 - x0, y1 - y0); if (!L) continue; let t = rest; for (; t <= L; t += ab) scheibe(P, x0 + (x1 - x0) * t / L, y0 + (y1 - y0) * t / L, c, dick * 1.08, a); rest = t - L; }
     const e = pts[pts.length - 1]; scheibe(P, e[0], e[1], c, dick * 1.08, a);
   }
+  Z.linienzug = zug; Z.punktScheibe = scheibe;
   Z.strich = function (P, a, b, c, dick = 2.6) {
     if (this.w.form === 2) { zug(P, [a, b], c, dick); return; }
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(3, Math.ceil(dick / .8)), n = Math.max(2, Math.ceil(L * k * .75)), nx = -(b[1] - a[1]) / (L || 1), ny = (b[0] - a[0]) / (L || 1);
@@ -431,14 +432,17 @@
     const r = { b, q }; LAGER.set(key, r); return r;
   }
   // Zeile Text. x/y: Grundlinie. aus: links | mitte | rechts. Gibt die Breite zurück
-  Z.wort = function (P, str, x, y, o = {}) { const g = buchstaben(str, o.px || 15, !!o.schief, o.gew || 400), c = o.farbe || this.farbeOder(null), x0 = o.aus === 'mitte' ? x - g.b / 2 : o.aus === 'rechts' ? x - g.b : x; for (let i = 0; i < g.q.length; i += 3) scheibe(P, x0 + g.q[i], y + g.q[i + 1], c, g.q[i + 2]); return g.b; };
+  // F_H: Was nach dem Unterstrich kommt, steht klein und tief
+  const wortB = (z, str, px, o) => { let b = 0; for (const [i, t] of teileTief(str).entries()) b += buchstaben(t, i % 2 ? px * .68 : px, !!o.schief, o.gew || 400).b; return b; }, teileTief = (str) => { const m = /^(.*?[A-Za-zα-ωΑ-Ω])_([A-Za-z0-9]{1,4})(.*)$/.exec(str); return m ? [m[1], m[2], ...teileTief(m[3])] : [str]; };
+  const altBreite = Z.breite; Z.breite = function (str, px, gew) { return typeof str === 'string' && str.includes('_') ? teileTief(str).reduce((b, t, i) => b + altBreite.call(this, t, i % 2 ? px * .68 : px, gew), 0) : altBreite.call(this, str, px, gew); };
+  Z.wort = function (P, str, x, y, o = {}) { if (str.includes('_') && teileTief(str).length > 1) { const px = o.px || 15, b = wortB(this, str, px, o); let X = o.aus === 'mitte' ? x - b / 2 : o.aus === 'rechts' ? x - b : x; teileTief(str).forEach((t, i) => { if (t) X += this.wort(P, t, X, y + (i % 2 ? px * .2 : 0), { ...o, aus: '', px: i % 2 ? px * .68 : px }); }); return b; } const g = buchstaben(str, o.px || 15, !!o.schief, o.gew || 400), c = o.farbe || this.farbeOder(null), x0 = o.aus === 'mitte' ? x - g.b / 2 : o.aus === 'rechts' ? x - g.b : x; for (let i = 0; i < g.q.length; i += 3) scheibe(P, x0 + g.q[i], y + g.q[i + 1], c, g.q[i + 2]); return g.b; };
 
   // ---------- Formelsatz ----------
   // Knoten: 'text' | {in,ton,slot,n} | {t,ton} | [..Reihe] | {bruch:[oben,unten]} | {wurzel,grad} | {hoch:[b,h]} | {tief:[b,t]} | {klammer} | {betrag} | {vz:'−'}
   // Ergebnis: { b, auf, ab, mal(G, x, y) }; mal legt Zeichen { key, P, slot, n } in G ab, damit sie einzeln fliegen können
   const FUNK = /^(sin|cos|tan|ln|log|exp)$/;
   const zerteilen = (s) => [...s.matchAll(/\d+(?:[.,]\d+)*|[a-zäöüß]{2,}(?:[ -][a-zäöüß]+)*|[^\s]/gi)].map((m) => m[0]);
-  const flach = (k) => (Array.isArray(k) ? k.flatMap(flach) : typeof k === 'string' ? zerteilen(k) : [k]);
+  const PRODUKT = /^(?:ab|ac|bc|abc|xy|[abcm][xy]|pq|gh|rh)$/, flach = (k) => (Array.isArray(k) ? k.flatMap(flach) : typeof k === 'string' ? zerteilen(k).flatMap((e) => (PRODUKT.test(e) ? [...e] : [e])) : [k]);
   Z.satz = function (k, px, c, o = {}) {
     c = c || this.farbeOder(null); const st = px * .078, mitte = px * .315, leg = (G, key, P) => G.push({ key, P, slot: o.slot, n: o.n });
     const streich = (key, b, f) => ({ b, auf: mitte + px * .2, ab: 0, mal: (G, x, y) => { const P = []; f(P, x, y - mitte); leg(G, key, P); } });
@@ -454,7 +458,7 @@
     }
     if (Array.isArray(k) || zerteilen(k).length !== 1) {
       const q = flach(k), S = []; let b = 0, vor = null; const art = (e) => (typeof e !== 'string' ? (e.vz ? 'vz' : e.t !== undefined && typeof e.t === 'string' ? art(e.t) : 'ding') : /^[=≈]$/.test(e) ? 'gl' : /^[+−·:±|]$/.test(e) ? 'op' : /^[,;]$/.test(e) ? 'komma' : /^\d/.test(e) ? 'zahl' : FUNK.test(e) ? 'fn' : e.length > 1 ? 'wort' : 'var');
-      for (const e of q) { let r = art(e); if (r === 'op' && (vor === null || vor === 'op' || vor === 'gl') && e !== '·' && e !== ':') r = 'vz'; const l = { gl: .3, op: .24, komma: 0, wort: .26, ding: 0 }[r] || 0, re = { gl: .3, op: .24, komma: .45, wort: .26, fn: .08, vz: .04 }[r] || 0; const s = this.satz(e, px, c, o); if (vor !== null) b += px * Math.max(l, vor === 'zahl' && r !== 'zahl' ? .03 : 0); S.push([s, b]); b += s.b + px * re; vor = r; S.re = px * re; }
+      for (const e of q) { let r = art(e); if (r === 'op' && (vor === null || vor === 'op' || vor === 'gl') && e !== '·' && e !== ':') r = 'vz'; const l = { gl: .3, op: .24, komma: 0, wort: .26, ding: 0 }[r] || 0, re = { gl: .3, op: .24, komma: .45, wort: .26, fn: .08, vz: .04 }[r] || 0; const s = this.satz(e, px, c, o); if (typeof e === 'string' && /^[²³°]/.test(e) && vor !== null) b -= S.re || 0; else if (vor !== null) b += px * Math.max(l, vor === 'zahl' && r !== 'zahl' ? .03 : 0); S.push([s, b]); b += s.b + px * re; vor = r; S.re = px * re; }
       b -= S.re || 0; return { b, auf: Math.max(px * .5, ...S.map(([s]) => s.auf)), ab: Math.max(0, ...S.map(([s]) => s.ab)), mal: (G, x, y) => { for (const [s, d] of S) s.mal(G, x + d, y); } };
     }
     k = k.trim(); const w = px * .5;
@@ -591,9 +595,13 @@
   };
   const kurveF = (f) => { try { const q = erkennen('y = ' + String(f).replace(/^\s*(y|f\(x\))\s*=/i, '')); return q && q.art === 'funktion' ? rechner(q.A) : null; } catch (e) { return null; } };
   Z.figurKurve = function (k) {   // Funktion in einer Figur: rechnet selbst, damit sie glatt und richtig ist
-    const f = kurveF(k.f); if (!f) return; const [x0, y0, x1, y1] = this.k.raum, c = this.farbeOder(k.ton), P = [], L = [], alle = []; let zugJetzt = [];
+    const lebt = this.R && this.R.length && this.R.some((r) => new RegExp(`\\b${r.id}\\b`).test(k.f)), fein = lebt && window.Formel.bauen(String(k.f).replace(/^\s*(y|f\(x\))\s*=/i, '').replace(/(\d)(?=[a-z(])/gi, '$1*'), ['x', ...this.R.map((r) => r.id)]), f = fein ? (x) => fein({ ...this.W, x }) : kurveF(k.f); if (!f) return; const [x0, y0, x1, y1] = this.k.raum, c = this.farbeOder(k.ton), P = [], L = [], alle = []; let zugJetzt = [];
     for (let i = 0; i <= 160; i++) { const x = x0 + (x1 - x0) * i / 160, y = f(x); if (Number.isFinite(y) && y >= y0 && y <= y1) zugJetzt.push(this.G([x, y])); else { if (zugJetzt.length > 1) alle.push(zugJetzt); zugJetzt = []; } } if (zugJetzt.length > 1) alle.push(zugJetzt); if (!alle.length) return;
-    for (const q of alle) { zug(P, q, c, 2.8); for (let i = 0; i < q.length - 1; i += 4) this.striche.push([q[i], q[Math.min(q.length - 1, i + 4)]]); } L.push(this.setze(P, { zug: .9, dauer: .8 }).liste);
+    for (const q of alle) { zug(P, q, c, 2.8); for (let i = 0; i < q.length - 1; i += 4) this.striche.push([q[i], q[Math.min(q.length - 1, i + 4)]]); } const kl = this.setze(P, { zug: .9, dauer: .8 }).liste; L.push(kl);
+    if (fein) this.lebend.push(() => {   // Regler: dieselben Teilchen verteilen sich neu auf der Kurve, gleichmäßig nach Länge
+      const s = this.s, B = s.d[1], Cb = s.d[4], n = kl.length, N = 240, Q = [], S = [0]; for (let i = 0; i <= N; i++) { const x = x0 + (x1 - x0) * i / N, y = f(x), innen = Number.isFinite(y) && y >= y0 && y <= y1; Q.push([...this.G([x, Math.max(y0, Math.min(y1, Number.isFinite(y) ? y : y1))]), innen]); if (i) S.push(S[i - 1] + (innen || Q[i - 1][2] ? Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1]) : 0)); }
+      const ganz = S[N] || 1; let j = 0; for (let q = 0; q < n; q++) { const l = (q + .5) / n * ganz; while (j < N - 1 && S[j + 1] < l) j++; const u = (l - S[j]) / (S[j + 1] - S[j] || 1), dx = Q[j + 1][0] - Q[j][0], dy = Q[j + 1][1] - Q[j][1], d = Math.hypot(dx, dy) || 1, v = ((q * .618034) % 1 - .5) * 2.4, i = kl[q]; B[i * 4] = Q[j][0] + dx * u - dy / d * v; B[i * 4 + 1] = Q[j][1] + dy * u + dx / d * v; Cb[i * 4 + 3] = S[N] ? 1 : 0; } s.neu.add(1); s.neu.add(4);
+    });
     if (k.text) { const q = alle[alle.length - 1], n = q.length; this.schilder.push({ text: k.text, c, L, a: q[Math.max(0, Math.round(n * .72) - 4)], b: q[Math.min(n - 1, Math.round(n * .72) + 4)], v: [10, 0] }); }
     if (k.name) this.antippbar({ name: '', wert: k.name, info: k.info, teile: () => L, d: (X, Y) => Math.min(...alle.flat().map((p) => Math.hypot(X - p[0], Y - p[1]))) });
   };

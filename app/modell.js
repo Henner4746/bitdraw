@@ -10,7 +10,7 @@
   Z.festAnfang = function () {
     const k = this.k, b = this.r, h = (this.u - this.o) / 2; this.s.fest = true; this.seitlich = k.hoch / k.breit > .95;
     this.mass = .9 * (this.seitlich ? Math.min((b - 66) / k.breit, h / k.hoch) : Math.min(b / k.breit, (h - 46) / k.hoch));
-    this.halb = h; this.marken = []; this.groesse = [0, 0, 0]; this.unten = -1e9; this.kasten = null; this.hochPx = 0; this.urZiel = null; this.s.weit = 60; this.boden = false; this.zoomZiel = 0; this.s.vorBild = (dt) => this.festTakt(dt); this.rand = k.breit * this.mass * 1.04;
+    this.halb = h; this.marken = []; this.proben = []; this.wege = []; this.groesse = [0, 0, 0]; this.unten = -1e9; this.kasten = null; this.hochPx = 0; this.urZiel = null; this.s.weit = 60; this.boden = false; this.zoomZiel = 0; this.s.vorBild = (dt) => this.festTakt(dt); this.rand = k.breit * this.mass * 1.04; this.auftritt();
   };
 
   Z.fest = function (k) {
@@ -61,6 +61,12 @@
           const bauch = k.ton2 == null ? 0 : Math.max(0, Math.min(1, (N[1] - .25) * 2.2)); setze(...p, N, bauch ? c.map((v, j) => v + (c2[j] - v) * bauch) : c, T);
         }
       }
+    } else if (k.form === 'zahnrad') {   // echte Zähne: Der Radius wechselt zwischen Kopf und Fuß, Deckflächen und Mantel folgen dem Umriss
+      const R = k.r[0] * m, H = Math.max(1.2, k.r[1] * m), Zn = k.zaehne, tief = Math.min(.24, 2.4 / Zn), loch = (k.loch === undefined ? .22 : k.loch) * R, um = (t) => R * (1 - tief + tief * Math.max(0, Math.min(1, .5 + 1.5 * Math.cos(Zn * t)))), LU2 = []; let ges = 0; const NS = Zn * 24; for (let i = 0; i <= NS; i++) { if (i) { const a = i / NS * TAU, b2 = (i - 1) / NS * TAU; ges += Math.hypot(Math.cos(a) * um(a) - Math.cos(b2) * um(b2), Math.sin(a) * um(a) - Math.sin(b2) * um(b2)); } LU2.push(ges); }
+      const deck = Math.PI * (R * R * (1 - tief) - loch * loch), mantel = ges * 2 * H, innen = TAU * loch * 2 * H; A = 2 * deck + mantel + innen; n = Math.round(gesamt(A) * 1.25); g = Math.max(1.5, 1.7 * Math.sqrt(A / n));
+      const nm = Math.round(n * mantel / A); let j = 0; for (let i = 0; i < nm; i++) { const l = (i + .5) / nm * ges; while (j < NS - 1 && LU2[j + 1] < l) j++; const a = (j + (l - LU2[j]) / (LU2[j + 1] - LU2[j] || 1)) / NS * TAU, d = .002, r = um(a), x = Math.cos(a) * r, z = Math.sin(a) * r, x2 = Math.cos(a + d) * um(a + d) - x, z2 = Math.sin(a + d) * um(a + d) - z; setze(x, ((i * .618034) % 1 * 2 - 1) * H, z, norm([z2, 0, -x2])); }
+      const nd = Math.round(n * deck / A); for (const v of [1, -1]) for (let i = 0; i < nd * 1.18; i++) { const r = Math.sqrt((i + .5) / (nd * 1.18)) * R, a = i * GOLD; if (r > loch && r < um(a)) setze(Math.cos(a) * r, v * H, Math.sin(a) * r, [0, v, 0]); }
+      const ni = Math.round(n * innen / A); for (let i = 0; i < ni; i++) { const a = i * GOLD; setze(Math.cos(a) * loch, ((i + .5) / ni * 2 - 1) * H, Math.sin(a) * loch, [-Math.cos(a), 0, -Math.sin(a)]); }
     } else if (k.form === 'reifen') {
       const R = k.r[0] * m, q = Math.max(1.1, k.r[1] * m); A = TAU * R * TAU * q; n = gesamt(A); g = Math.max(1.7, 1.75 * Math.sqrt(A / n));
       for (let i = 0; i < n; i++) { const t = (i + .5) / n * TAU, p = i * GOLD, e = R + Math.cos(p) * q; setze(Math.cos(t) * e, Math.sin(p) * q, Math.sin(t) * e, [Math.cos(t) * Math.cos(p), Math.sin(p), Math.sin(t) * Math.cos(p)], c, [-Math.sin(t), 0, Math.cos(t)]); }
@@ -71,20 +77,22 @@
     if (k.glas) for (let i = 10; i < P.length; i += 11) { P[i] = 1.7; P[i - 1] = .98; }   // .98: wirft keinen Schatten
     if (!k.glas) for (let i = 0; i < P.length; i += 11) { const q = 1 + .07 * Math.sin(P[i] * .061 + P[i + 2] * .043 + 1.7) * Math.sin(P[i + 1] * .057 - P[i + 2] * .036 + id) + .03 * Math.sin(P[i] * .19 - P[i + 1] * .23 + P[i + 2] * .21); for (let j = 6; j < 9; j++) P[i + j] *= q; }   // große ruhige Flecken, damit Flächen nicht wie Plastik wirken
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9, sx = 0, sy = 0, sz = 0; const anz = P.length / 11, schritt = Math.max(1, Math.floor(anz / 90));
-    for (let i = 0, q = 0; q < anz; q++, i += 11) { x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]); y0 = Math.min(y0, P[i + 1]); y1 = Math.max(y1, P[i + 1]); z0 = Math.min(z0, P[i + 2]); z1 = Math.max(z1, P[i + 2]); sx += P[i]; sy += P[i + 1]; sz += P[i + 2]; if (q % schritt === 0) flaeche.push([P[i], P[i + 1], P[i + 2]]); }
+    for (let i = 0, q = 0; q < anz; q++, i += 11) { x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]); y0 = Math.min(y0, P[i + 1]); y1 = Math.max(y1, P[i + 1]); z0 = Math.min(z0, P[i + 2]); z1 = Math.max(z1, P[i + 2]); sx += P[i]; sy += P[i + 1]; sz += P[i + 2]; if (q % schritt === 0) { flaeche.push([P[i], P[i + 1], P[i + 2]]); if (q % (schritt * 3) === 0) this.proben.push([P[i], P[i + 1], P[i + 2]]); } }
     const K = this.kasten = this.kasten || [1e9, -1e9, 1e9, -1e9, 1e9, -1e9]; [x0, x1, y0, y1, z0, z1].forEach((v, i) => { K[i] = i & 1 ? Math.max(K[i], v) : Math.min(K[i], v); }); this.unten = Math.max(this.unten, y1); this.s.weit = Math.max(this.s.weit, 1.15 * Math.hypot(Math.max(-x0, x1), Math.max(-y0, y1), Math.max(-z0, z1)));
     this.groesse = [Math.max(this.groesse[0], -x0, x1), Math.max(this.groesse[1], -y0, y1), Math.max(this.groesse[2], -z0, z1)];
-    const klein = (x1 - x0) * (y1 - y0) < 1500, laengs = k.form === 'rohr'; this.s.teil(P, { id, spin: 1, zug: .7, dauer: 1, reihe: laengs ? undefined : (q, j) => (y1 - q[j + 1]) / (y1 - y0 || 1) });
-    if (k.name) this.treffer.push({ id, name: k.name, wert: k.name, info: k.info, d: (X, Y) => { const x = X + this.s.mitte[0], y = Y + this.s.mitte[1], nah = 7 + 2 * Math.sqrt(A / flaeche.length) * .35; let best = 1e9; for (const p of flaeche) { const q = this.s.schirm(...p), e = Math.hypot(x - q[0], y - q[1]); best = Math.min(best, e < Math.min(22, nah) ? -300 - q[2] + e * .5 : klein && e < 24 ? -260 - q[2] * .3 + e * 4 : e); } return klein && best < 0 ? best - 70 : best; } });
+    const klein = (x1 - x0) * (y1 - y0) < 1500, laengs = k.form === 'rohr'; const stueck = this.s.teil(P, { id, spin: 1, zug: .7, dauer: 1, reihe: laengs ? undefined : (q, j) => (y1 - q[j + 1]) / (y1 - y0 || 1) });
+    if (k.name) this.treffer.push({ id, name: k.name, wert: k.name, info: k.info, flaeche, d: (X, Y) => { const x = X + this.s.mitte[0], y = Y + this.s.mitte[1], nah = 7 + 2 * Math.sqrt(A / flaeche.length) * .35; let best = 1e9; for (const p of flaeche) { const q = this.s.schirm(...p), e = Math.hypot(x - q[0], y - q[1]); best = Math.min(best, e < Math.min(22, nah) ? -300 - q[2] + e * .5 : klein && e < 24 ? -260 - q[2] * .3 + e * 4 : e); } return klein && best < 0 ? best - 70 : best; } });
     // Gegen den Schwerpunkt beschriften; bei Rohren liegt er oft daneben, dort zählt die Wegmitte
     if (k.label && k.form === 'figur') { const d = k.knochen.flat().reduce((p, q) => (q[3] > p[3] ? q : p)).map((v) => v * m); this.festLabel(k.label, id, d.slice(0, 3), [-d[3], d[3], -d[3], d[3], -d[3], d[3]]); }   // zeigt auf die dickste Stelle, nicht ins Leere
     else if (k.label) this.festLabel(k.label, id, laengs ? weg : [sx / anz, sy / anz, sz / anz], laengs ? Array(3).fill([-k.r * m, k.r * m]).flat() : [x0, x1, y0, y1, z0, z1]);
+    if (k.kreist) this.kreisen([stueck.liste], k.kreist, k.pos || [0, 0, 0], [id]); else if (k.lebt && this.R && this.R.length) this.beleben([stueck.liste], k.lebt, y1, [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], [id]);
   };
 
   // Beschriftung anlegen. Wo sie steht, rechnet festTakt in jedem Bild neu aus, damit sie dem Teil beim Drehen folgt.
   Z.festLabel = function (text, id, anker, [x0, x1, y0, y1, z0, z1]) {
-    const nr = this.marken.length; if (nr >= 14) return; const zahl = /^(\d{1,2})[.):]?\s+(?=\D)/.exec(text), kreis = zahl ? 25 : 0; if (zahl) text = text.slice(zahl[0].length);
-    const px = 16, b = this.breite(text, px, 400) + kreis + 2, tinte = this.farbeOder(null), T = [], l = { nr, id, anker, b, hx: (x1 - x0) / 2, hy: (y1 - y0) / 2, hz: ((z1 || 0) - (z0 || 0)) / 2, seite: 0, reihe: 0, x: null, y: 0, a: 0 };
+    if (this.marken.some((m) => m.wort === text && Math.hypot(...m.anker.map((v, i) => v - anker[i])) < this.mass * .3)) return;   // dasselbe Wort an derselben Stelle steht nur einmal
+    const wort = text, nr = this.marken.length; if (nr >= 14) return; const zahl = /^(\d{1,2})[.):]?\s+(?=\D)/.exec(text), kreis = zahl ? 25 : 0; if (zahl) text = text.slice(zahl[0].length);
+    const px = 16, b = this.breite(text, px, 400) + kreis + 2, tinte = this.farbeOder(null), T = [], l = { nr, id, wort, nummer: zahl ? +zahl[1] : 0, anker, b, hx: (x1 - x0) / 2, hy: (y1 - y0) / 2, hz: ((z1 || 0) - (z0 || 0)) / 2, seite: 0, reihe: 0, x: null, y: 0, a: 0 };
     const grund = this.s.grund, platte = [], rund = []; 
     if (zahl) { for (let i = 0; i < 210; i++) { const w = i * GOLD, r = Math.sqrt((i + .5) / 210) * 9.6; rund.push(10 + Math.cos(w) * r, Math.sin(w) * r, 0, 0, 0, 0, ...tinte, 1, 2.2); } const Q = []; this.text(Q, zahl[1], 10, -8.4, { px: 13, gew: 800, farbe: grund, aus: 'mitte' }); T.push(...Q); }
     this.text(T, text, kreis, -10.5, { px }); const fest = (L, stufe) => { for (let i = 0; i < L.length; i += 11) { L[i + 3] = L[i]; L[i + 4] = L[i + 1]; L[i + 5] = stufe; L[i] = nr; L[i + 1] = L[i + 2] = 0; } }; { let k = 0; for (let i = 0; i < T.length; i += 11) if (k++ % 4 === 0) platte.push(T[i], T[i + 1], 0, 0, 0, 0, ...grund, .8, 6.5); }   // weicher Saum um die Buchstaben statt eines Kastens
@@ -94,11 +102,17 @@
     const t = this.treffer.find((q) => q.id === id); if (t) this.treffer.push({ ...t, d: (X, Y) => (X > l.x - 8 && X < l.x + b + 8 && Math.abs(Y - l.y) < 15 ? -900 : 999) });   // auch das Wort ist antippbar
   };
 
+  // Solange nach der Überschrift noch kein Teil da ist, schwebt die Wolke weiter. Mit dem ersten Teil zieht sie sich zusammen, es wird kurz dunkel, dann reißt sie auf.
+  Z.schweben = function (gier, kipp) { const s = this.s, ziel = [s.yaw, s.kipp]; this.auf = null; s.kamX = s.kamY = 0; s.zoom = 1; this.zoomZiel = 0; s.yaw = gier; s.kipp = kipp; let u = 0, sog = -1; this.sog = () => { sog = 0; }; s.vorBild = (dt) => { u += dt; s.yaw += dt * (.55 + (sog >= 0 ? 5 : 0)); if (sog >= 0) { sog += dt; s.zoom = 1 - .52 * Math.min(1, Math.pow(sog / .26, 2)); } else s.zoom = 1 + .035 * Math.sin(u * 2.4); }; this.loslassen = () => { this.loslassen = this.sog = null; s.yaw = ziel[0]; s.kipp = ziel[1]; s.vorBild = (dt) => this.festTakt(dt); s.freigeben(); this.auftritt(); }; };
+  Z.einsaugen = async function (warte) { if (!this.sog) return; const s = this.s; this.sog(); s.blendeTempo = 13; s.blendeZiel = .12; await warte(330); if (!this.loslassen) { s.blendeZiel = 1; return; } this.loslassen(); s.blendeTempo = 4.5; s.blendeZiel = 1; };
+  // Auftritt: Die Kamera startet dicht dran und seitlich, fliegt zurück und kommt zur Ruhe, während sich alles baut
+  Z.auftritt = function () { const s = this.s; this.auf = null; s.kamY = s.kamX = 0; if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; this.auf = 0; s.zoom = 2.1; this.zoomZiel = 1; };
   Z.festTakt = function (dt) {
+    if (this.auf !== null && this.auf !== undefined) { this.auf += dt; const t = this.auf, e = Math.exp(-t * 1.5) * (1 + t * 1.5); this.s.kamY = -2.1 * e; this.s.kamX = -.5 * e; if (t > 6) { this.auf = null; this.s.kamY = this.s.kamX = 0; } }
     const s = this.s, weich = dt ? Math.min(1, dt * 7) : 1, rand = this.r, c = Math.abs(s.R[0]), q = Math.abs(s.R[6]);
-    if (this.zoomZiel && Math.abs(this.zoomZiel - s.zoom) > .002) s.zoom += (this.zoomZiel - s.zoom) * Math.min(1, dt * 2.5); else this.zoomZiel = 0;
-    if (this.urZiel) s.ur = s.ur.map((v, i) => v + (this.urZiel[i] - v) * Math.min(1, dt * 2.5));
-    const M = this.marken, saum = this.hochPx ? Math.min(this.halb - 11, this.hochPx * s.zoom + 40) : this.halb - 11; for (const l of M) { const p = s.schirm(...l.anker); l.px = p[0] - s.mitte[0]; l.py = p[1] - s.mitte[1]; l.pz = p[2]; }
+    if (this.film) this.film(dt); else if (this.zoomZiel && Math.abs(this.zoomZiel - s.zoom) > .002) s.zoom += (this.zoomZiel - s.zoom) * Math.min(1, dt * 2.5); else this.zoomZiel = 0;
+    if (this.urZiel && !this.film) s.ur = s.ur.map((v, i) => v + (this.urZiel[i] - v) * Math.min(1, dt * 2.5));
+    const M = this.marken, saum = this.hochPx ? Math.min(this.halb - 11, this.hochPx * s.zoom + 40) : this.halb - 11; for (const l of M) { if (l.leben && s.lebMix > .01 && !this.zerlegt) { l.anker = window.Leben.punkt(l.leben, l.ruhe, s.zeit, s.lebMix); } const p = s.schirm(...l.anker); l.px = p[0] - s.mitte[0]; l.py = p[1] - s.mitte[1]; l.pz = p[2]; }
     if (this.seitlich) {
       // Seite nach der Lage im Bild; erst deutlich jenseits der Mitte wird gewechselt, damit nichts flackert
       for (const l of M) if (!l.seite) { const nah = Math.abs(l.px) < this.rand * .15, li = M.filter((k) => k.seite < 0).length, re = M.filter((k) => k.seite > 0).length; l.seite = nah ? (li <= re ? -1 : 1) : Math.sign(l.px); } else if (l.px * l.seite < -Math.max(14, this.rand * .16)) l.seite = -l.seite;
@@ -113,16 +127,18 @@
       const voll = (seite) => M.reduce((v, l) => v + (l.seite === seite ? l.b + 12 : 0), 0), platz = rand * 4 * .86;
       for (const seite of [-1, 1]) for (let i = 0; i < 6 && voll(seite) > platz && voll(-seite) < voll(seite) - 60; i++) M.filter((l) => l.seite === seite).sort((p, q) => p.py * seite - q.py * seite)[0].seite = -seite;
       for (const seite of [-1, 1]) {
-        const R = [[], []], breit = [0, 0]; for (const l of M.filter((k) => k.seite === seite).sort((p, q) => p.px - q.px)) {
-          const x = Math.max(-rand, Math.min(rand - l.b, l.px - l.b / 2)), ende = (r) => (R[r].length ? R[r][R[r].length - 1] : null), frei = (r) => !ende(r) || x >= ende(r).zx + ende(r).b + 10, passt = (r) => breit[r] + l.b <= rand * 2;
-          const r = frei(l.reihe) ? l.reihe : frei(1 - l.reihe) ? 1 - l.reihe : passt(l.reihe) && (!passt(1 - l.reihe) || breit[l.reihe] <= breit[1 - l.reihe] + 40) ? l.reihe : 1 - l.reihe;
-          l.reihe = r; l.zx = ende(r) ? Math.max(x, ende(r).zx + ende(r).b + 11) : x; breit[r] += l.b + 11; R[r].push(l);
+        // Zeilen von außen nach innen. Ein Schild nimmt die erste, in der es neben den anderen Platz hat, und bleibt möglichst in seiner.
+        const R = [[], [], []]; for (const l of M.filter((k) => k.seite === seite).sort((p, q) => p.px - q.px)) {
+          const x = Math.max(-rand, Math.min(rand - l.b, l.px - l.b / 2)), ende = (r) => (R[r].length ? R[r][R[r].length - 1].zx + R[r][R[r].length - 1].b + 10 : -1e9), geht = (r) => ende(r) <= x + (r === l.reihe ? 6 : 0), eng = (r) => Math.max(x, ende(r)) + l.b <= rand;
+          const r = [l.reihe, 0, 1, 2].find(geht) ?? [0, 1, 2].filter(eng).sort((p, q) => ende(p) - ende(q))[0] ?? [0, 1, 2].sort((p, q) => ende(p) - ende(q))[0]; l.reihe = r; l.zx = Math.max(x, ende(r)); R[r].push(l);
         }
         R.forEach((L, r) => { let g = rand; for (let i = L.length - 1; i >= 0; i--) { L[i].zx = Math.max(-rand, Math.min(L[i].zx, g - L[i].b)); g = L[i].zx - 11; L[i].zy = (saum - r * 25) * seite; } });
       }
     }
-    for (const l of M) {
-      const erst = l.x === null; l.x = erst ? l.zx : l.x + (l.zx - l.x) * weich; l.y = erst ? l.zy : l.y + (l.zy - l.y) * weich; l.a = .38 + .62 * Math.max(0, Math.min(1, 1 + (l.pz + 12) / (this.rand * .5)));
+    // Liegt die Stelle hinter dem Körper, zeigte ihre Linie auf etwas Falsches. Dann verschwindet das Schild, bis sie wieder vorn ist.
+    this.sichtNr = (this.sichtNr || 0) + 1; if (this.sichtNr % 6 === 0 && this.proben) for (const l of M) if (l.haut) { let vorn = 0; const tief = this.rand * .16 * s.zoom; for (const p of this.proben) { const q = s.schirm(...p); if (q[2] > l.pz + tief && Math.abs(q[0] - s.mitte[0] - l.px) < 11 && Math.abs(q[1] - s.mitte[1] - l.py) < 11 && ++vorn > 1) break; } l.weg = vorn > 1; }
+    for (const l of M) { l.sicht = (l.sicht === undefined ? 1 : l.sicht) + ((l.weg ? 0 : 1) - (l.sicht === undefined ? 1 : l.sicht)) * Math.min(1, dt * 6);
+      const erst = l.x === null; l.x = erst ? l.zx : l.x + (l.zx - l.x) * weich; l.y = erst ? l.zy : l.y + (l.zy - l.y) * weich; l.a = (.6 + .4 * Math.max(0, Math.min(1, 1 + (l.pz + 12) / (this.rand * .5)))) * (this.auf === null || this.auf === undefined ? 1 : Math.max(0, Math.min(1, (this.auf - 1.55 - l.nr * .09) / .35))) * l.sicht * Math.max(0, 1 - s.knall * 7) * (this.filmMix = Math.max(0, Math.min(1, (this.filmMix === undefined ? 1 : this.filmMix) + (this.film ? -dt : dt) * 2.5 / Math.max(1, M.length))));
       const bx = this.seitlich ? (l.x + l.b / 2 < l.px ? l.x + l.b + 4 : l.x - 4) : Math.max(l.x + 6, Math.min(l.x + l.b - 6, l.px)), by = this.seitlich ? l.y : l.y - l.seite * 11;
       // Die Linie endet am sichtbaren Rand des Teils, nicht in seiner Mitte
       const dx = bx - l.px, dy = by - l.py, hx = (l.hx * c + l.hz * q) * s.zoom, hy = l.hy * s.zoom, f = Math.min(.85, .9 / (Math.hypot(dx / Math.max(2, hx), dy / Math.max(2, hy)) || 1));
@@ -132,30 +148,50 @@
 
   // Gepunktete Bühne unter dem Modell. Hell: der Schatten als Druckraster. Dunkel: ein Lichtkreis, in den der Schatten fällt.
   Z.buehne = function () {
-    if (this.boden || !this.groesse[0]) return; this.boden = true; const R = Math.max(this.groesse[0], this.groesse[2]) * 1.34 + 12, r = Math.max(3.2, R / 48), y = this.unten + 1.5, P = [], g = this.s.grund, t = this.farbeOder(null);
-    const c = this.s.hell ? g.map((v, i) => v * .74 + t[i] * .12) : g.map((v, i) => v * 1.12 + (t[i] - v) * .21);
+    if (this.boden || !this.groesse[0]) return; this.boden = true; if (this.formen && this.formen.some((i) => window.FORMEN[i].frei)) return;   // Im All gibt es keinen Boden
+    const R = Math.max(this.groesse[0], this.groesse[2]) * 1.34 + 12, r = Math.max(3.2, R / 48), y = this.unten + 1.5, P = [], g = this.s.grund, t = this.farbeOder(null);
+    const c = this.s.hell ? g.map((v, i) => v * .74 + t[i] * .12) : g.map((v, i) => v * 1.25 + (this.ton(1)[i] * .6 + t[i] * .4 - v) * .1);
     for (let j = Math.ceil(-R / r * 1.155); j * r * .866 < R; j++) for (let i = Math.ceil(-R / r) - 1; i * r < R; i++) { const x = (i + (j & 1) / 2) * r, z = j * r * .866, d = Math.hypot(x, z) / R; if (d < 1) P.push(x, y, z, 0, -1, 0, ...c, Math.min(1, (1 - d) * 2.4), r * 1.18); }
-    this.s.weit = Math.max(this.s.weit, R * 1.05); this.s.teil(P, { id: 9997, spin: 1.2, zug: .5, dauer: .9, reihe: (p, q) => Math.hypot(p[q], p[q + 2]) / R });
+    this.s.weit = Math.max(this.s.weit, R * 1.05); this.s.boden = y; this.s.teil(P, { id: 9997, spin: 1.2, zug: .5, dauer: .9, reihe: (p, q) => Math.hypot(p[q], p[q + 2]) / R });
   };
   // Ist das Modell fertig, wächst oder schrumpft es auf den Platz, den es wirklich braucht
   Z.einpassen = function () {
     if (!this.kasten) return; this.buehne(); const K = this.kasten, g = [0, 2, 4].map((i) => (K[i + 1] - K[i]) / 2), b = this.r; this.urZiel = [0, 2, 4].map((i) => (K[i] + K[i + 1]) / 2);
-    const breit = Math.max(g[0], .82 * Math.hypot(g[0], g[2])), hoch = g[1] + Math.max(g[2], .7 * g[0]) * Math.sin(Math.min(1.2, Math.abs(this.s.kipp) + .08));   // Platz auch dann, wenn das Modell gedreht wird
+    // Wie viel Platz braucht es wirklich, auch wenn es hin und her wiegt? Gemessen an Stichproben aller Teile, mit Perspektive
+    let breit = 1, hoch = 1; const ur = this.urZiel, ck = Math.cos(this.s.kipp), sk = Math.sin(this.s.kipp); for (const dy of [-.7, -.35, 0, .35, .7].map((v) => v * this.s.wiegen)) { const a = Math.cos(this.s.yaw + dy), c = Math.sin(this.s.yaw + dy); for (const p of this.proben) { const x = p[0] - ur[0], y = p[1] - ur[1], z = p[2] - ur[2], X = a * x + c * z, Z = -c * x + a * z, Y = ck * y - sk * Z, T = sk * y + ck * Z, f = 1000 / Math.max(500, 1000 - T); breit = Math.max(breit, Math.abs(X) * f); hoch = Math.max(hoch, Math.abs(Y) * f); } } breit += 3; hoch += 3;
     const wortB = Math.max(0, ...this.marken.map((l) => l.b)), neben = Math.min((b - Math.max(26, wortB * .84)) / breit, (this.halb - 4) / hoch), drum = Math.min((b + 2) / breit, (this.halb - (this.marken.length ? 46 : 6)) / hoch);
     // Schilder dorthin, wo das Modell größer bleiben kann: an die Seiten oder nach oben und unten
     const seitlich = neben >= drum * .9; if (seitlich !== !!this.seitlich) { this.seitlich = seitlich; for (const l of this.marken) { l.seite = 0; l.reihe = 0; } }
-    this.zoomZiel = Math.max(.6, Math.min(2.6, seitlich ? neben : drum)); this.rand = breit; this.hochPx = hoch; };
+    this.zoomZiel = Math.max(.6, Math.min(2.6, (seitlich ? neben : drum) * 1.01)); this.rand = breit; this.hochPx = hoch; };
 
+  // Zerlegen: Hat das Modell mehrere Teile, gleiten sie auseinander und bleiben so stehen. Ein einzelner Körper löst sich in eine schwebende Wolke auf. Noch einmal holt alles zurück.
+  Z.zerlegen = function () {
+    const s = this.s, Q = s.d[6], B = s.d[1]; if (this.zerlegt) { s.lebZiel = this.zerlegt.ziel ? 1 : 0; this.zerlegt.ziel = this.zerlegt.ziel ? 0 : 1; s.knallZiel = this.zerlegt.wolke && this.zerlegt.ziel ? .2 : 0; s.knallHalt = true; return; }
+    const T = new Map(); for (let i = 0; i < s.N; i++) { const id = Q[i * 3 + 1], sp = B[i * 4 + 3]; if (id > 0 && id < 8900 && sp > .5 && sp < 1.1 && Q[i * 3 + 2] <= 0) { let e = T.get(id); if (!e) T.set(id, e = { I: [], c: [0, 0, 0] }); e.I.push(i); for (let j = 0; j < 3; j++) e.c[j] += B[i * 4 + j]; } }
+    s.lebZiel = 0; const L = [...T].filter(([, e]) => e.I.length > 60), z = this.zerlegt = { ziel: 1, t: 0, wolke: L.length < 3, teile: [] }; if (z.wolke) { s.knallHalt = true; s.knallZiel = .2; return; }
+    const R = this.rand || 100; L.forEach(([id, e], k) => { e.c = e.c.map((v) => v / e.I.length); const d = e.c.map((v, j) => v - s.ur[j]), l = Math.hypot(...d), n = l < R * .06 ? [Math.cos(k * 2.4) * .5, Math.sin(k * 2.4) * .5, .9] : d.map((v) => v / l), w = R * (.2 + .42 * Math.min(1, l / R)); z.teile.push({ I: e.I, o: Float32Array.from(e.I.flatMap((i) => [B[i * 4], B[i * 4 + 1], B[i * 4 + 2]])), v: n.map((q) => q * w), M: (this.marken || []).filter((m) => m.id === id).map((m) => [m, m.anker.slice()]) }); });
+    for (const m of this.marken || []) if (!z.teile.some((t) => t.M.some(([q]) => q === m))) { let b = null, bd = 1e9; for (const t of z.teile) for (let i = 0; i < t.I.length; i += 25) { const d = Math.hypot(t.o[i * 3] - m.anker[0], t.o[i * 3 + 1] - m.anker[1], t.o[i * 3 + 2] - m.anker[2]); if (d < bd) { bd = d; b = t; } } if (b) b.M.push([m, m.anker.slice()]); }
+    const alt = s.vorBild; s.vorBild = (dt) => { if (alt) alt(dt); if (this.zerlegt !== z || Math.abs(z.ziel - z.t) < .002) return; z.t += (z.ziel - z.t) * Math.min(1, dt * 5.5); if (Math.abs(z.ziel - z.t) < .003) z.t = z.ziel; for (const t of z.teile) { t.I.forEach((i, k) => { for (let j = 0; j < 3; j++) B[i * 4 + j] = t.o[k * 3 + j] + t.v[j] * z.t; }); for (const [m, a] of t.M) m.anker = a.map((v, j) => v + t.v[j] * z.t); } s.neu.add(1); s.altK = NaN; s.fertigUm = Math.max(s.fertigUm || 0, s.zeit + .1); };
+    this.zoomZiel = s.zoom * .8;
+  };
+
+  // Wohin die Schärfe springt: die angetippte Stelle der Oberfläche, bei einem Schild das Teil, auf das es zeigt
+  Z.scharfOrt = function (t, X, Y) {
+    if (t.anker) return t.anker; if (!t.flaeche || !t.flaeche.length) return null; const s = this.s; let b = null, bd = 1e9, m = null, mz = -1e9;
+    for (const p of t.flaeche) { const q = s.schirm(...p), d = Math.hypot(X + s.mitte[0] - q[0], Y + s.mitte[1] - q[1]) - q[2] * .25; if (d < bd) { bd = d; b = p; } if (q[2] > mz) { mz = q[2]; m = p; } }
+    return bd < 60 ? b : m;
+  };
   // Schild an einer Stelle eines Körpers, zum Beispiel am Rüssel einer Figur aus einem Guss
   Z.marke = function (k) {
-    if (!ki(this)) return; const id = this.s.naechste++, p = k.pos.map((v) => v * this.mass); this.s.naechste = Math.max(this.s.naechste, id + 1);
-    if (k.name) this.treffer.push({ id, name: k.name, wert: k.name, info: k.info, d: (X, Y) => { const q = this.s.schirm(...p), e = Math.hypot(X + this.s.mitte[0] - q[0], Y + this.s.mitte[1] - q[1]); return e < 26 ? -400 + e * 4 : 999; } });
+    if (!ki(this)) return; const id = this.s.naechste++, p = k.pos.map((v) => v * this.mass); let nah = 1e9, ziel = null; for (const q of [...(this.proben || []), ...(this.wege || [])]) { const d = Math.hypot(q[0] - p[0], q[1] - p[1], (q[2] - p[2]) * .6); if (d < nah) { nah = d; ziel = q; } } if (ziel && nah > this.mass * .07 && nah < this.mass * .7) for (let j = 0; j < 3; j++) p[j] = ziel[j];   // zeigt ein Schild ins Leere, rastet es am nächsten Teil ein
+    this.s.naechste = Math.max(this.s.naechste, id + 1);
+    if (k.name) this.treffer.push({ id, name: k.name, wert: k.name, info: k.info, anker: p, d: (X, Y) => { const q = this.s.schirm(...p), e = Math.hypot(X + this.s.mitte[0] - q[0], Y + this.s.mitte[1] - q[1]); return e < 26 ? -400 + e * 4 : 999; } });
     this.festLabel(k.label || k.name, id, p, [-3, 3, -3, 3, -3, 3]);
   };
   const alt = Z.koerper, altStrom = Z.strom, ki = (z) => z.k && z.k.ki && z.art === 'modell';
   Z.koerper = function (k) { if (ki(this)) this.fest(k); else alt.call(this, k); };
   Z.strom = function (k) {
-    altStrom.call(this, k); if (!ki(this) || !(k.name || k.label)) return;
+    altStrom.call(this, k); if (ki(this)) (this.wege = this.wege || []).push(...this.pfad(k.pfad.map((v) => v.map((x) => x * this.mass)), 24)); if (ki(this) && k.tempo) this.stromBeleben(this.s.naechste - 1, k.tempo); if (!ki(this) || !(k.name || k.label)) return;
     const id = this.s.naechste - 1, q = this.pfad(k.pfad.map((v) => v.map((x) => x * this.mass)), 24), M = q[12];
     if (k.name) this.treffer.push({ id, name: k.name, wert: k.name, info: k.info, d: (X, Y) => { let best = 1e9; for (const p of q) { const s = this.s.schirm(...p); best = Math.min(best, Math.hypot(X + this.s.mitte[0] - s[0], Y + this.s.mitte[1] - s[1])); } return best < 13 ? -260 + best : best; } });
     if (k.label) this.festLabel(k.label, id, M, [-4, 4, -4, 4, -4, 4]);

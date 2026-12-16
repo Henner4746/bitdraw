@@ -266,7 +266,7 @@
   window.ANTWORTEN.push(
     {
       id: 'seite', zeile: 'Abläufe, in denen sich etwas bewegt.', welt: 'postweg', frage: 'Was passiert, wenn ich eine Webseite öffne?', worte: ['webseite', 'website', 'internetseite', 'internet'], hinweis: 'Tipp auf einen Schritt, dann läuft er allein',
-      bild: { wiegen: .12, malen: (z) => {
+      bild: { wiegen: .12, halt: [.75, .35], malen: (z) => {
         const h = z.s.mitte[1] - 44, b = Math.min(z.s.W / 2 - 18, h * .9), q = buehne(z, { l: -b, r: b, o: -h + 14, u: h - 6 });
         q.zeigeHandy(); q.zeigeBuch(); q.zeigeServer(); for (let k = 0; k < 4; k++) q.zeigeWeg(k); q.zeigeSeite(false); z.treffer.length = 0; q.regie.schleife();
       } },

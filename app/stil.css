@@ -7,7 +7,7 @@
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{font:400 17px/1.42 Overpass,sans-serif;background:radial-gradient(85% 42% at 50% 37%,color-mix(in srgb,var(--grund) 91%,var(--tinte-licht,#fff)),var(--grund));color:var(--tinte);-webkit-tap-highlight-color:transparent;caret-color:var(--akzent)}
 ::selection{background:var(--akzent);color:var(--grund)}
-button,input{font:inherit;color:inherit;border:0;background:none}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none}
 button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:2px solid var(--akzent);outline-offset:2px}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -19,10 +19,14 @@ header button,main button,#eingabe{pointer-events:auto}
 header{display:flex;padding:8px 10px;height:66px;flex:none}
 #update{align-self:center;min-height:44px;margin-left:10px;padding:0 18px;border-radius:22px;background:var(--akzent);color:var(--grund);font-weight:800;font-size:16px}
 #update{white-space:nowrap}
+#pruef{align-self:center;white-space:pre;font-size:14px;line-height:1.15;color:var(--leise);opacity:0;transition:opacity .4s;margin-left:2px;max-width:86px}
+#pruef.an{opacity:1}
+#pruef.gut{color:var(--akzent)}
+[data-zustand=start] #pruef{display:none}
 [data-zustand=start] :is(#zurueck,#nochmal,#teilen){display:none}
 body:not([data-zustand=start]) #update{display:none}
 .punkteliste{padding-left:20px;display:grid;gap:6px}
-.wort{display:grid;justify-items:center;align-content:center;gap:1px;min-width:66px;height:52px;border-radius:16px;font-size:13px;line-height:1.1}
+.wort{display:grid;justify-items:center;align-content:center;gap:1px;min-width:58px;height:52px;border-radius:16px;font-size:13px;line-height:1.1}
 .wort svg{width:22px;height:22px}
 .wort:active{background:var(--flaeche)}
 .luft{flex:1}
@@ -41,10 +45,7 @@ h1{font-size:31px;line-height:1.12;font-weight:800;letter-spacing:-.015em;text-w
 #vorschlag:active{transform:scale(.985)}
 #start{touch-action:pan-y;user-select:none;pointer-events:auto}
 #blaettern{display:flex;justify-content:space-between;align-items:center;margin:4px -8px 0}
-#punkte{display:flex;justify-content:center}
-#punkte button{width:34px;height:44px;display:grid;place-items:center}
-#punkte button::after{content:'';width:10px;height:10px;border-radius:5px;background:var(--leise);opacity:.6;transition:width .3s,opacity .3s,background .3s}
-#punkte [aria-current=true]::after{width:24px;background:var(--akzent);opacity:1}
+#punkte{align-self:center;color:var(--leise);font-size:15px;font-variant-numeric:tabular-nums}
 
 #hinweis{font-size:16px;color:var(--leise);height:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px;transition:opacity .4s}
 #satz{height:112px;line-height:1.3;text-wrap:pretty}
@@ -56,14 +57,17 @@ h1{font-size:31px;line-height:1.12;font-weight:800;letter-spacing:-.015em;text-w
 #mehr{flex:none;margin-left:auto;background:none!important;display:flex;align-items:center;gap:6px;padding-right:4px}
 #mehr svg{width:20px;height:20px}
 .laedt{color:var(--leise)}
+#satz .plan{display:block;color:var(--tinte);margin-top:4px}
 .laedt::after{content:'';animation:punkte 1.2s steps(4) infinite}
 @keyframes punkte{25%{content:'.'}50%{content:'..'}75%,to{content:'...'}}
 #zeiger{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;border:3px solid var(--grund);background:var(--akzent);opacity:0;pointer-events:none}
 .reihe button:empty,.reihe [hidden]{display:none}
 
-#eingabe{display:flex;align-items:center;flex:none;margin:12px;padding:6px;border-radius:28px;background:var(--flaeche)}
+#eingabe{display:flex;align-items:flex-end;flex:none;margin:12px;padding:6px;border-radius:28px;background:var(--flaeche)}
 #eingabe:focus-within{outline:2px solid var(--akzent)}
-#feld{flex:1;min-width:0;height:44px;padding:0 12px;outline:0}
+#feld{flex:1;min-width:0;height:44px;max-height:116px;padding:10px 12px;line-height:24px;outline:0;resize:none;overflow-y:auto;scrollbar-width:none;white-space:pre-wrap}
+#feld:placeholder-shown{white-space:nowrap;overflow:hidden}
+#satz sub{font-size:.7em;vertical-align:-.25em;line-height:0}
 #feld::placeholder{color:var(--leise);opacity:1}
 #los,#mikro.hoert{background:var(--akzent);color:var(--grund)}
 #los:active{opacity:.8}
@@ -168,3 +172,127 @@ details>div{display:grid;gap:16px;padding:6px 0 4px}
 body:not([data-zustand=start]) header .wort{opacity:.74}
 #eingabe{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tinte) 9%,transparent)}
 #schwarm{transition:opacity .25s}
+
+/* Regler: eine Rille aus Teilchen, der gezogene Teil leuchtet */
+#regler{display:grid;gap:4px;margin-bottom:8px;pointer-events:auto}
+#regler label{display:block;color:var(--leise);font-size:15px}
+#regler span{display:flex;justify-content:space-between;align-items:baseline;line-height:1.2}
+#regler b{font-size:20px;font-weight:800;color:var(--tinte);font-variant-numeric:tabular-nums}
+#regler input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:40px;min-height:0;margin:0;padding:0;border-radius:20px;box-shadow:none;background:none;touch-action:pan-y;cursor:grab;outline-offset:-4px}
+#regler input::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--akzent) calc(var(--voll) - 4px),transparent 0),radial-gradient(circle,var(--leise) 1.6px,transparent 2.1px) 1px 50%/7px 7px;-webkit-mask:radial-gradient(circle,#000 2.5px,transparent 3.1px) 1px 50%/7px 7px}
+#regler input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px}
+#regler label{position:relative}
+#regler label::after{content:'';position:absolute;left:calc(var(--x,50%));bottom:5px;width:30px;height:30px;margin-left:-15px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 36% 30%,#fff8,transparent 45%),var(--akzent);box-shadow:0 0 0 5px color-mix(in srgb,var(--akzent) 28%,transparent)}
+
+progress{-webkit-appearance:none;appearance:none;width:100%;height:14px;border:0;background:radial-gradient(circle,var(--leise) 1.6px,transparent 2.1px) 1px 50%/7px 7px}
+progress::-webkit-progress-bar{background:none}
+progress::-webkit-progress-value{background:radial-gradient(circle,var(--akzent) 2.6px,var(--flaeche) 3.1px) 1px 50%/7px 7px}
+[data-schau] :is(#eingabe,#zurueck,#teilen,#profil,#verlauf,#start,#weiter,#update){display:none!important}
+[data-schau] main{padding-bottom:14px}
+
+#anhang{position:absolute;left:24px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:2}
+#anhang img{display:block;width:84px;height:84px;object-fit:cover;border-radius:18px;border:2px solid var(--akzent)}
+#anhang .rund{position:absolute;right:-18px;top:-18px;width:44px;height:44px}
+#anhang .rund svg{width:26px;height:26px;padding:5px;border-radius:50%;background:var(--tinte);color:var(--grund);stroke-width:3}
+#feld:not(:placeholder-shown)~#foto{display:none}
+#foto+#mikro{margin-left:-6px}
+
+/* Lange Fragen bekommen die ganze Breite */
+#eingabe.lang #modus,#eingabe.lang #los b{display:none!important}
+#eingabe.lang #los{width:44px!important;border-radius:50%!important;padding:0!important}
+/* Kleine Handys und geteilter Bildschirm: Text kürzer, damit die Zeichnung Platz behält */
+@media(max-height:730px){#satz{height:79px;font-size:15px;line-height:1.3;overflow:hidden}#hinweis{display:none}.reihe{height:46px;margin:4px 0 0}.reihe button{min-height:40px;max-height:44px;padding:4px 12px;font-size:14px}#eingabe{margin:8px}h1{font-size:25px}#vorschlag{min-height:52px;margin-top:12px;padding:8px 14px;font-size:16px}header{height:58px;padding:4px 8px}.wort{min-width:52px;font-size:12px}}
+
+/* Rundgang: die Antwort als Film */
+#rundgang{position:absolute;right:20px;margin-top:-9px;display:flex;align-items:center;gap:5px;height:38px;padding:0 15px 0 10px;border-radius:19px;background:var(--akzent);color:var(--grund);font-size:15px;font-weight:800;box-shadow:0 0 0 0 color-mix(in srgb,var(--akzent) 60%,transparent);animation:ruf 2.6s 1.2s 3}
+#rundgang[hidden]{display:none}
+#rundgang svg{width:19px;height:19px;stroke:none}
+#rundgang:active{transform:scale(.95)}
+@keyframes ruf{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--akzent) 55%,transparent)}60%,to{box-shadow:0 0 0 16px transparent}}
+header,main,#eingabe{transition:opacity .5s,transform .7s cubic-bezier(.3,0,.1,1)}
+[data-film] header{opacity:0;transform:translateY(-24px)}
+[data-film] :is(main,#eingabe){opacity:0;transform:translateY(40px)}
+[data-film] :is(header,main,#eingabe) *{pointer-events:none!important}
+#film{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom));user-select:none;touch-action:none;animation:ein .6s both}
+#film[hidden]{display:none}
+#film-balken{display:flex;gap:4px}
+#film-balken i{flex:1;height:3px;border-radius:2px;background:color-mix(in srgb,var(--tinte) 24%,transparent);overflow:hidden}
+#film-balken i::after{content:'';display:block;height:100%;border-radius:2px;background:var(--tinte);transform-origin:0 50%;transform:scaleX(var(--voll,0))}
+#film-knoepfe{display:flex;justify-content:flex-end;gap:2px;margin:8px -8px 0}
+#film-ton[aria-pressed=false] .welle{opacity:0}
+#film-wort{margin-top:auto;min-height:176px;display:flex;flex-direction:column;justify-content:flex-start;gap:8px;text-shadow:0 1px 14px var(--grund)}
+#film-titel{font-size:31px;line-height:1.08;letter-spacing:-.018em;text-wrap:balance}
+#film-titel:empty{display:none}
+#film-text{font-size:19px;line-height:1.36;text-wrap:pretty;max-width:32em}
+#film.rein #film-titel{animation:wort .7s .25s both cubic-bezier(.2,.7,.2,1)}
+#film.rein #film-text{animation:wort .8s .5s both cubic-bezier(.2,.7,.2,1)}
+#film.pause #film-balken{opacity:.4}
+@keyframes wort{from{opacity:0;transform:translateY(18px);filter:blur(7px)}}
+@media(prefers-reduced-motion:reduce){#film *,#rundgang{animation:none!important}}
+#rundgang:not([hidden])~#hinweis{padding-right:124px}
+
+/* Auftakt: erst der Name, dann gleitet die Oberfläche herein */
+[data-auftakt] :is(header,main,#eingabe){opacity:0;transition:none}
+[data-auftakt] header{transform:translateY(-20px)}
+[data-auftakt] :is(main,#eingabe){transform:translateY(46px)}
+[data-auftakt] :is(header,main,#eingabe) *{pointer-events:none!important}
+[data-herein] :is(header,main,#eingabe){transition:opacity .7s .15s,transform .9s .15s cubic-bezier(.16,.8,.2,1)}
+[data-herein] #eingabe{transition-delay:.3s}
+
+/* Oberfläche 0.18: Galerie, Ausweis, Schalter, ziehbares Blatt */
+#marke{align-self:center;margin-left:12px;font-size:21px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,var(--tinte),var(--akzent) 130%);-webkit-background-clip:text;background-clip:text;color:transparent}
+body:not([data-zustand=start]) #marke,[data-schau] #marke{display:none}
+#vorschlag,.reihe button:not(#mehr),#eingabe{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--tinte) 13%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--tinte) 6%,transparent),0 10px 30px color-mix(in srgb,#000 22%,transparent)}
+#los{box-shadow:0 0 22px color-mix(in srgb,var(--akzent) 42%,transparent)}
+#dok.dok,#dok{box-shadow:inset 0 0 0 2px var(--akzent)}
+#vorschlag,.reihe button,.haupt,.knopf2,.karte,.alt{transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+:is(.haupt,.knopf2,.karte,.alt,.reihe button):active{transform:scale(.97)}
+#blatt{animation:ein .3s both}
+.inhalt{max-height:88%;box-shadow:0 -24px 70px color-mix(in srgb,#000 45%,transparent);animation:hoch .46s cubic-bezier(.16,.9,.2,1)!important;scrollbar-width:none}
+.griff{display:block;height:26px;margin:-14px 0 -2px;touch-action:none;background:linear-gradient(var(--leise),var(--leise)) 50% 8px/40px 4px no-repeat;opacity:.7}
+.kopf{touch-action:none}
+h2{font-size:26px;letter-spacing:-.018em}
+.galerie{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.karte{position:relative;aspect-ratio:1/1.12;border-radius:22px;overflow:hidden;text-align:left;background:var(--grund);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tinte) 9%,transparent)}
+.karte:first-child{grid-column:1/-1;aspect-ratio:1.28}
+.karte img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.karte::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(transparent 42%,rgb(0 0 0/.78));box-shadow:inset 0 1px 0 rgb(255 255 255/.14)}
+.karte span{position:absolute;z-index:1;left:14px;right:14px;bottom:12px;color:#fff;font-weight:800;font-size:16px;line-height:1.16;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
+.karte:first-child span{font-size:23px;left:18px;right:18px;bottom:16px;letter-spacing:-.01em}
+.karte{animation:wort .5s both cubic-bezier(.2,.7,.2,1)}
+.karte:nth-child(2){animation-delay:.06s}.karte:nth-child(3){animation-delay:.1s}.karte:nth-child(4){animation-delay:.14s}.karte:nth-child(5){animation-delay:.18s}
+#blatt-text section:not(.ausweis){gap:10px;padding:16px;border-radius:22px;background:color-mix(in srgb,var(--grund) 46%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--tinte) 8%,transparent)}
+#blatt-text details{padding:4px 16px;border-radius:22px;background:color-mix(in srgb,var(--grund) 46%,transparent)}
+#blatt-text details section:not(.ausweis){padding:0;background:none;box-shadow:none}
+#blatt-text .ausweis{position:relative;gap:2px;padding:104px 18px 16px;border-radius:26px;overflow:hidden;background:var(--grund);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tinte) 10%,transparent)}
+.album{position:absolute;inset:0 0 auto;height:150px;display:flex;-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}
+.album img{flex:1 1 0;min-width:0;height:100%;object-fit:cover}
+.album:empty{background:radial-gradient(circle,var(--akzent) 1.6px,transparent 2.2px) 0 0/11px 11px}
+.ausweis strong{position:relative;font-size:27px;line-height:1.1;font-weight:800;letter-spacing:-.018em}
+.zahlen{position:relative;display:flex;gap:22px;margin-top:10px}
+.zahlen b{display:block;font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--akzent)}
+.zahlen small{font-size:14px;color:var(--leise)}
+#blatt-text .gruppe{padding:4px 16px;gap:0}
+.schalter{display:flex;align-items:center;gap:14px;width:100%;min-height:66px;text-align:left;font-size:17px;line-height:1.25}
+.schalter+.schalter{border-top:1px solid color-mix(in srgb,var(--leise) 22%,transparent)}
+.schalter span{flex:1}
+.schalter small{display:block;font-size:14px;color:var(--leise)}
+.schalter i{flex:none;width:52px;height:32px;border-radius:16px;background:color-mix(in srgb,var(--leise) 38%,transparent);position:relative;transition:background .25s}
+.schalter i::after{content:'';position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--tinte);transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.schalter[aria-checked=true] i{background:var(--akzent)}
+.schalter[aria-checked=true] i::after{transform:translateX(20px);background:var(--grund)}
+[aria-label=Aussehen] button{min-height:128px;padding:78px 8px 10px;position:relative;overflow:hidden}
+[aria-label=Aussehen] button::before{content:'';position:absolute;inset:0 0 auto;height:74px;background:radial-gradient(circle at 42% 36%,#ffe3b0 0,#f0a04c 16%,#7c3a22 30%,transparent 31%) 50% 8px/150px 78px no-repeat,radial-gradient(circle at 50% 50%,#22386e,#070a1c 72%)}
+[aria-label=Aussehen] button:last-child::before{background:radial-gradient(circle at 50% 50%,transparent 27px,#f4ecdc 28px) 50% 50%/100% 100%,radial-gradient(circle,#d2452f 1.7px,transparent 2.1px) 0 0/5.5px 5.5px,#f4ecdc}
+@media(prefers-reduced-motion:reduce){.schalter i::after{transition:none}}
+#rundgang:not([hidden])~#quelle{max-width:calc(100% - 128px)}
+#rundgang{margin-top:-12px;height:36px}
+
+/* Rundgang: Glasfläche mit farbigem Zeichen, gefüllt bleibt nur der Knopf zum Fragen */
+#rundgang{background:color-mix(in srgb,var(--flaeche) 86%,transparent);color:var(--tinte);padding-left:6px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--tinte) 16%,transparent),inset 0 0 0 1.5px color-mix(in srgb,var(--akzent) 70%,transparent)}
+#rundgang svg{width:26px;height:26px;padding:4px 3px 4px 5px;border-radius:50%;background:var(--akzent);color:var(--grund)}
+@keyframes ruf{0%{outline:2px solid color-mix(in srgb,var(--akzent) 70%,transparent);outline-offset:0}70%,to{outline:2px solid transparent;outline-offset:5px}}
+/* Kleine Handys: Der Rundgang sitzt als runder Knopf unten in der Reihe, nichts verdeckt das Bild */
+@media(max-height:730px){#quelle{display:none!important}#antwort{position:relative}#rundgang{margin:0;top:auto;bottom:2px;right:104px;width:42px;height:42px;padding:0;font-size:0;gap:0;justify-content:center}#rundgang svg{width:30px;height:30px}#rundgang:not([hidden])~.reihe #weiter{flex:none;width:calc(100% - 160px)}}
+@media(max-height:730px){#weiter{font-size:13.5px!important;line-height:1.15}}
+#regler .enden span{color:inherit}

@@ -38,7 +38,10 @@ import org.json.JSONObject;
 /** Hülle um die Zeichen-App: liefert die Dateien aus dem APK aus und verbindet sie mit Android. */
 public class Start extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
-    private static final int SPRACHE = 7;
+    private static final int SPRACHE = 7, GALERIE = 8, KAMERA = 9;
+    private final Map<Integer, File> pakete = new ConcurrentHashMap<>();   // Clips kommen in Stücken über die Brücke
+    private int paketNr;
+    private Uri fotoWartend;
     private WebView web;
     private FrameLayout rahmen;
     private String wartend;
@@ -78,6 +81,7 @@ public class Start extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setTextZoom(100);
+        s.setMediaPlaybackRequiresUserGesture(false);
         web.addJavascriptInterface(new Bruecke(), "Huelle");
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest a) {
@@ -135,11 +139,13 @@ public class Start extends Activity {
     // Text aus dem Teilen-Menü anderer Apps
     private void annehmen(Intent i) {
         if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return;
-        wartend = i.getStringExtra(Intent.EXTRA_TEXT);
+        if (i.getType() != null && i.getType().startsWith("image/")) { @SuppressWarnings("deprecation") Uri u = i.getParcelableExtra(Intent.EXTRA_STREAM); if (u != null && "content".equals(u.getScheme()) && !"click.henrik.pixelantwort.bilder".equals(u.getAuthority())) fotoWartend = u; }
+        else wartend = i.getStringExtra(Intent.EXTRA_TEXT);
         i.setAction(Intent.ACTION_MAIN);
         abgeben();
     }
     private void abgeben() {
+        if (geladen && fotoWartend != null) { Uri u = fotoWartend; fotoWartend = null; fotoLesen(u); }
         if (!geladen || wartend == null) return;
         web.evaluateJavascript("window.vonAussen && vonAussen(" + JSONObject.quote(wartend) + ")", null);
         wartend = null;
@@ -148,11 +154,32 @@ public class Start extends Activity {
 
     @Override protected void onActivityResult(int nr, int ok, Intent d) {
         super.onActivityResult(nr, ok, d);
+        if (nr == GALERIE && ok == RESULT_OK && d != null && d.getData() != null) { fotoLesen(d.getData()); return; }
+        if (nr == KAMERA && ok == RESULT_OK) { fotoLesen(FOTO); return; }
         if (nr != SPRACHE || ok != RESULT_OK || d == null) return;
         ArrayList<String> t = d.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
         if (t != null && !t.isEmpty()) { wartend = t.get(0); abgeben(); }
     }
 
+    private static final Uri FOTO = Uri.parse("content://click.henrik.pixelantwort.bilder/foto.jpg");
+    // Das Foto wird verkleinert und neu gespeichert: richtig gedreht und ohne Ort und Uhrzeit aus der Kamera
+    private void fotoLesen(Uri u) {
+        new Thread(() -> {
+            try {
+                android.graphics.Bitmap b = android.graphics.ImageDecoder.decodeBitmap(android.graphics.ImageDecoder.createSource(getContentResolver(), u), (dec, info, s) -> {
+                    int w = info.getSize().getWidth(), h = info.getSize().getHeight(); float f = Math.min(1f, 1280f / Math.max(w, h)); dec.setTargetSize(Math.max(1, Math.round(w * f)), Math.max(1, Math.round(h * f))); dec.setAllocator(android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE);
+                });
+                java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 84, o); new File(new File(getCacheDir(), "bilder"), "foto.jpg").delete();
+                rufen("vomFoto", JSONObject.quote("data:image/jpeg;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP)));
+            } catch (Exception | OutOfMemoryError e) { runOnUiThread(() -> melden("Das Bild ließ sich nicht öffnen")); }
+        }).start();
+    }
+    private void datenTeilen(File f, String typ, String text) {
+        Uri u = Uri.parse("content://click.henrik.pixelantwort.bilder/" + f.getName());
+        Intent i = new Intent(Intent.ACTION_SEND).setType(typ).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); i.setClipData(ClipData.newRawUri(text, u));
+        fremd = true; startActivity(Intent.createChooser(i, text));
+    }
+    private File ablage() { File o = new File(getCacheDir(), "bilder"); o.mkdirs(); File[] alt = o.listFiles(); if (alt != null) for (File f : alt) if (System.currentTimeMillis() - f.lastModified() > 3600_000) f.delete(); return o; }
     @Override public void onBackPressed() {
         web.evaluateJavascript("window.zurueckGehen ? zurueckGehen() : false", r -> { if (!"true".equals(r)) finish(); });
     }
@@ -162,17 +189,53 @@ public class Start extends Activity {
         if (willInstallieren) { willInstallieren = false; if (getPackageManager().canRequestPackageInstalls()) Update.installieren(getApplicationContext()); }
     }
     @Override protected void onStop() { super.onStop(); offen = false; rahmen.postDelayed(still, 2500); }
-    @Override protected void onPause() { super.onPause(); web.onPause(); }
+    @Override protected void onPause() { super.onPause(); if (sprecher != null && sprecherBereit) sprecher.stop(); web.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
-    @Override protected void onDestroy() { Update.zeigen(null); for (Leitung l : leitungen.values()) l.stopp(); rahmen.removeView(web); web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { if (sprecher != null) { sprecher.shutdown(); sprecher = null; } Update.zeigen(null); for (Leitung l : leitungen.values()) l.stopp(); rahmen.removeView(web); web.destroy(); super.onDestroy(); }
+
+    private android.speech.tts.TextToSpeech sprecher; private volatile boolean sprecherBereit; private volatile int satz; private Runnable wartet;
 
     private class Bruecke {
         @JavascriptInterface public String version() { return Update.name(Start.this); }
+        // Kurze Impulse als Antwort auf den Finger. Geräte ohne feinen Motor bekommen die einfachen Muster von Android.
+        // Erzählstimme für den Rundgang: die Stimme, die auf dem Handy schon da ist. Nichts geht ins Netz.
+        @JavascriptInterface public void sprich(String text, String sprache) {
+            runOnUiThread(() -> {
+                Runnable los = () -> {
+                    java.util.Locale l = java.util.Locale.forLanguageTag(sprache); int da = sprecher.setLanguage(l);
+                    if (da == android.speech.tts.TextToSpeech.LANG_MISSING_DATA || da == android.speech.tts.TextToSpeech.LANG_NOT_SUPPORTED) { rufen("vomSprecher", ""); return; }
+                    sprecher.setSpeechRate(1.02f); sprecher.speak(text.length() > 1200 ? text.substring(0, 1200) : text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "s" + (++satz));
+                };
+                if (sprecher != null && sprecherBereit) { los.run(); return; }
+                if (sprecher != null) { wartet = los; return; }
+                wartet = los;
+                sprecher = new android.speech.tts.TextToSpeech(getApplicationContext(), ok -> runOnUiThread(() -> {
+                    if (ok != android.speech.tts.TextToSpeech.SUCCESS || sprecher == null) { sprecher = null; wartet = null; rufen("vomSprecher", ""); return; }
+                    sprecherBereit = true;
+                    sprecher.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
+                        @Override public void onStart(String id) { }
+                        @Override public void onDone(String id) { if (id.equals("s" + satz)) rufen("vomSprecher", ""); }
+                        @Override public void onError(String id) { if (id.equals("s" + satz)) rufen("vomSprecher", ""); }
+                    });
+                    if (wartet != null) { Runnable r = wartet; wartet = null; r.run(); }
+                }));
+            });
+        }
+        @JavascriptInterface public void sprichStopp() { runOnUiThread(() -> { wartet = null; satz++; if (sprecher != null && sprecherBereit) sprecher.stop(); }); }
+        // Steht das Handy auf stumm oder Vibration, bleibt auch die App still
+        @JavascriptInterface public boolean leise() { android.media.AudioManager m = (android.media.AudioManager) getSystemService(AUDIO_SERVICE); return m != null && m.getRingerMode() != android.media.AudioManager.RINGER_MODE_NORMAL; }
+        @JavascriptInterface public void fuehlen(String art) {
+            android.os.Vibrator m = Build.VERSION.SDK_INT >= 31 ? ((android.os.VibratorManager) getSystemService(VIBRATOR_MANAGER_SERVICE)).getDefaultVibrator() : (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
+            if (m == null || !m.hasVibrator()) return; android.os.VibrationEffect e;
+            if ("puls".equals(art)) e = m.hasAmplitudeControl() ? android.os.VibrationEffect.createWaveform(new long[] {0, 34, 90, 22}, new int[] {0, 190, 0, 95}, -1) : android.os.VibrationEffect.createPredefined(android.os.VibrationEffect.EFFECT_DOUBLE_CLICK);
+            else e = android.os.VibrationEffect.createPredefined("tick".equals(art) ? android.os.VibrationEffect.EFFECT_TICK : "rast".equals(art) ? android.os.VibrationEffect.EFFECT_HEAVY_CLICK : android.os.VibrationEffect.EFFECT_CLICK);
+            m.vibrate(e);
+        }
         @JavascriptInterface public void updateSuchen() { Update.suchen(getApplicationContext(), true); }
         @JavascriptInterface public void updateInstallieren() {
             runOnUiThread(() -> {
                 if (getPackageManager().canRequestPackageInstalls()) { Update.installieren(getApplicationContext()); return; }
-                willInstallieren = true; fremd = true; melden("Erlaube hier einmal Updates für Pixel-Antwort");
+                willInstallieren = true; fremd = true; melden("Erlaube hier einmal Updates für BitDraw");
                 startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
             });
         }
@@ -209,15 +272,28 @@ public class Start extends Activity {
         @JavascriptInterface public void teilen(String daten, String text) {
             runOnUiThread(() -> {
                 try {
-                    File o = new File(getCacheDir(), "bilder"); o.mkdirs();
-                    File[] alt = o.listFiles(); if (alt != null) for (File f : alt) if (System.currentTimeMillis() - f.lastModified() > 3600_000) f.delete();
-                    String name = "pixel-antwort-" + System.currentTimeMillis() + ".png";
-                    try (FileOutputStream a = new FileOutputStream(new File(o, name))) { a.write(Base64.decode(daten.substring(daten.indexOf(',') + 1), Base64.DEFAULT)); }
-                    Uri u = Uri.parse("content://click.henrik.pixelantwort.bilder/" + name);
-                    Intent i = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    i.setClipData(ClipData.newRawUri(text, u));
-                    fremd = true; startActivity(Intent.createChooser(i, text));
+                    File f = new File(ablage(), "pixel-antwort-" + System.currentTimeMillis() + ".png");
+                    try (FileOutputStream a = new FileOutputStream(f)) { a.write(Base64.decode(daten.substring(daten.indexOf(',') + 1), Base64.DEFAULT)); }
+                    datenTeilen(f, "image/png", text);
                 } catch (IOException e) { melden("Das Bild ließ sich nicht erstellen"); }
+            });
+        }
+        @JavascriptInterface public void teilenText(String link, String text) {
+            runOnUiThread(() -> { fremd = true; startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, text).putExtra(Intent.EXTRA_TEXT, text + "\n" + link), text)); });
+        }
+        @JavascriptInterface public synchronized int teilenAnfang() { int n = ++paketNr; pakete.put(n, new File(ablage(), "pixel-antwort-" + System.currentTimeMillis() + ".mp4")); return n; }
+        @JavascriptInterface public void teilenStueck(int nr, String b64) {
+            File f = pakete.get(nr); if (f == null || f.length() > 80_000_000) return;
+            try (FileOutputStream a = new FileOutputStream(f, true)) { a.write(Base64.decode(b64, Base64.DEFAULT)); } catch (IOException e) { pakete.remove(nr); }
+        }
+        @JavascriptInterface public void teilenFertig(int nr, String art, String text) { File f = pakete.remove(nr); runOnUiThread(() -> { if (f == null) melden("Der Clip ließ sich nicht speichern"); else datenTeilen(f, "video/mp4", text); }); }
+        @JavascriptInterface public void foto(String art) {
+            runOnUiThread(() -> {
+                try {
+                    fremd = true;
+                    if ("kamera".equals(art)) { ablage(); Intent i = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE).putExtra(android.provider.MediaStore.EXTRA_OUTPUT, FOTO).addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION); i.setClipData(ClipData.newRawUri("", FOTO)); startActivityForResult(i, KAMERA); }
+                    else startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), GALERIE);
+                } catch (ActivityNotFoundException e) { melden("Dafür ist keine App eingerichtet"); }
             });
         }
     }

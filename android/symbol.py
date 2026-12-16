@@ -1,19 +1,27 @@
-"""Erzeugt das App-Symbol: ein Saturn aus Punkten (Vektorgrafik)."""
-import math, os
-P = {}
-def punkt(f, x, y, r): P.setdefault(f, []).append(f'M{x-r:.2f},{y:.2f}a{r:.2f},{r:.2f} 0 1,0 {2*r:.2f},0a{r:.2f},{r:.2f} 0 1,0 {-2*r:.2f},0')
-R, w = 14.5, math.radians(-22)
-for i in range(-9, 10):
-    for j in range(-9, 10):
-        x, y = (i + (j % 2) / 2) * 2.15, j * 1.87
-        if math.hypot(x, y) > R - .6: continue
-        v = y * math.cos(w) - x * math.sin(w)            # quer zu den Bändern
-        l = max(0, (-x * .55 - y * .35 + math.sqrt(max(0, R*R - x*x - y*y)) * .75) / R)
-        punkt('#FFE9C4' if abs(v + 5) < 2 or abs(v - 7) < 1.5 else '#F0AE5C', 54 + x, 54 + y, .45 + .62 * min(1, l))
-for r0, n, f, g in ((20.5, 62, '#FFF3DC', .85), (23.2, 70, '#FFE9C4', .95), (27.6, 82, '#A9B4D8', .8)):
-    for k in range(n):
-        a = 2 * math.pi * k / n; x, y = r0 * math.cos(a), r0 * math.sin(a) * .34
-        if y < 0 and math.hypot(x, y) < R + .6: continue
-        punkt(f, 54 + x * math.cos(w) - y * math.sin(w), 54 + x * math.sin(w) + y * math.cos(w), g)
-o = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'res/drawable/saturn.xml')
-open(o, 'w', encoding='utf8', newline='\n').write('<?xml version="1.0" encoding="utf-8"?>\n<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">\n' + ''.join(f'    <path android:fillColor="{f}" android:pathData="{"".join(d)}" />\n' for f, d in P.items()) + '</vector>\n')
+"""Baut das App-Symbol: ein B aus leuchtenden Punkten, das sich nach oben rechts in Teilchen auflöst. python android/symbol.py"""
+import math, random
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
+H = Path(__file__).parent; S = 432; F = 4; N = S * F; random.seed(7)
+import glob, io
+from fontTools.ttLib import TTFont
+f = TTFont(H.parent / 'app/fonts/overpass-latin-800-normal.woff2'); f.flavor = None; b = io.BytesIO(); f.save(b); b.seek(0)
+font = ImageFont.truetype(b, int(N * .54)); m = Image.new('L', (N, N)); d = ImageDraw.Draw(m); x0, y0, x1, y1 = d.textbbox((0, 0), 'B', font=font); d.text((N / 2 - (x0 + x1) / 2 - N * .012, N / 2 - (y0 + y1) / 2), 'B', font=font, fill=255); M = m.load()
+C = [(58, 140, 255), (255, 178, 64), (255, 84, 70)]
+def farbe(u):
+    u = max(0, min(1.999, u * 2)); j = int(u); t = u - j; return tuple(round(C[j][k] + (C[min(2, j + 1)][k] - C[j][k]) * t) for k in range(3))
+punkte = Image.new('RGB', (N, N)); p = ImageDraw.Draw(punkte); r = N * .0205
+for j in range(int(N / (r * .866)) + 1):
+    for i in range(int(N / r) + 1):
+        x = (i + (j & 1) / 2) * r; y = j * r * .866
+        if x >= N or y >= N or M[x, y] < 128: continue
+        u, v = x / N, y / N; weg = max(0, (u - v) - .07) * 4.6; z = random.random()
+        X, Y, g, a = x, y, r * .485, 1
+        if z < weg * .75: q = weg * random.random() ** 1.5 * N * .12; X += q * (.8 + .4 * random.random()); Y -= q * (.7 + .5 * random.random()); g *= .35 + .55 * random.random(); a = .95
+        c = farbe(((u - .33) * .8 + (v - .3) * .35) / .42); s = .84 + .3 * random.random(); c = tuple(min(255, round(w * s * a)) for w in c); p.ellipse((X - g, Y - g, X + g, Y + g), fill=c)
+punkte = punkte.resize((S, S), Image.LANCZOS); glut = ImageChops.add(punkte.filter(ImageFilter.GaussianBlur(7)), punkte.filter(ImageFilter.GaussianBlur(26)))
+grund = Image.new('RGB', (S, S)); G = grund.load()
+for y in range(S):
+    for x in range(S): k = max(0, 1 - math.hypot(x - S * .5, y - S * .5) / (S * .52)) ** 1.5; G[x, y] = tuple(round(a + (b - a) * k) for a, b in zip((5, 7, 20), (34, 48, 110)))
+bild = ImageChops.lighter(ImageChops.add(grund, glut.point(lambda v: int(v * .3))), punkte); bild = ImageChops.add(bild, punkte.point(lambda v: int(v * .28))); bild.save(H / 'res/mipmap-xxxhdpi/symbol_grund.png'); e = Image.new('L', (S, S)); 
+k = bild.crop((72, 72, 360, 360)); rund = Image.new('L', k.size); ImageDraw.Draw(rund).ellipse((0, 0, 287, 287), fill=255); o = Image.new('RGB', (700, 320), '#d8dbe2'); o.paste(k, (16, 16), rund); klein = k.resize((96, 96), Image.LANCZOS); o.paste(klein, (340, 100), rund.resize((96, 96))); w = k.resize((48, 48), Image.LANCZOS); o.paste(w, (480, 130), rund.resize((48, 48))); o.save(H.parent / 'ausgabe/nacht/symbol.png'); bild.resize((512, 512), Image.LANCZOS).save(H.parent / 'ausgabe/nacht/symbol-512.png')

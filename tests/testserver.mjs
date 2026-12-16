@@ -16,9 +16,12 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms));
 async function antworten(req, res) {
   let text = '';
   for await (const stueck of req) text += stueck;
-  const inhalt = JSON.parse(text).messages.at(-1).content;
+  const k = JSON.parse(text);
+  const letzte = k.messages.at(-1).content;
+  const inhalt = Array.isArray(letzte) ? letzte.at(-1).text : letzte;
   const frage = (inhalt.split('<frage>')[1] || inhalt).toLowerCase();
-  const treffer = FRAGEN.find((f) => f.worte.some((w) => frage.includes(w)));
+  // Die zwei kleinen Nebenanfragen der App (Vorschau und zweiter Blick) bleiben hier unbeantwortet
+  const treffer = inhalt.includes('<frage>') && FRAGEN.find((f) => f.worte.some((w) => frage.includes(w)));
   const ab = (e) => res.write(JSON.stringify(e) + '\n');
   res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store' });
   if (!treffer) {
@@ -57,4 +60,4 @@ http.createServer((req, res) => {
   const { pathname } = new URL(req.url, 'http://localhost');
   if (pathname === '/__antwort' && req.method === 'POST') antworten(req, res).catch((e) => { console.error(e.message); res.end(); });
   else datei(pathname, res);
-}).listen(PORT, '127.0.0.1', () => console.log(`Pixel-Antwort läuft auf http://localhost:${PORT}/?zugang`));
+}).listen(PORT, '127.0.0.1', () => console.log(`BitDraw läuft auf http://localhost:${PORT}/?zugang`));

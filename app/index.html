@@ -4,17 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#080b20">
-<title>Pixel-Antwort</title>
+<title>BitDraw</title>
 <link rel="icon" href="data:,">
 <link rel="preload" href="fonts/overpass-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="stil.css">
+<!--schau-->
 </head>
 <body data-zustand="start">
 <div id="rahmen">
   <canvas id="schwarm" aria-hidden="true"></canvas>
   <header>
     <button id="zurueck" class="rund" aria-label="Zurück zum Start"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <b id="marke" aria-hidden="true">BitDraw</b>
     <button id="update" hidden></button>
+    <span id="pruef" role="status"></span>
     <span class="luft"></span>
     <button id="nochmal" class="wort" ><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 4v4h-4"/></svg>Nochmal</button>
     <button id="teilen" class="wort" ><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Teilen</button>
@@ -25,43 +28,66 @@
     <section id="start">
       <h1>Frag etwas. Die Antwort zeichnet sich vor dir.</h1>
       <button id="vorschlag"><span></span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-      <p id="ohne" hidden>Beispiele und Mathe gehen sofort. <button>Eigene Fragen freischalten</button></p>
+      <p id="ohne" hidden>Beispiele und Mathe gehen sofort. <button>Eigene Fragen einrichten</button></p>
       <div id="blaettern"><button id="links" class="rund" aria-label="Vorheriges Beispiel"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button><div id="punkte" role="group" aria-label="Beispielfragen"></div><button id="rechts" class="rund" aria-label="Nächstes Beispiel"><svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></button></div>
     </section>
     <section id="antwort" aria-live="polite">
+      <div id="regler" hidden></div>
+      <button id="rundgang" hidden><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Rundgang</button>
       <p id="hinweis"></p><a id="quelle" target="_blank" rel="noopener" hidden></a>
       <p id="satz"></p><i id="balken" aria-hidden="true"></i>
       <div class="reihe"><button id="dok" hidden></button><button id="weiter"></button><button id="mehr">Mehr dazu<svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg></button></div>
     </section>
   </main>
+  <div id="anhang" hidden><img alt="Dein Foto"><button type="button" class="rund" aria-label="Foto entfernen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <form id="eingabe" autocomplete="off">
     <button type="button" id="modus" aria-label="Schnell oder gründlich antworten" hidden></button>
-    <input id="feld" type="text" enterkeyhint="send" aria-label="Deine Frage" placeholder="Frage oder 3x + 5 = 20">
+    <textarea id="feld" rows="1" enterkeyhint="send" aria-label="Deine Frage" placeholder="Frage oder 3x + 5 = 20"></textarea>
+    <button type="button" id="foto" class="rund" aria-label="Foto dazu" hidden><svg viewBox="0 0 24 24"><path d="M4 8h3.2L9 5.5h6L16.8 8H20v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
     <button type="button" id="mikro" class="rund" aria-label="Frage sprechen"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg></button>
     <button id="los" class="rund" aria-label="Frage stellen"><b>Fragen</b><svg class="pfeil" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="halt" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></button>
   </form>
+  <div id="film" role="dialog" aria-label="Rundgang" hidden>
+    <div id="film-balken" aria-hidden="true"></div>
+    <div id="film-knoepfe"><button id="film-ton" class="rund" aria-label="Erzählstimme" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="welle" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button><button id="film-zu" class="rund" aria-label="Rundgang beenden"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="film-wort"><h2 id="film-titel"></h2><p id="film-text"></p></div>
+  </div>
   <i id="zeiger" aria-hidden="true"></i>
   <div id="lupe" role="status"><small></small><strong></strong><span></span></div>
   <div id="blatt" role="dialog" aria-modal="true" aria-labelledby="blatt-titel" hidden>
     <div class="inhalt" tabindex="-1">
-      <div class="kopf"><h2 id="blatt-titel"></h2><button id="zu" class="rund" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <i class="griff" aria-hidden="true"></i><div class="kopf"><h2 id="blatt-titel"></h2><button id="zu" class="rund" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div id="blatt-text"></div>
     </div>
   </div>
 </div>
-<script>if (new URLSearchParams(location.search).has('bewegung')) { const alt = window.matchMedia.bind(window); window.matchMedia = (q) => (/reduced-motion/.test(q) ? { matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : alt(q)); }</script>
+<script src="anfang1.js"></script>
+<script src="kino.js"></script>
+<script src="leben.js"></script>
 <script src="schwarm.js"></script>
 <script src="zeichner.js"></script>
 <script src="mathe.js"></script>
 <script src="modell.js"></script>
-<script>window.ANTWORTEN = [];</script>
+<script src="formen.js"></script>
+<script src="vorlage.js"></script>
+<script src="regler.js"></script>
+<script src="menge.js"></script>
+<script src="reise.js"></script>
+<script src="nachrechnen.js"></script>
+<script src="geometrie.js"></script>
+<script src="anfang2.js"></script>
 <script src="themen/sonnensystem.js"></script>
 <script src="themen/herz.js"></script>
 <script src="themen/mathe.js"></script>
 <script src="themen/bevoelkerung.js"></script>
 <script src="themen/wlan.js"></script>
 <script src="themen/webseite.js"></script>
+<script src="themen/beispiele.js"></script>
+<script src="themen/reise.js"></script>
 <script src="ki.js"></script>
+<script src="weitergeben.js"></script>
+<script src="klang.js"></script>
+<script src="rundgang.js"></script>
 <script src="bedienung.js"></script>
 </body>
 </html>

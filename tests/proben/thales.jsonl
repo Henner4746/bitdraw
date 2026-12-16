@@ -1,0 +1,18 @@
+{"kopf":{"art":"mathe","welt":"halbton","titel":"Im Halbkreis ist jeder Winkel ein rechter","unter":"Thaleskreis über der Strecke AB","raum":[-4,-1,4,4],"formeln":3}}
+{"kreis":{"mitte":[0,0],"r":3,"ton":2,"von":0,"bis":180,"text":"Thaleskreis"}}
+{"vieleck":{"ecken":[[-3,0],[3,0],[1.5,2.598]],"ton":0}}
+{"satz":"Liegt C auf dem Halbkreis über AB, hat das Dreieck ABC bei C immer einen rechten Winkel."}
+{"strecke":{"von":[0,0],"nach":[1.5,2.598],"ton":3,"text":"r","name":"Radius MC","info":"MC ist genauso lang wie MA und MB, alle sind Radien."}}
+{"ecke":{"ort":[-3,0],"text":"A"}}
+{"ecke":{"ort":[3,0],"text":"B"}}
+{"ecke":{"ort":[0,0],"text":"M"}}
+{"ecke":{"ort":[1.5,2.598],"text":"C"}}
+{"winkel":{"ort":[1.5,2.598],"ab":210,"ton":1}}
+{"winkel":{"ort":[-3,0],"ab":0,"grad":30,"text":"α","ton":4}}
+{"winkel":{"ort":[3,0],"ab":120,"grad":60,"text":"β","ton":2}}
+{"satz":"Der Grund: MA, MB und MC sind gleich lang, das ergibt zwei Dreiecke mit je zwei gleichen Winkeln."}
+{"formel":{"satz":["γ"," = ",{"t":"α","ton":4}," + ",{"t":"β","ton":2}],"klar":"γ = α + β","name":"Schritt 1","info":"Die Dreiecke AMC und BMC haben je zwei gleiche Winkel, zusammen ergeben sie bei C α + β."}}
+{"formel":{"satz":[{"t":"α","ton":4}," + ",{"t":"β","ton":2}," + ","γ"," = ","180°"],"klar":"α + β + γ = 180°","name":"Schritt 2","info":"In jedem Dreieck ergeben die drei Winkel zusammen 180°."}}
+{"formel":{"satz":["2","γ"," = ","180°"," → ","γ"," = ","90°"],"klar":"γ = 90°","gross":true,"name":"Ergebnis","info":"Setzt man Schritt 1 ein, ist γ die Hälfte von 180°, also immer 90°."}}
+{"mehr":{"text":"Der Satz ist nach Thales von Milet benannt, einem griechischen Gelehrten (um 600 v. Chr.). Er gilt auch umgekehrt: Hat ein Dreieck einen rechten Winkel, liegt die Ecke auf dem Kreis über der längsten Seite. So kann man mit Zirkel rechte Winkel konstruieren."}}
+{"weiter":"Wie konstruiert man damit eine Tangente?"}

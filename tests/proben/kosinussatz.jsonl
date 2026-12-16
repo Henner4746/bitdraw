@@ -1,0 +1,16 @@
+{"kopf":{"art":"mathe","welt":"halbton","titel":"Kosinussatz: c² = a² + b² − 2ab·cos γ","unter":"gilt für jedes Dreieck","raum":[-1,-1,7.5,4.5],"formeln":3}}
+{"vieleck":{"ecken":[[0,0],[6,0],[2,3.464]],"ton":2}}
+{"satz":"Mit dem Kosinussatz berechnest du die dritte Seite eines Dreiecks, wenn du zwei Seiten und den Winkel dazwischen kennst."}
+{"strecke":{"von":[0,0],"nach":[6,0],"ton":0,"text":"a = 6","name":"Seite a","info":"Eine der beiden bekannten Seiten am Winkel γ."}}
+{"strecke":{"von":[0,0],"nach":[2,3.464],"ton":4,"text":"b = 4","name":"Seite b","info":"Die zweite bekannte Seite am Winkel γ."}}
+{"strecke":{"von":[2,3.464],"nach":[6,0],"ton":1,"text":"c = ?","name":"Seite c","info":"Gesucht: die Seite gegenüber vom Winkel γ."}}
+{"ecke":{"ort":[0,0],"text":"C"}}
+{"ecke":{"ort":[6,0],"text":"B"}}
+{"ecke":{"ort":[2,3.464],"text":"A"}}
+{"winkel":{"ort":[0,0],"ab":0,"grad":60,"text":"γ = 60°","ton":3}}
+{"formel":{"satz":[{"hoch":[{"t":"c","ton":1},"2"]}," = ",{"hoch":[{"t":"a","ton":0},"2"]}," + ",{"hoch":[{"t":"b","ton":4},"2"]}," − ","2",{"t":"a","ton":0},{"t":"b","ton":4},"·cos ",{"t":"γ","ton":3}],"klar":"c² = a² + b² − 2ab·cos γ","name":"Die Regel","info":"Wie Pythagoras, nur mit einer Korrektur für Winkel, die nicht 90° sind."}}
+{"formel":{"satz":[{"hoch":[{"t":"c","ton":1},"2"]}," = 36 + 16 − 2·6·4·0,5 = 28"],"klar":"c² = 36 + 16 − 24 = 28","name":"Einsetzen","info":"cos 60° ist genau 0,5, deshalb wird 24 abgezogen."}}
+{"formel":{"satz":[{"t":"c","ton":1}," = ",{"wurzel":"28"}," ≈ 5,29"],"klar":"c ≈ 5,29","name":"Ergebnis","info":"Die Wurzel aus 28 ist die gesuchte Seitenlänge.","gross":true}}
+{"satz":"Bei 90° ist cos γ = 0, dann bleibt genau der Satz des Pythagoras übrig."}
+{"mehr":{"text":"Warum der Korrekturterm? Ist γ spitz (unter 90°), liegen A und B näher zusammen als beim rechten Winkel, also wird etwas abgezogen. Ist γ stumpf (über 90°), wird cos γ negativ und c länger. Der Satz funktioniert auch rückwärts: Kennst du alle drei Seiten, kannst du damit jeden Winkel ausrechnen."}}
+{"weiter":"Wie berechne ich einen Winkel aus drei Seiten?"}

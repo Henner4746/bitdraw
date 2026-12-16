@@ -3,7 +3,12 @@
   const $ = (q) => document.querySelector(q), body = document.body;
   const warte = (ms) => new Promise((r) => setTimeout(r, ms));
   const ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const A = window.ANTWORTEN, start = A.filter((a) => !a.folge), feld = $('#feld'), H = window.Huelle;
+  // Jeden Tag eine andere Reihenfolge, aber den ganzen Tag dieselbe. Beim allerersten Mal beginnt es mit dem Sonnensystem.
+  function mischen(L) {
+    let q = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), erst = true; try { erst = !localStorage.getItem('verlauf2'); } catch (e) { /* Speicher gesperrt */ } if (document.documentElement.dataset.schau !== undefined || new URLSearchParams(location.search).has('reihe')) return L; const r = () => { q = (q * 1103515245 + 12345) % 2147483648; return q / 2147483648; }; for (let i = 0; i < 5; i++) r();
+    const M = L.slice(); for (let i = M.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [M[i], M[j]] = [M[j], M[i]]; } const neu = L.find((a) => a.id === 'reise'); let kennt = false; try { kennt = !!localStorage.getItem('reise-kennt'); } catch (e) { /* Speicher gesperrt */ } return !kennt && neu ? [neu, ...M.filter((a) => a !== neu)] : erst ? [L[0], ...M.filter((a) => a !== L[0])] : M;   // die große Reise steht vorn, bis man sie einmal gemacht hat
+  }
+  const A = window.ANTWORTEN, start = mischen(A.filter((a) => !a.folge)), feld = $('#feld'), H = window.Huelle;
   let lauf = 0, aktuell = null, idx = 0, takt, s;
   const getippt = {};
   // Wächter: Vor dem ersten Bild mit Schatten steht hier „versuch“, nach drei flüssigen Sekunden „gut“. Hängt das Handy dazwischen, startet die App beim nächsten Mal ohne.
@@ -12,10 +17,12 @@
   try { s = new Schwarm($('#schwarm'), (navigator.deviceMemory || 8) < 6 ? 48000 : 92000, { ohneSchatten: merker('schatten') === 'versuch' || merker('schatten') === 'aus' }); if (merker('schatten') === 'versuch') halte('schatten', 'aus'); }
   catch (e) { body.textContent = 'Dieses Gerät kann die Grafiken nicht zeichnen (WebGL 2 fehlt).'; return; }
   s.beiOhne = () => halte('schatten', 'aus');
-  const z = new Zeichner(s); s.stufe = Math.min(2, +localStorage.getItem('stufe') || 0);
+  // Derselbe Wächter für Leuchten und Lichtschweife: Stürzt die App in den ersten Sekunden damit ab, startet sie beim nächsten Mal ohne
+  if (merker('kino') === 'versuch') halte('kino', 'aus'); if (merker('kino') === 'aus') s.kino = null; else if (s.kino && merker('kino') !== 'gut') { halte('kino', 'versuch'); setTimeout(() => halte('kino', 'gut'), 6000); addEventListener('pagehide', () => { if (merker('kino') === 'versuch') halte('kino', ''); }); }
+  const z = new Zeichner(s); Zeichner.hell = !!KI.profil.papier; Klang.schalten(KI.profil.ton !== false); { const V = H && H.version ? String(H.version()) : ''; if (merker('stufe-fuer') !== V) { halte('stufe-fuer', V); halte('stufe', 0); } } s.stufe = Math.min(2, +merker('stufe') || 0);   // jede Version darf neu zeigen, was das Handy kann
 
   const zustand = (n) => { body.dataset.zustand = n; $('#los').setAttribute('aria-label', n === 'denkt' ? 'Abbrechen' : 'Frage stellen'); };
-  const oben = (e) => e.getBoundingClientRect().top - $('#rahmen').getBoundingClientRect().top;
+  const oben = (e) => { let y = 0; const r = $('#rahmen'); for (; e && e !== r; e = e.offsetParent) y += e.offsetTop; return y; };   // ohne laufende Verschiebungen
   const finde = (id) => A.find((a) => a.id === id) || (id && id.startsWith('f:') ? window.rechenPlan(id.slice(2)) : id && id.startsWith('k:') ? kiAntworten().find((a) => a.id === id) : null);
   function kiAntworten() { try { return JSON.parse(localStorage.getItem('ki-antworten')) || []; } catch (e) { return []; } }
   function el(t, o = {}, ...k) { const e = Object.assign(document.createElement(t), o); e.append(...k); return e; }
@@ -35,10 +42,11 @@
   }
 
   // ---------- Infokarte: liegt über dem Text, nie über der Zeichnung ----------
-  function lupeZu() { $('#lupe').classList.remove('an'); $('#zeiger').style.opacity = 0; s.fokus = 0; }
-  function lupe(t, X) {
+  function lupeZu() { $('#lupe').classList.remove('an'); $('#zeiger').style.opacity = 0; s.fokus = 0; s.scharfZiel = 0; }
+  let schwenk = null;   // die Schärfe wandert weich von Teil zu Teil
+  function lupe(t, X, Y = 0) {
     const g = t.werte ? { info: t.info, ...t.werte(X) } : t, l = $('#lupe'), [n, w, i] = l.children, p = $('#zeiger');
-    s.fokus = t.kurve ? 0 : t.id; getippt[z.art] = true;
+    s.fokus = t.kurve ? 0 : t.id; getippt[z.art] = true; const o3 = s.fest && z.art === 'modell' && z.scharfOrt(t, X, Y); if (o3) { if (s.scharfMix < .05) s.scharf = o3; else schwenk = o3; s.scharfZiel = 1; s.welle(o3); } else s.scharfZiel = 0;
     n.textContent = g.name === g.wert ? '' : g.name; w.textContent = g.wert; i.textContent = g.info || '';
     w.style.fontSize = g.wert.length > 17 ? '24px' : '';
     l.style.top = Math.min(oben($('#antwort')) - 6, oben($('#eingabe')) - l.offsetHeight - 6) + 'px'; l.classList.add('an');
@@ -52,26 +60,29 @@
     idx = (i + start.length) % start.length;
     const a = start[idx], b = a.bild;
     lupeZu(); welt(a.welt); z.leeren(); s.ruheZiel = 1;
-    $('h1').textContent = a.zeile; $('#vorschlag span').textContent = a.frage;
-    [...$('#punkte').children].forEach((p, j) => p.setAttribute('aria-current', j === idx));
+    $('h1').textContent = a.zeile || a.frage; $('#vorschlag span').textContent = a.zeile ? a.frage : 'Zeig es mir';
+    $('#punkte').textContent = `${idx + 1} von ${start.length}`;
     const h = oben($('#start')) - 50;
-    s.mitte = [s.W / 2, 44 + h / 2];
+    s.versetzen(s.W / 2, 44 + h / 2);
     z.mass = Math.min(s.W * .44 / (b.breit || 1), h / 2 / (b.hoch || 1) * .94);
     s.kipp = b.kipp || 0; s.wiegen = b.wiegen || 0; s.pulsAn = !!b.puls;
-    if (b.malen) b.malen(z); else b.koerper.forEach((k) => z.koerper({ ...k, name: undefined }));
+    if (b.wie) { const q = A.find((e) => e.id === b.wie).bild; z.mass = Math.min(s.W * .44 / (q.breit || 1), h / 2 / (q.hoch || 1) * .94); s.kipp = q.kipp || 0; s.wiegen = q.wiegen || 0; if (q.malen) q.malen(z); }
+    else if (b.form) Formen.laden(b.form).then((f) => { if (!f && start[idx] === a && body.dataset.zustand === 'start') z.zahlenfeld(); if (f && start[idx] === a && body.dataset.zustand === 'start') { z.r = s.W / 2 - 14; z.l = -z.r; z.o = -h / 2; z.u = h / 2; z.k = { breit: 1, hoch: .8, ki: true }; z.art = 'modell'; s.saum = 0; s.wiegen = .5; z.festAnfang(); z.vorlage({ id: b.form, beschriften: false }); z.einpassen(); z.zoomZiel *= .84; } });
+    else if (b.schale) z.schale(); else if (b.punkte) z.zahlenfeld();
+    else if (b.malen) b.malen(z); else b.koerper.forEach((k) => z.koerper({ ...k, name: undefined }));
   }
   function takten() {
     clearInterval(takt); if (ruhig()) return;
     takt = setInterval(() => {
       if (body.dataset.zustand === 'start' && !document.hidden && document.activeElement !== feld && !feld.value && $('#blatt').hidden) zeige(idx + 1);
-    }, 8000);
+    }, 10000);
   }
   function blaettern(d) { zeige(idx + d); takten(); }
-  function heim() { retten(); lauf++; KI.abbrechen(); laeuft(false); neuGroesse(); $('.reihe').style.visibility = ''; aktuell = null; blattZu(); zustand('start'); zeige(idx); takten(); }
+  function heim() { nachbild(null); retten(); lauf++; KI.abbrechen(); laeuft(false); neuGroesse(); $('.reihe').style.visibility = ''; aktuell = null; blattZu(); zustand('start'); zeige(idx); takten(); }
 
   // ---------- Antwort ----------
   let neuGross = false; const neuGroesse = () => { if (neuGross) { neuGross = false; s.groesse(); } }; const laeuft = (an) => { if (an) body.dataset.laeuft = ''; else delete body.dataset.laeuft; $('#los').setAttribute('aria-label', an ? 'Anhalten' : 'Frage stellen'); };
-  const HINWEIS = { modell: 'Ziehen dreht, Tippen erklärt', diagramm: 'Tippen erklärt jeden Schritt', mathe: 'Tippen erklärt jeden Schritt', funktion: 'Zieh den Finger über den Graphen', linie: 'Zieh den Finger über den Graphen' };
+  const HINWEIS = { modell: 'Zweimal tippen zerlegt es', diagramm: 'Tippen erklärt Schritte', mathe: 'Tippen erklärt Schritte', funktion: 'Zieh den Finger über den Graphen', linie: 'Zieh den Finger über den Graphen' };
   // Wer weiterfragt oder anhält, bevor alles da ist, behält trotzdem, was schon gezeichnet wurde
   function retten() {
     const a = aktuell; if (!a || !('laeuft' in body.dataset) || a.roh || body.dataset.zustand !== 'antwort' || !a.plan || a.plan.length < 6) return false;
@@ -79,31 +90,36 @@
   }
   // Lange Vorschläge werden kleiner gesetzt statt dreizeilig
   const passend = () => { const w = $('#weiter'); w.style.fontSize = ''; for (let px = 15.5; px >= 13.5 && w.scrollHeight > 56; px -= .5) w.style.fontSize = px + 'px'; };
-  async function fragen(a, { merken = true, sofort = false } = {}) {
-    const gerettet = retten(), ich = ++lauf, unterbrochen = !gerettet && 'laeuft' in body.dataset && a.strom; KI.abbrechen(); neuGroesse();
+  // Wer schnell weitergeht, soll im Verlauf trotzdem ein Bild haben
+  const nachbild = (neu) => { if (aktuell && aktuell !== neu && aktuell.roh && !aktuell.abgebildet && body.dataset.zustand === 'antwort' && !('laeuft' in body.dataset)) speichern(aktuell); };
+  async function fragen(a, { merken = true, sofort = false, gleich = false } = {}) {
+    Rundgang.sofort(); $('#rundgang').hidden = true; Klang.welt(a.welt); pruefText(''); nachbild(a); s.blendeZiel = 1; s.blendeTempo = 8;
+    const vomStart = body.dataset.zustand === 'start', gerettet = retten(), ich = ++lauf, unterbrochen = !gerettet && 'laeuft' in body.dataset && a.strom; KI.abbrechen(); neuGroesse();
     clearInterval(takt); lupeZu(); blattZu(); feld.blur(); feld.value = ''; entwurf('');
     if (body.dataset.zustand === 'start') history.pushState({ a: 1 }, '');
     if (s.schatten && !merker('schatten')) halte('schatten', 'versuch');
     if (a.strom) a.davor = aktuell && (aktuell.roh || !aktuell.id.startsWith('k:')) ? aktuell : aktuell && aktuell.davor;   // dorthin geht es nach dem Anhalten zurück
     aktuell = a; zustand('denkt'); laeuft(!!a.strom); if (a.strom) offenMerken(a); const seitFrage = Date.now(), ueblich = Math.max(5, Math.min(40, +localStorage.getItem('dauer') || 14)); document.body.style.setProperty('--dauer', ueblich * 1.3 + 's'); s.ruheZiel = 1;
-    const w = finde(a.weiter); $('#weiter').textContent = w ? w.frage : a.weiterFrage || (a.strom ? '\u00a0' : ''); $('#mehr').hidden = false; $('#dok').hidden = $('#quelle').hidden = true; $('#hinweis').hidden = false; $('#weiter').hidden = false; $('.reihe').style.visibility = 'hidden';
+    const w = naechste(a); $('#weiter').textContent = w ? (finde(a.weiter) ? '' : 'Weiter: ') + w.frage : a.weiterFrage || (a.strom ? '\u00a0' : ''); $('#mehr').hidden = false; $('#dok').hidden = $('#quelle').hidden = true; $('#hinweis').hidden = false; $('#weiter').hidden = false; reglerBauen([]); $('.reihe').style.visibility = 'hidden';
     $('#hinweis').textContent = sofort || !a.strom ? a.frage : ''; $('#hinweis').style.opacity = 1;
     $('#satz').replaceChildren(el('span', { className: 'laedt', textContent: a.strom ? 'Denkt nach' : 'Wird gezeichnet' }), ...(unterbrochen ? [el('small', { textContent: 'Deine vorige Frage liegt im Verlauf.' })] : []));
     if (a.strom) for (const [s2, t] of [[9, 'Plant die Zeichnung'], [22, 'Dauert diesmal länger'], [45, 'Ist noch dran']]) setTimeout(() => { const q = $('.laedt'); if (q && ich === lauf && !q.dataset.fest) q.textContent = t; }, s2 * 1000);
-    if (a.welt) welt(a.welt); await warte(60); if (ich !== lauf) return;
-    z.feld = { x: 20, y: 70, b: s.W - 40, h: oben($('#antwort')) - 84 };
-    s.mitte = [s.W / 2, 70 + z.feld.h / 2];
-    if (!sofort) { z.denken(a.rechnung ? '' : a.frage); if (!a.strom) await warte(a.rechnung ? 800 : 1500); }
-    let erster = true; const strom = a.strom; delete a.strom; if (strom) a.plan = [];
-    const quelle = strom ? KI.fragen(a.frage, a.vorher || [], a, (t) => { const q = $('.laedt'); if (q && ich === lauf) { q.textContent = t; q.dataset.fest = 1; } }) : a.plan;
+    const strom0 = a.strom; if (a.welt) welt(a.welt); await warte(60); if (ich !== lauf) return;
+    z.feld = { x: 20, y: 70, b: s.W - 40, h: oben($('#antwort')) - 92 };
+    if (body.dataset.zustand === 'denkt' && vomStart && !a.strom && !a.rechnung && !ruhig()) gleich = true;   // Beispiele: Das Startbild selbst verwandelt sich in die Antwort
+    if (!sofort && !gleich) { if (a.foto && strom0) { welt('foto'); await z.fotoWolke(a.foto, a.frage); if (ich !== lauf) return; } else z.denken(a.rechnung ? '' : a.frage); if (!a.strom && !gleich) await warte(a.rechnung ? 800 : 1500); }
+    if (strom0 && !a.foto) vorschau(a, ich);
+    let erster = true; const strom = strom0; delete a.strom; if (strom) a.plan = [];
+    const quelle = strom ? KI.fragen(a.frage, a.vorher || [], a, (t) => { const q = $('.laedt'); if (q && ich === lauf) { q.textContent = t; q.dataset.fest = 1; } }, a.foto) : a.plan;
     try { for await (const [ms, zeile] of quelle) {
       if (ich !== lauf) return;
       if (strom) { a.plan.push([ms, zeile]); if (zeile.kopf) welt(a.welt); }
-      if (zeile.satz) { if (erster) $('#satz').textContent = ''; erster = false; const neu = el('span', { textContent: zeile.satz + ' ' }), feldS = $('#satz'); feldS.append(neu);
+      if (zeile.kopf) { reglerBauen(zeile.kopf.regler || []); if (zeile.kopf.art === 'menge' && zeile.kopf.ki) { mengeRegler(ich); if (zeile.kopf.form) await Formen.laden(zeile.kopf.form); if (ich !== lauf) return; } if (zeile.kopf.art === 'reise') { halte('reise-kennt', 1); reiseRegler(ich, zeile.kopf); await Formen.laden(zeile.kopf.stufen[0].form); if (ich !== lauf) return; (async () => { for (const q of zeile.kopf.stufen) { if (ich !== lauf) return; await Reise.bereiten(q.form); await warte(60); } })(); } z.feld.h = oben($('#antwort')) - 92; }
+      if (zeile.satz) { if (erster) $('#satz').textContent = ''; erster = false; const neu = el('span', {}, ...zeile.satz.split(/([A-Za-zα-ω]_[A-Za-z0-9]{1,4})/).flatMap((t, i) => (i % 2 ? [t[0], el('sub', { textContent: t.slice(2) })] : [t])), ' '), feldS = $('#satz'); feldS.append(neu);
         if (feldS.childElementCount > 1 && feldS.scrollHeight > feldS.clientHeight + 4) { neu.remove(); (a.uebrig = a.uebrig || new Set()).add(zeile.satz); } }   // fünf Zeilen haben Platz, der Rest steht unter „Mehr dazu“
-      else z.zeile(zeile);
+      else { if (zeile.vorlage) { const da = await Formen.laden(zeile.vorlage.id); if (ich !== lauf) return; if (!da) a.uebrig = (a.uebrig || new Set()).add(`Die Form „${Formen.K[zeile.vorlage.id].n}“ ließ sich nicht laden, dafür braucht die App kurz Internet.`); } if (z.sog && !zeile.kopf) { Klang.spiele('sog'); await z.einsaugen(warte); if (ich !== lauf) { s.blendeZiel = 1; return; } } z.zeile(zeile); }
       if (zeile.kopf) { if (strom) try { localStorage.setItem('dauer', (ueblich * .7 + (Date.now() - seitFrage) / 1000 * .3).toFixed(1)); } catch (e) { /* Speicher gesperrt */ } zustand('antwort'); s.ruheZiel = .55; }
-      if (!sofort) await warte(ms);
+      if (!sofort) await warte(z.art === 'mathe' && z.k && z.k.ki && z.k.raum && !zeile.kopf && !zeile.formel && !zeile.satz ? 12 : ms);   // Figuren erscheinen in einem Zug, auf ihre Einzelteile muss niemand warten
     } } catch (e) {
       if (ich !== lauf) return; if (!(e instanceof KI.KiFehler)) { console.error(e); e = new KI.KiFehler('sonst'); }
       feld.value = a.frage; entwurf(a.frage);   // die Frage geht bei Fehlern nicht verloren
@@ -116,31 +132,61 @@
     a.mehr = a.mehr || { text: 'Du hast die Antwort angehalten. Frag noch einmal, wenn du den Rest sehen willst.' };
     if (strom) $('#weiter').textContent = a.weiterFrage || ''; passend();
     if (a.dokument) { $('#dok').textContent = a.dokument.titel; $('#dok').hidden = false; $('#weiter').hidden = true; }
-    s.ruheZiel = z.w.form === 2 || z.art === 'mathe' ? .03 : .1; if (s.fest) z.einpassen(); z.fertig();
+    s.ruheZiel = z.w.form === 2 || z.art === 'mathe' ? .03 : .1; if (s.fest) z.einpassen(); z.fertig(); if (!sofort) { fuehlen('rast'); Klang.spiele('einschlag'); }
     $('.reihe').style.visibility = ''; passend();
-    $('#hinweis').textContent = a.hinweis || HINWEIS[z.art] || 'Tippen zeigt mehr';
+    $('#rundgang').hidden = !Rundgang.moeglich(z) ;
+    if (z.R && z.R.length) reglerZeigen(ich); if ((z.menge || z.reise) && mengeFahrt && !sofort) mengeFahrt(); $('#hinweis').textContent = z.R && z.R.length ? 'Zieh am Regler' : z.menge ? 'Zieh, bis nur einer übrig ist' : z.reise ? 'Zieh dich hinein' : a.hinweis || HINWEIS[z.art] || 'Tippen zeigt mehr';
     $('#hinweis').style.opacity = getippt[z.art] ? 0 : 1;
-    if (a.mehr.quelle) { $('#quelle').textContent = 'Quelle: ' + a.mehr.quelle[0]; $('#quelle').href = a.mehr.quelle[1]; $('#quelle').hidden = false; $('#hinweis').hidden = true; }
+    if (a.mehr.quelle && document.documentElement.dataset.schau === undefined) { $('#quelle').textContent = 'Quelle: ' + a.mehr.quelle[0]; $('#quelle').href = a.mehr.quelle[1]; $('#quelle').hidden = false; $('#hinweis').hidden = true; }
     if (neuGross) { neuGross = false; s.groesse(); speichern(a); fragen(a, { merken: false, sofort: true }); return; }
+    if (strom && a.roh && !sofort) nachpruefen(a, ich);
     if (merken) { if (strom) speichern(a, false); const ab = s.zeit; while (ich === lauf && s.zeit < ab + 3.5) await warte(300); if (ich === lauf) speichern(a); }   // Das Vorschaubild wartet, bis die Teilchen wirklich stehen
   }
 
-  function entwurf(t) { try { if (t) localStorage.setItem('entwurf', t); else localStorage.removeItem('entwurf'); } catch (e) { /* Speicher gesperrt */ } }
-  feld.addEventListener('input', () => entwurf(feld.value));
+  function entwurf(t) { setTimeout(() => $('#feld').dispatchEvent(new Event('groesse')), 0); try { if (t) localStorage.setItem('entwurf', t); else localStorage.removeItem('entwurf'); } catch (e) { /* Speicher gesperrt */ } }
+  // Das Feld wächst mit, damit man die ganze Frage sieht
+  const wachsen = () => { $('#eingabe').classList.remove('lang'); feld.style.height = '44px'; if (feld.value && feld.scrollHeight > 50) $('#eingabe').classList.add('lang'); if (feld.value) feld.style.height = Math.min(116, feld.scrollHeight) + 'px'; }; feld.addEventListener('input', wachsen); feld.addEventListener('groesse', wachsen); feld.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#eingabe').requestSubmit(); } });
+  let rate; feld.addEventListener('input', () => { entwurf(feld.value); clearTimeout(rate); rate = setTimeout(() => { const f = Formen.raten(feld.value); if (f) Formen.laden(f); }, 250); });   // schon beim Tippen bereitlegen, was gleich gebraucht wird
   feld.value = localStorage.getItem('entwurf') || '';
+
+  // ---------- Vorschau beim Warten: Haiku weiß nach gut einer Sekunde, worum es geht. Der Wirbel wird zur Wolke des Motivs, darunter steht, was kommt ----------
+  async function vorschau(a, ich) {
+    const b = await KI.blitz(a.frage), da = () => ich === lauf && aktuell === a && body.dataset.zustand === 'denkt'; if (!b || !da()) return;
+    if (b.plan) { const q = $('.laedt'); if (q) q.after(el('span', { className: 'plan', textContent: b.plan })); }
+    if (b.form && b.form !== Formen.raten(a.frage) && await Formen.laden(b.form) && da() && z.art === 'denken') { z.schriftBehalten(() => z.ahnung(b.form)); s.dirty = true; }
+  }
+
+  // ---------- Zweiter Blick: Ein schnelles Modell sieht das fertige Bild. Findet es einen groben Fehler, zeichnet Claude neu, und das Bild verwandelt sich ----------
+  function pruefText(t, gut) { const p = $('#pruef'); p.textContent = t; p.classList.toggle('an', !!t); p.classList.toggle('gut', !!gut); }
+  function pruefBild() {
+    const c = $('#schwarm'), d = s.dpr, o = 62, u = oben($('#antwort')), b = 600, k = el('canvas', { width: b, height: Math.round(b * (u - o) / s.W) }), g = k.getContext('2d'); g.fillStyle = z.w.grund; g.fillRect(0, 0, k.width, k.height); s.bild(0); g.drawImage(c, 0, o * d, c.width, (u - o) * d, 0, 0, k.width, k.height); return k.toDataURL('image/jpeg', .86);
+  }
+  async function nachpruefen(a, ich) {
+    if (KI.profil.pruefen === false || !KI.bereit() || z.reise) return; const da = () => ich === lauf && aktuell === a && body.dataset.zustand === 'antwort', ab = s.zeit;
+    while (da() && (s.zeit < (s.fertigUm || 0) + .3 || s.zeit < ab + (z.art === 'modell' ? 2.6 : 1))) await warte(150); if (!da()) return;
+    for (let runde = 0; runde < 2; runde++) {
+      pruefText(runde ? 'Prüft\nnoch mal' : 'Prüft\ndas Bild'); s.drehX = s.drehY = 0; const bild = pruefBild(), u = await KI.urteil(a.frage, $('#satz').textContent, bild); if (!da()) return;
+      if (!u) { pruefText(''); return; } if (u.ok) { pruefText('✓ Geprüft', true); Klang.spiele('gut'); return; } if (runde) { pruefText(''); return; }
+      pruefText('Verbessert\ndas Bild'); const neu = {}, plan = []; a.einwand = u.fehler;
+      try { for await (const q of KI.fragen(a.frage, a.vorher || [], neu, () => {}, a.foto, { roh: a.roh, bild, fehler: u.fehler })) { if (!da()) { KI.abbrechen(); return; } plan.push(q); } } catch (e) { if (da()) pruefText(''); return; }
+      if (!da() || !neu.roh || plan.length < 2) { if (da()) pruefText(''); return; }
+      const summe = (a.kosten || 0) + (neu.kosten || 0); Object.assign(a, { plan, roh: neu.roh, mehr: neu.mehr, weiterFrage: neu.weiterFrage, dokument: neu.dokument, welt: neu.welt || a.welt, kosten: summe, uebrig: undefined });
+      await fragen(a, { merken: false, gleich: true }); ich = lauf; if (!da()) return; speichern(a); const t0 = s.zeit; while (da() && (s.zeit < (s.fertigUm || 0) + .3 || s.zeit < t0 + 2.6)) await warte(150); if (!da()) return;
+    }
+  }
 
   // ---------- Verlauf mit kleinen Vorschaubildern ----------
   function gemerkt() { try { return (JSON.parse(localStorage.getItem('verlauf2')) || []).filter((v) => v && v.id); } catch (e) { return []; } }
   const offene = () => { try { return JSON.parse(localStorage.getItem('offen')) || []; } catch (e) { return []; } }, offenSetzen = (l) => { try { localStorage.setItem('offen', JSON.stringify(l.slice(0, 10))); } catch (e) { /* Speicher gesperrt */ } };
   const offenMerken = (a) => offenSetzen([{ id: a.id, frage: a.frage, vorher: a.vorher || [] }, ...offene().filter((e) => e.frage !== a.frage)]), offenWeg = (id) => offenSetzen(offene().filter((e) => e.id !== id));
   function speichern(a, mitBild = true) {
-    if (a.id.startsWith('k:') && !a.roh) return; offenWeg(a.id);
-    const g = 128, k = el('canvas', { width: g, height: g }), x = k.getContext('2d'), d = s.dpr, h = oben($('#antwort')), q = Math.min(s.W, h - 110);
-    x.fillStyle = z.w.grund; x.fillRect(0, 0, g, g); if (mitBild) s.bild(0);
-    if (mitBild) x.drawImage($('#schwarm'), (s.W - q) / 2 * d, (h - q - 4) * d, q * d, q * d, 0, 0, g, g);
+    if (a.id.startsWith('k:') && !a.roh) return; offenWeg(a.id); if (mitBild) a.abgebildet = true;
+    const g = 320, k = el('canvas', { width: g, height: g }), x = k.getContext('2d'), d = s.dpr, h = oben($('#antwort')), q = Math.min(s.W, h - 110);
+    x.fillStyle = z.w.grund; x.fillRect(0, 0, g, g); if (mitBild) { s.ohneWort = true; s.bild(0); s.ohneWort = false; }
+    if (mitBild) x.imageSmoothingQuality = 'high', x.drawImage($('#schwarm'), (s.W - q) / 2 * d, (h - q - 4) * d, q * d, q * d, 0, 0, g, g);
     if (a.id.startsWith('k:') && a.roh) { const { id, frage, welt: w, plan, mehr, weiterFrage, roh, kosten, dokument } = a; let q = [{ id, frage, welt: w, plan, mehr, weiterFrage, roh, kosten, dokument }, ...kiAntworten().filter((e) => e.id !== id)].slice(0, 40); while (q.length) { try { localStorage.setItem('ki-antworten', JSON.stringify(q)); break; } catch (e) { q = q.slice(0, -5); } } }
-    const v = gemerkt().filter((e) => e.id !== a.id); v.unshift({ id: a.id, bild: k.toDataURL('image/webp', .7) });
-    try { localStorage.setItem('verlauf2', JSON.stringify(v.slice(0, 40))); } catch (e) { /* Speicher voll oder gesperrt */ }
+    const v = gemerkt().filter((e) => e.id !== a.id); v.unshift({ id: a.id, bild: k.toDataURL('image/webp', .74) });
+    for (let n = 40; n > 4; n -= 6) try { localStorage.setItem('verlauf2', JSON.stringify(v.slice(0, n))); break; } catch (e) { /* Speicher voll: ältere Bilder weglassen */ }
   }
   function suchen(t) {
     const q = t.toLowerCase(); let b = null, l = 0;
@@ -153,11 +199,12 @@
   function blatt(titel, ...k) {
     lupeZu(); vorher = document.activeElement;
     $('#blatt-titel').textContent = titel; $('#blatt-text').replaceChildren(...k);
-    $('#blatt').hidden = false; $('.inhalt').scrollTop = 0; $('.inhalt').focus({ preventScroll: true });
+    $('#blatt').hidden = false; $('.inhalt').style.cssText = ''; $('.inhalt').scrollTop = 0; $('.inhalt').focus({ preventScroll: true });
   }
   function blattZu() { if ($('#blatt').hidden) return; $('#blatt').hidden = true; if (vorher) vorher.focus({ preventScroll: true }); }
   const eintrag = (a, bild) => el('button', { className: 'alt', onclick: () => fragen(a) }, ...(bild ? [el('img', { src: bild, alt: '', width: 64, height: 64 })] : []), el('span', { textContent: a.frage }));
 
+  const formQuelle = (id) => { const [wer, liz, url] = Formen.K[id].q; return el('a', { href: url, target: '_blank', rel: 'noopener', textContent: `${wer} (${liz})` }); };
   $('#mehr').onclick = () => {
     const m = aktuell.mehr, k = [el('p', { textContent: [...(aktuell.uebrig || []), m.text].join(' ') })];
     const werte = m.werte || aktuell.plan.map(([, q]) => q.balken || q.kugel).filter(Boolean).map((q) => [q.name, q.gross]);
@@ -167,9 +214,10 @@
       k.push(t);
     }
     if (m.quelle) k.push(el('p', {}, 'Quelle: ', el('a', { href: m.quelle[1], target: '_blank', rel: 'noopener', textContent: m.quelle[0] })));
+    const formen = [...new Set(aktuell.plan.map(([, q]) => q.vorlage && q.vorlage.id).filter(Boolean))]; if (formen.length) k.push(el('p', { className: 'klein' }, formen.length > 1 ? '3D-Formen: ' : '3D-Form: ', ...formen.flatMap((id, i) => [i ? ' · ' : '', formQuelle(id)]), ', in Teilchen umgerechnet.'));
     if (aktuell.id.startsWith('k:')) k.push(el('p', { className: 'klein', textContent: 'Von Claude geschrieben, kann Fehler enthalten.' }));
     if (aktuell.dokument && aktuell.weiterFrage) k.push(el('button', { className: 'knopf2', textContent: aktuell.weiterFrage, onclick: () => stellen(aktuell.weiterFrage) }));
-    else if (!aktuell.rechnung) k.push(el('p', { className: 'klein', textContent: 'Beispielantwort aus der Vorschau.' }));
+    else if (!aktuell.rechnung && !aktuell.id.startsWith('k:')) k.push(el('p', { className: 'klein', textContent: 'Eingebautes Beispiel, von Claude gezeichnet und vorab geprüft.' }));
     blatt('Mehr dazu', ...k);
   };
   $('#dok').onclick = () => {
@@ -184,14 +232,20 @@
   $('#verlauf').onclick = () => {
     const v = gemerkt().map((e) => [finde(e.id), e.bild]).filter((e) => e[0]);
     const o = offene().filter((e) => !('laeuft' in body.dataset && aktuell && e.id === aktuell.id)).map((e) => el('button', { className: 'alt', onclick: () => { offenWeg(e.id); stellen(e.frage, e.vorher || []); } }, el('i', { className: 'leer', textContent: '?' }), el('span', {}, e.frage, el('em', { textContent: 'Noch ohne Antwort. Tippen fragt noch einmal.' }))));
-    blatt('Frühere Antworten', ...o, ...(v.length || o.length ? v.map((e) => eintrag(...e)) : [el('p', { textContent: 'Noch nichts da. Deine Antworten erscheinen hier, sobald du etwas gefragt hast.' })]));
+    const karte = ([a, bild]) => el('button', { className: 'karte', onclick: () => fragen(a) }, el('img', { src: bild, alt: '' }), el('span', { textContent: a.frage }));
+    blatt('Deine Bilder', ...o, ...(v.length || o.length ? (v.length ? [el('div', { className: 'galerie' }, ...v.map(karte))] : []) : [el('p', { textContent: 'Noch nichts da. Deine Antworten erscheinen hier, sobald du etwas gefragt hast.' })]));
   };
+  // Blatt am Griff nach unten ziehen schließt es
+  { let y0 = null, d = 0; const I = $('.inhalt'), los = () => { if (y0 === null) return; y0 = null; I.style.transition = 'transform .28s cubic-bezier(.2,.8,.2,1)'; if (d > 90) { I.style.transform = 'translateY(100%)'; setTimeout(() => { blattZu(); I.style.transform = I.style.transition = ''; }, 200); } else { I.style.transform = ''; setTimeout(() => { I.style.transition = ''; }, 300); } };
+    for (const g of [$('.griff'), $('.kopf')]) { g.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; y0 = e.clientY; d = 0; g.setPointerCapture(e.pointerId); I.style.animation = 'none'; I.style.transition = 'none'; }); g.addEventListener('pointermove', (e) => { if (y0 === null) return; d = Math.max(0, e.clientY - y0); I.style.transform = `translateY(${d}px)`; }); g.addEventListener('pointerup', los); g.addEventListener('pointercancel', los); } }
   $('#zu').onclick = blattZu;
   $('#blatt').onclick = (e) => { if (e.target.id === 'blatt') blattZu(); };
   addEventListener('keydown', (e) => { if (e.key === 'Escape') { blattZu(); lupeZu(); } });
 
   // ---------- Bedienung ----------
-  $('#weiter').onclick = () => { const w = finde(aktuell.weiter); if (w) fragen(w); else if (aktuell.weiterFrage) stellen(aktuell.weiterFrage); };
+  // Ohne eigenen Schlüssel führt der Vorschlag zum nächsten Beispiel, damit es immer weitergeht
+  function naechste(a) { const w = finde(a.weiter); if (w || KI.bereit() || a.strom) return w; const i = start.findIndex((e) => e.id === a.id); idx = i < 0 ? idx : i; return start[(idx + 1) % start.length]; }
+  $('#weiter').onclick = () => { const w = naechste(aktuell); if (w) fragen(w); else if (aktuell.weiterFrage) stellen(aktuell.weiterFrage); };
   $('#nochmal').onclick = () => {
     if (!aktuell.id.startsWith('k:')) { fragen(aktuell, { merken: false }); return; }
     const k = (t, klein, f) => el('button', { className: 'knopf2', onclick: f }, t, el('small', { textContent: klein }));
@@ -200,9 +254,10 @@
   $('#zurueck').onclick = () => history.back();
   $('#links').onclick = () => blaettern(-1); $('#rechts').onclick = () => blaettern(1);
   addEventListener('popstate', heim);
+  let gesendet = -1e4;
   $('#eingabe').onsubmit = (e) => {
-    e.preventDefault();
-    const t = feld.value.trim();
+    e.preventDefault(); if (performance.now() - gesendet < 700 && !feld.value.trim()) return; if (feld.value.trim()) gesendet = performance.now();
+    const t = feld.value.trim() || (foto ? 'Was ist das auf dem Foto?' : '');
     if (!t && body.dataset.zustand === 'antwort' && 'laeuft' in body.dataset) { retten(); KI.abbrechen(); return; }   // Anhalten: was da ist, bleibt
     if (!t && body.dataset.zustand === 'denkt') { const f = aktuell.frage, d = aktuell.davor; if (d) { fragen(d, { merken: false, sofort: true }); feld.value = f; entwurf(f); return; } history.back(); setTimeout(() => { feld.value = f; entwurf(f); }, 60); return; }   // Abbrechen holt die Frage zurück
     if (!t) { feld.focus(); return; }
@@ -211,11 +266,11 @@
   // Nur reine Rechenaufgaben gehen an den eigenen Rechner, Fragen in Worten an Claude
   const nurRechnen = (t) => (t.toLowerCase().match(/[a-zäöüß]{2,}/g) || []).every((w) => /^(löse|lös|lösen|auflösen|berechne|bestimme|rechne|ausrechnen|zeichne|zeichnen|zeig|zeige|plotte|graph|graphen|funktion|gleichung|parabel|gerade|der|die|das|den|dem|von|zu|zur|nach|und|mir|bitte|mal|auf|aus|für|ist|was|wie|eine|einen|nullstellen|nullstelle|sin|cos|tan|sqrt|wurzel|ln|lg|log|exp|abs|plus|minus|hoch|durch|geteilt|gleich|quadrat|zum|pi)$/.test(w));
   function stellen(t, frueher) {
-    retten();
+    retten(); if (foto && KI.bereit()) { const f = foto; fotoSetzen(null); fragen({ id: 'k:' + Date.now(), frage: t, worte: [], strom: true, vorher: [], foto: f }); return; }
     const fertig = A.find((a) => a.frage.toLowerCase() === t.toLowerCase()); if (fertig) { fragen(fertig); return; }
     const da = KI.bereit(), r = !da || nurRechnen(t) ? window.rechenPlan(t) : null; if (r) { fragen(r); return; }
     if (da) {
-      const vorher = frueher || (body.dataset.zustand !== 'start' && aktuell && !aktuell.roh && aktuell.vorher ? aktuell.vorher : body.dataset.zustand === 'antwort' && aktuell && aktuell.roh ? [...(aktuell.vorher || []), { frage: aktuell.frage, roh: aktuell.roh }].slice(-2) : []);
+      const vorher = frueher || (body.dataset.zustand !== 'start' && aktuell && !aktuell.roh && aktuell.vorher ? aktuell.vorher : body.dataset.zustand === 'antwort' && aktuell && aktuell.roh ? [...(aktuell.vorher || []), { frage: aktuell.frage, roh: aktuell.roh, foto: aktuell.foto }].slice(-2) : []);
       fragen({ id: 'k:' + Date.now(), frage: t, worte: [], strom: true, vorher }); return;
     }
     const a = suchen(t); if (a) { fragen(a); return; }
@@ -232,6 +287,10 @@
     for (const [w, t, klein] of werte) { const b = el('button', { type: 'button', onclick: () => { setzen(w); KI.merken(); for (const q of g.children) q.setAttribute('aria-checked', q === b); } }, t, ...(klein ? [el('small', { textContent: klein })] : [])); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', w === jetzt); g.append(b); }
     return el('section', {}, el('h3', { textContent: titel }), g);
   }
+  // Schalter wie in den Einstellungen des Handys: Zeile mit Namen, Erklärung und Riegel
+  function schalter(titel, klein, an, setzen) {
+    const b = el('button', { className: 'schalter', type: 'button', onclick: () => { an = !an; b.setAttribute('aria-checked', an); setzen(an); KI.merken(); } }, el('span', {}, titel, el('small', { textContent: klein })), el('i')); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', an); return b;
+  }
   function profilZeigen(meldung, auf) {
     const p = KI.profil, da = KI.bereit(), k = KI.kosten(), feldchen = (t, w, max, platz, setzen) => { const i = el('input', { value: w, maxLength: max, placeholder: platz, onchange: () => { setzen(i.value.trim()); KI.merken(); } }); return el('label', {}, t, i); };
     const zugang = el('section', {}, el('h3', { textContent: 'Zugang zu Claude' }));
@@ -242,12 +301,22 @@
       zugang.append(el('p', { textContent: 'Claude beantwortet deine eigenen Fragen. Bezahlt wird pro Frage direkt bei Anthropic, im Schnitt etwa 5 Cent. Ein Claude-Abo gilt dafür nicht.' }), ol, el('button', { className: 'haupt', textContent: 'Schlüssel eingeben', onclick: () => H.schluesselFragen() }), el('p', { className: 'klein', textContent: 'Der Schlüssel bleibt verschlüsselt auf diesem Handy. Deine Fragen gehen direkt an Anthropic, sonst an niemanden.' })); }
     const kosten = da ? [wahl('Modell', Object.entries(KI.MODELLE).map(([id, m]) => [id, m.name, m.text]), p.modell, (w) => { p.modell = w; }), wahl('Monatsgrenze', [[2, '2 $'], [5, '5 $'], [20, '20 $'], [0, 'keine']], p.grenze, (w) => { p.grenze = w; }), el('p', { className: 'klein', textContent: 'Die Kosten sind geschätzt. Genau steht es in der Claude Console.' })] : [];
     const klappe = el('details', { open: !!auf || typeof meldung === 'string' }, el('summary', { textContent: 'Zugang und Kosten' }), el('div', {}, zugang, ...kosten));
-    blatt('Dein Profil', ...(da ? [] : [zugang]),
+    const zahl = (g, klein) => el('div', {}, el('b', { textContent: g }), el('small', { textContent: klein })), n = gemerkt(), album = n.slice(0, 5).map((e) => el('img', { src: e.bild, alt: '' }));
+    const kopfK = el('section', { className: 'ausweis' }, el('div', { className: 'album' }, ...album), el('strong', { textContent: p.name ? `Hallo ${p.name}` : 'Deine Welt in Punkten' }), el('div', { className: 'zahlen' }, zahl(n.length, n.length === 1 ? 'Bild' : 'Bilder'), ...(da ? [zahl(k.fragen, 'Fragen im Monat'), zahl(k.fragen ? geld(k.summe) : '0 $', 'geschätzt')] : [zahl(start.length, 'Beispiele')])));
+    const oeffne = auf || (typeof meldung === 'string' && meldung), eigene = da ? null : el('details', { open: !!oeffne }, el('summary', { textContent: 'Eigene Fragen stellen' }), el('div', {}, zugang));
+    blatt('Profil', kopfK, ...(da ? [] : oeffne ? [eigene] : [el('p', { className: 'klein', textContent: `Kostenlos und ohne Anmeldung: ${start.length} Beispiele, Mathe und Rechnen.` }), eigene]),
       wahl('Erkläre es mir', [['einfach', 'Einfach'], ['normal', 'Normal'], ['genau', 'Genau']], p.stufe, (w) => { p.stufe = w; }),
       el('section', {}, feldchen('Name', p.name, 30, 'freiwillig', (w) => { p.name = w; }), feldchen('Über dich', p.umfeld, 160, 'z. B. 9. Klasse, mag Autos', (w) => { p.umfeld = w; })),
+      wahl('Aussehen', [[false, 'Kino', 'dunkel, mit Licht'], [true, 'Papier', 'hell, wie gedruckt']], !!p.papier, (w) => { p.papier = w; Zeichner.hell = w; KI.merken(); if (aktuell) { blattZu(); fragen(aktuell, { merken: false }); } else zeige(idx); }),
+      el('section', { className: 'gruppe' },
+        schalter('Töne und Erzählstimme', 'Still, wenn dein Handy stumm ist', p.ton !== false, (w) => { p.ton = w; Klang.schalten(w); if (w) Klang.spiele('gut'); }),
+        schalter('Vibration', 'Beim Berühren spürst du das Bild', p.fuehlen !== false, (w) => { p.fuehlen = w; fuehlen('tipp'); }),
+        schalter('Kippen und Schütteln', 'Handy neigen schaut herum, Schütteln zerlegt', p.kippen !== false, (w) => { p.kippen = w; s.neigZiel = [0, 0]; }),
+        schalter('Bilder prüfen lassen', 'Ein zweiter Blick findet Fehler', p.pruefen !== false, (w) => { p.pruefen = w; })),
       ...(da ? [klappe] : []),
       ...(H && H.version ? [el('section', {}, el('h3', { textContent: `Version ${H.version()}` }), gesucht = el('p', { className: 'klein', textContent: 'Updates kommen automatisch.' }), el('div', { className: 'zwei' }, el('button', { textContent: 'Jetzt suchen', onclick: () => { gesucht.textContent = 'Wird gesucht'; H.updateSuchen(); } })))] : []),
-      el('p', { className: 'klein', textContent: bilder ? `Dieses Handy zeichnet gerade ${bilder} Bilder pro Sekunde.` : '' }));
+      el('details', {}, el('summary', { textContent: 'Wer die 3D-Formen gemacht hat' }), el('div', {}, el('p', { className: 'klein', textContent: 'Die Formen stammen von Museen, der NASA, Forschern und Künstlern, die sie frei zur Verfügung stellen. Die App hat sie in Teilchen umgerechnet und teils umgefärbt. Häufige Formen stecken in der App, seltene lädt sie beim ersten Mal von einem Server. Der Server sieht dabei nur den Namen der Form, nie deine Frage.' }), ...Object.keys(Formen.K).sort((a, b) => Formen.K[a].n.localeCompare(Formen.K[b].n, 'de')).map((id) => el('p', { className: 'klein' }, Formen.K[id].n + ': ', formQuelle(id))))),
+      el('p', { className: 'klein', textContent: bilder ? `Dieses Handy zeichnet gerade ${bilder} ${bilder === 1 ? 'Bild' : 'Bilder'} pro Sekunde.` : '' }));
   }
   // ---------- Updates ----------
   let gesucht = null;   // Textzeile im Profil, die auf das Suchergebnis wartet
@@ -263,16 +332,26 @@
     if (vorher2 && vorher2 !== v && neu.length) { const b = $('#update'); b.textContent = `Neu in ${v}`; b.hidden = false; b.onclick = () => { b.hidden = true; localStorage.removeItem('neu-' + v); blatt(`Neu in Version ${v}`, punkte(neu)); }; }
   }
   $('#profil').onclick = () => profilZeigen();
-  function zugangNeu() { const da = KI.bereit(); $('#modus').hidden = !da; $('#ohne').hidden = da; $('#modus').textContent = KI.profil.gruendlich ? 'Gründlich' : 'Schnell'; feld.placeholder = PLATZ = da ? 'Deine Frage' : 'Frage oder 3x + 5 = 20'; }
+  function zugangNeu() { const da = KI.bereit(); $('#foto').hidden = !da || !(H && H.foto); $('#modus').hidden = !da; $('#ohne').hidden = da; $('#modus').textContent = KI.profil.gruendlich ? 'Gründlich' : 'Schnell'; feld.placeholder = PLATZ = da ? 'Deine Frage' : 'Frage oder 3x + 5 = 20'; }
   $('#modus').onclick = () => {
     const k = (an, t, klein) => { const b = el('button', { className: 'knopf2', onclick: () => { KI.profil.gruendlich = an; KI.merken(); zugangNeu(); blattZu(); } }, t, el('small', { textContent: klein })); b.setAttribute('aria-pressed', KI.profil.gruendlich === an); return b; };
     blatt('Wie soll Claude antworten?', k(false, 'Schnell', 'Für die meisten Fragen. Dauert meist 10 bis 30 Sekunden.'), k(true, 'Gründlich', 'Denkt länger nach und sucht mehr im Netz. Gut für Schweres, kostet mehr.'));
   };
   $('#ohne button').onclick = () => profilZeigen('', true);
+  // ---------- Foto zur Frage: bleibt auf dem Handy, geht nur mit der Frage an Claude und wird nicht gespeichert ----------
+  let foto = null; function fotoSetzen(d) { foto = d; $('#anhang').hidden = !d; $('#anhang img').src = d || 'data:,'; feld.placeholder = d ? 'Frage dazu' : PLATZ; if (d) { $('#feld').focus(); } }
+  $('#foto').onclick = () => { const k = (t, klein, art) => el('button', { className: 'knopf2', onclick: () => { blattZu(); H.foto(art); } }, t, el('small', { textContent: klein })); blatt('Foto zur Frage', k('Aufnehmen', 'Zum Beispiel ein Gerät, eine Pflanze oder eine Matheaufgabe.', 'kamera'), k('Aus der Galerie', 'Ein Bild, das du schon hast.', 'galerie'), el('p', { className: 'klein', textContent: 'Das Foto geht nur mit deiner Frage an Claude und wird in der App nicht gespeichert.' })); };
+  $('#anhang button').onclick = () => fotoSetzen(null);
+  window.vomFoto = (d) => { if (typeof d === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d)) { blattZu(); fotoSetzen(d); } };
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (Rundgang.laeuft()) Rundgang.zu(); else blattZu(); } });
+  // ---------- Rundgang ----------
+  $('#rundgang').onclick = () => { const a = aktuell; lupeZu(); if (z.zerlegt && z.zerlegt.ziel) z.zerlegen(); fuehlen('rast'); Rundgang.starten({ z, s, a, ton: { stimme: KI.profil.stimme !== false, setzen: (j) => { KI.profil.stimme = j; KI.merken(); } }, ende: () => { if (z.art === 'modell' && s.fest) z.einpassen(); } }); };
+  $('#film-zu').onclick = () => Rundgang.zu(); $('#film-ton').onclick = () => Rundgang.stimme();
+  { let druck = 0, y0 = 0, uhr = 0, gehalten = false; const F = $('#film'); F.onpointerdown = (e) => { if (e.target.closest('button')) return; druck = performance.now(); y0 = e.clientY; gehalten = false; uhr = setTimeout(() => { gehalten = true; Rundgang.pause(true); }, 260); }; F.onpointerup = (e) => { if (!druck) return; clearTimeout(uhr); druck = 0; if (gehalten) { Rundgang.pause(false); return; } if (e.clientY - y0 > 70) { Rundgang.zu(); return; } fuehlen('tipp'); Rundgang.weiter(e.clientX < innerWidth * .32 ? -1 : 1); }; F.onpointercancel = () => { clearTimeout(uhr); if (gehalten) Rundgang.pause(false); druck = 0; }; }
   // Ruft die Android-Hülle auf
   window.vomZugang = (t) => { zugangNeu(); profilZeigen(t); };
   window.vonAussen = (t) => { blattZu(); stellen(String(t).trim().slice(0, 2000)); };
-  window.zurueckGehen = () => { if (!$('#blatt').hidden) { blattZu(); return true; } if (body.dataset.zustand !== 'start') { history.back(); return true; } return false; };
+  window.zurueckGehen = () => { if (Rundgang.laeuft()) { Rundgang.zu(); return true; } if (!$('#blatt').hidden) { blattZu(); return true; } if (body.dataset.zustand !== 'start') { history.back(); return true; } return false; };
 
   // Startseite: wischen blättert, tippen fragt. Gilt auch auf dem Vorschlag.
   let sx = null, gewischt = false;
@@ -282,7 +361,7 @@
   $('#vorschlag').onclick = () => { if (!gewischt) fragen(start[idx]); gewischt = false; };
 
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition, mikro = $('#mikro'); let PLATZ = feld.placeholder;
-  if (H) mikro.onclick = () => H.sprechen();
+  if (H) mikro.onclick = () => { if (performance.now() - gesendet > 1000) H.sprechen(); };   // Wer zweimal schnell auf Abschicken tippt, meint nicht das Mikrofon
   else if (!SR) mikro.style.display = 'none';
   else mikro.onclick = () => {
     const r = new SR(); r.lang = 'de-DE'; r.interimResults = true;
@@ -293,6 +372,16 @@
     try { r.start(); } catch (e) { mikro.classList.remove('hoert'); feld.placeholder = PLATZ; }
   };
 
+  let filmt = false;
+  async function clipMachen(a) {
+    const balken = el('progress', { max: 1, value: 0 }), text = el('p', { textContent: 'Die Antwort zeichnet sich noch einmal, Bild für Bild.' }), stopp = el('button', { className: 'knopf2', textContent: 'Abbrechen', onclick: () => blattZu() }); let weg = false; blatt('Clip wird gemacht', text, balken, stopp); filmt = true;
+    const da = () => !$('#blatt').hidden && balken.isConnected;
+    try {
+      const b = await Weiter.clip(a, (v) => { balken.value = v; }, () => (weg = !da())); const u = URL.createObjectURL(b), v = el('video', { src: u, className: 'vorschau', controls: true, loop: true, muted: true, autoplay: true, playsInline: true }), k = el('button', { className: 'haupt', textContent: H ? 'Clip verschicken' : 'Clip speichern' }); fuehlen('rast');
+      k.onclick = async () => { if (!H) { el('a', { href: u, download: 'bitdraw.mp4' }).click(); return; } k.textContent = 'Wird übergeben'; const d = new Uint8Array(await b.arrayBuffer()), nr = H.teilenAnfang ? H.teilenAnfang() : 0; for (let i = 0; i < d.length; i += 393216) { let t = ''; const q = d.subarray(i, i + 393216); for (let j = 0; j < q.length; j += 8192) t += String.fromCharCode(...q.subarray(j, j + 8192)); H.teilenStueck(nr, btoa(t)); await warte(0); } H.teilenFertig(nr, 'mp4', a.frage); k.textContent = 'Clip verschicken'; };
+      blatt('Dein Clip', v, k);
+    } catch (e) { if (!weg) { console.error(e); blatt('Das hat nicht geklappt', el('p', { textContent: 'Dieses Handy kann den Clip gerade nicht aufnehmen. Das Bild und der Link gehen trotzdem.' })); } } finally { filmt = false; }
+  }
   $('#teilen').onclick = async () => {
     const c = $('#schwarm'), k = el('canvas'), g = k.getContext('2d'), d = s.dpr, ende = oben($('#antwort'));
     lupeZu(); s.fokusMix = 0;
@@ -301,14 +390,53 @@
     s.bild(0); g.drawImage(c, 0, 0, c.width, ende * d, 0, 0, c.width, ende * d);
     g.scale(d, d); g.fillStyle = z.w.tinte; g.font = '400 17px Overpass';
     zl.forEach((t, i) => g.fillText(t, 20, ende + 24 + i * 24));
-    const fuss = ende + 24 + zl.length * 24 + 18; g.fillStyle = z.w.leise; g.font = '400 14px Overpass'; if (q) g.fillText(z.umbrechen('Quelle: ' + q[0], 14, 400, s.W - 40)[0], 20, fuss); g.textAlign = 'right'; g.fillText('Pixel-Antwort', s.W - 20, fuss + (q ? 20 : 0)); g.textAlign = 'left';
+    const fuss = ende + 24 + zl.length * 24 + 18; g.fillStyle = z.w.leise; g.font = '400 14px Overpass'; if (q) g.fillText(z.umbrechen('Quelle: ' + q[0], 14, 400, s.W - 40)[0], 20, fuss); const von = formCredit(z.formen); g.textAlign = 'right'; g.fillText('BitDraw', s.W - 20, fuss + (q ? 20 : 0)); g.textAlign = 'left'; if (von) { g.font = '400 12px Overpass'; g.fillText(z.umbrechen(von, 12, 400, s.W - 140)[0], 20, fuss + (q ? 20 : 0)); }
     const b = await new Promise((r) => k.toBlob(r, 'image/png')), name = aktuell.id.replace(/[^a-z0-9]+/gi, '-') + '.png', f = new File([b], name, { type: 'image/png' });
     const u = URL.createObjectURL(b), meldung = el('p', { className: 'klein' }), knopf = el('button', { className: 'haupt' });
     if (H) { knopf.textContent = 'Bild verschicken'; knopf.onclick = () => { const l = new FileReader(); l.onload = () => H.teilen(l.result, aktuell.frage); l.readAsDataURL(b); }; }
     else if (navigator.canShare && navigator.canShare({ files: [f] })) { knopf.textContent = 'Bild verschicken'; knopf.onclick = () => navigator.share({ files: [f] }).catch(() => {}); }
     else { knopf.textContent = 'Bild speichern'; knopf.onclick = () => { el('a', { href: u, download: name }).click(); meldung.textContent = 'Gespeichert im Ordner Downloads.'; }; }
-    blatt('Bild teilen', el('img', { src: u, alt: 'Vorschau des Bildes', className: 'vorschau' }), knopf, meldung);
+    const a = aktuell, gross = (t, klein, f) => el('button', { className: 'knopf2', onclick: f }, t, el('small', { textContent: klein }));
+    const link = gross('Link verschicken', 'Beim anderen zeichnet sich die Antwort im Browser von selbst.', async () => { let l; try { l = await Weiter.packen(a); } catch (e) { meldung.textContent = 'Das geht auf diesem Gerät nicht.'; return; } if (H && H.teilenText) H.teilenText(l, a.frage); else if (navigator.share) navigator.share({ title: a.frage, url: l }).catch(() => {}); else try { await navigator.clipboard.writeText(l); meldung.textContent = 'Link kopiert.'; } catch (e) { meldung.textContent = l; } });
+    const film = gross('Clip machen', 'Ein Video im Hochformat, zum Beispiel für TikTok oder den Status.', () => clipMachen(a)); blatt('Teilen', el('img', { src: u, alt: 'Vorschau des Bildes', className: 'vorschau' }), knopf, ...(window.FORMEN_ORT && a.plan && !a.rechnung && a.id.startsWith('k:') ? [link] : []), ...(a.plan && a.plan[0][1].kopf && window.VideoEncoder ? [film] : []), meldung);
   };
+
+  // ---------- Regler ----------
+  let vorfuehrung = 0; const zahlText = (v, r) => v.toLocaleString('de-DE', { maximumFractionDigits: r.schritt >= 1 ? 0 : r.schritt >= .1 ? 1 : 2 }) + (r.einheit ? '\u00a0' + r.einheit : '');
+  function reglerBauen(R) {
+    const k = $('#regler'); cancelAnimationFrame(vorfuehrung); k.replaceChildren(); k.hidden = !R.length; if (!R.length) return;
+    for (const r of R) {
+      const w = el('b', { textContent: zahlText(r.start, r) }), e = el('input', { type: 'range', min: r.von, max: r.bis, step: r.schritt, value: r.start }); e.setAttribute('aria-label', r.name); const voll = () => { const a = (e.value - r.von) / (r.bis - r.von); e.style.setProperty('--voll', a * 100 + '%'); if (e.parentNode) e.parentNode.style.setProperty('--x', `calc(15px + (100% - 30px) * ${a})`); }; let letzte = r.start;
+      e.oninput = () => { if (!e.dataset.zeigt) { cancelAnimationFrame(vorfuehrung); halte('regler-kennt', 1); } const v = +e.value; w.textContent = zahlText(v, r); voll(); z.reglerSetzen(r.id, v); if (!e.dataset.zeigt && Math.abs(v - letzte) >= Math.max(r.schritt, (r.bis - r.von) / 40)) { letzte = v; fuehlen('tick'); } };
+      k.append(el('label', {}, el('span', {}, r.name, w), e)); voll();
+    }
+  }
+  // Mengen haben immer denselben Regler: von allen bis zu einem. Nach dem Aufbau macht die Zeichnung die Reise einmal von selbst.
+  function mengeRegler(ich) {
+    const k = $('#regler'), e = el('input', { type: 'range', min: 0, max: 1, step: .001, value: 0 }); e.setAttribute('aria-label', 'Hineinzoomen'); k.hidden = false; let alt = 0;
+    const setze = () => { const a = +e.value; e.style.setProperty('--voll', a * 100 + '%'); e.parentNode.style.setProperty('--x', `calc(15px + (100% - 30px) * ${a})`); z.mengeZiel(a); };
+    k.replaceChildren(el('label', {}, el('span', {}, 'alle', el('b', { textContent: 'einer' })), e)); setze(); let fahrt = 0; mengeFahrt = () => { if (ruhig()) return; const t0 = performance.now(), f = (t) => { if (ich !== lauf) return; const u = (t - t0 - 700) / 1000; e.value = u < 0 ? 0 : u < 7 ? (1 - Math.cos(Math.PI * u / 7)) / 2 : u < 9 ? 1 : Math.max(0, 1 - (u - 9) / 2.5); setze(); if (u < 11.6) fahrt = requestAnimationFrame(f); }; fahrt = requestAnimationFrame(f); };
+    const halt = () => cancelAnimationFrame(fahrt); e.onpointerdown = halt; e.oninput = () => { halt(); setze(); if (Math.abs(e.value - alt) > .025) { alt = +e.value; fuehlen('tick'); } }; mengeSchieben = (d) => { halt(); e.value = +e.value + d; setze(); };
+  }
+  // Reise: derselbe Regler führt durch die Ebenen. Unter dem Bild steht, wo man gerade ist.
+  function reiseRegler(ich, kopf) {
+    const k = $('#regler'), S = kopf.stufen, max = S.length - 1, e = el('input', { type: 'range', min: 0, max, step: .001, value: 0 }); e.setAttribute('aria-label', 'Hineinzoomen'); k.hidden = false; let fahrt = 0; const kurz = (t) => t.replace(/^(der|die|das|ein|eine|dein|deine)\s+/i, '');
+    const zeigen = () => { const a = e.value / max; e.style.setProperty('--voll', a * 100 + '%'); e.parentNode.style.setProperty('--x', `calc(15px + (100% - 30px) * ${a})`); }, setze = () => { zeigen(); z.reiseZiel(+e.value); }, halt = () => { cancelAnimationFrame(fahrt); fahrt = 0; if (z.reise) z.reise.tempo = 0; };
+    k.replaceChildren(el('label', {}, el('span', { className: 'enden' }, kurz(S[0].name), el('span', { textContent: kurz(S[max].name) })), e)); zeigen();
+    z.beiStufe = (n, q) => { if (ich !== lauf) return; $('#satz').replaceChildren(el('span', { textContent: q.info || '' })); if (n || fahrt) { fuehlen('rast'); Klang.spiele(Rundgang.laeuft() ? 'halt' : 'flug'); } }; z.beiRollen = (u) => { if (ich === lauf && !fahrt) { e.value = u; zeigen(); } };
+    e.onpointerdown = halt; e.oninput = () => { halt(); setze(); }; mengeSchieben = (d) => { halt(); e.value = +e.value + d * max; setze(); };
+    // Von selbst einmal ganz hinein: auf jeder Ebene kurz schauen, dann durch sie hindurch
+    mengeFahrt = () => { if (ruhig()) return; const t0 = performance.now(), STAND = 3.1, FLUG = 1.25, f = (t) => { if (ich !== lauf || Rundgang.laeuft()) { halt(); return; } const q = (t - t0) / 1000 - 1.6, i = Math.floor(Math.max(0, q) / (STAND + FLUG)), r = Math.max(0, q) - i * (STAND + FLUG), g = Math.max(0, (r - STAND) / FLUG); const ende = max * (STAND + FLUG) + 4.6, r2 = Math.max(0, q - ende) / (.34 * max); if (i >= max) { if (r2 >= 1) { e.value = 0; setze(); halt(); z.reise.tempo = 0; return; } z.reise.tempo = r2 > 0 ? 6 : 0; e.value = max * (1 - r2 * r2 * (3 - 2 * r2)); setze(); fahrt = requestAnimationFrame(f); return; } /* am Ende in einem Zug zurück bis zum Weltall */ e.value = i + g * g * (3 - 2 * g); setze(); fahrt = requestAnimationFrame(f); }; fahrt = requestAnimationFrame(f); };
+  }
+  let mengeFahrt = null, mengeSchieben = null;
+  // Einmal kurz vormachen, dass man hier ziehen kann
+  function reglerZeigen(ich) {
+    const e = $('#regler input'); if (!e || ruhig() || merker('regler-kennt')) return; const a = +e.value, sp = e.max - e.min, weg = (a + sp * .3 <= +e.max ? .3 : -.3) * sp, t0 = performance.now(); e.dataset.zeigt = 1;
+    const f = (t) => { const u = Math.min(1, (t - t0 - 900) / 2200); if (ich !== lauf) return; if (u > 0) { e.value = a + weg * Math.sin(u * Math.PI); e.oninput(); } if (u < 1) vorfuehrung = requestAnimationFrame(f); else delete e.dataset.zeigt; }; vorfuehrung = requestAnimationFrame(f); e.onpointerdown = () => { cancelAnimationFrame(vorfuehrung); delete e.dataset.zeigt; };
+  }
+  // ---------- Fühlen: kurze Impulse nur als Antwort auf den Finger ----------
+  const MUSTER = { tick: 6, tipp: 12, rast: 18, puls: [0, 26, 110, 16] }; let zuletzt = 0;
+  function fuehlen(art) { if (KI.profil.fuehlen === false) return; const t = performance.now(); if (art === 'tick' && t - zuletzt < 28) return; zuletzt = t; try { if (H && H.fuehlen) H.fuehlen(art); else if (navigator.vibrate && !H) navigator.vibrate(MUSTER[art] || 10); } catch (e) { /* ohne Motor */ } }
 
   // ---------- Finger auf der Zeichnung ----------
   const F = new Map(), cv = $('#schwarm'); let weg = 0, ab, zoom0;
@@ -320,35 +448,64 @@
     if (z.art === 'funktion') t = z.treffer.find((q) => q.kurve); else { let d = 1e9; for (const q of z.treffer) { const e = q.d(X, 0); if (e < d) { d = e; t = q; } } }
     if (t) lupe(t, X);
   }
+  // Finger liegen lassen: Dann dreht sich nichts mehr, die Teilchen weichen aus und rieseln zurück. Man spürt jedes Stück Weg.
+  // Zweimal tippen oder schütteln: alles zerspringt und findet wieder zusammen
+  let tippte = 0; const sprengen = () => { lupeZu(); fuehlen('puls'); Klang.spiele('zerlegen'); if (z.art === 'modell' && !z.kreisel) z.zerlegen(); else { s.knallHalt = false; s.sprengen(1); setTimeout(() => fuehlen('rast'), 1150); } };
+  // Das Handy kippen: Man schaut ein Stück um das Motiv herum, wie bei einem Hologramm. Die Ruhelage wandert langsam mit.
+  let ruhB = null, ruhG = 0, stoesse = 0, stossUm = 0;
+  addEventListener('deviceorientation', (e) => { if (e.beta === null || ruhig() || KI.profil.kippen === false) return; const b = Math.max(-80, Math.min(80, e.beta)), g = Math.max(-80, Math.min(80, e.gamma)); if (ruhB === null) { ruhB = b; ruhG = g; } ruhB += (b - ruhB) * .012; ruhG += (g - ruhG) * .012; s.neigZiel = [Math.max(-1, Math.min(1, (g - ruhG) / 28)), Math.max(-1, Math.min(1, (b - ruhB) / 28))]; });
+  addEventListener('devicemotion', (e) => { const a = e.acceleration; if (!a || a.x === null || KI.profil.kippen === false || document.hidden) return; if (Math.hypot(a.x, a.y, a.z) < 17) return; const t = performance.now(); if (t - stossUm > 900) stoesse = 0; if (t - stossUm < 90) return; stossUm = t; if (++stoesse >= 3 && s.fest && !z.reise && s.knallZiel === 0 && s.knall < .05) { stoesse = 0; sprengen(); } });
+  let halteUhr = 0, streichelt = false, strecke = 0;
+  function streicheln(p, erst) { if (erst) { streichelt = true; strecke = 0; lupeZu(); fuehlen('rast'); } s.finger = [p[0] - s.mitte[0], p[1] - s.mitte[1], s.fest || body.dataset.zustand === 'start' ? 2.6 : 2]; }
+  const loslassen = () => { clearTimeout(halteUhr); s.beiSchlag = null; s.finger[2] = 0; const war = streichelt; streichelt = false; return war; };
   cv.onpointerdown = (e) => {
+    if (body.dataset.zustand === 'start') takten();   // wer gerade dreht, wird nicht weitergeblättert
     cv.setPointerCapture(e.pointerId); F.set(e.pointerId, ort(e));
-    if (F.size === 1) { weg = 0; ab = ort(e); }
-    if (F.size === 2) { zoom0 = abstand() / s.zoom; weg = 99; }
+    if (F.size === 1) { weg = 0; ab = ort(e); clearTimeout(halteUhr); halteUhr = setTimeout(() => { if (F.size === 1 && weg <= 8 && !graph()) streicheln(ab, true); }, 300); if (s.pulsAn) s.beiSchlag = () => fuehlen('puls'); }
+    if (F.size === 2) { zoom0 = z.menge || z.reise ? abstand() : abstand() / s.zoom; weg = 99; }
   };
   cv.onpointermove = (e) => {
     const p = ort(e), v = F.get(e.pointerId); if (!v) return;
     F.set(e.pointerId, p);
+    if (F.size === 2 && (z.menge || z.reise)) { const q = abstand(); mengeSchieben(Math.log(q / zoom0) / Math.log(z.reise ? 4 : 3) / (z.menge || z.reise).max); zoom0 = q; return; }
     if (F.size === 2) { z.zoomZiel = 0; if (z.art === 'modell') s.zoom = Math.max(.7, Math.min(3, abstand() / zoom0)); return; }
-    weg += Math.hypot(p[0] - v[0], p[1] - v[1]); if (weg <= 8) return;
+    weg += Math.hypot(p[0] - v[0], p[1] - v[1]); if (streichelt) { streicheln(p); strecke += Math.hypot(p[0] - v[0], p[1] - v[1]); if (strecke > 9) { strecke = 0; if (body.dataset.zustand === 'start' || z.art !== 'modell' || z.treffen(...p)) fuehlen('tick'); } return; } if (weg <= 8) return;
     if (body.dataset.zustand === 'antwort' && graph()) { ablesen(p); return; }
     if (s.fokus) lupeZu();
-    if (z.art === 'modell' || body.dataset.zustand === 'start') { if (body.dataset.zustand === 'start') clearInterval(takt); /* wer dreht, will dieses Bild behalten */ s.drehX += (p[0] - v[0]) * .009; s.drehY = Math.max(-.6, Math.min(.6, s.drehY - (p[1] - v[1]) * .007)); }
+    if (z.art === 'modell' || z.reise || body.dataset.zustand === 'start') { if (body.dataset.zustand === 'start') clearInterval(takt); /* wer dreht, will dieses Bild behalten */ const halt = body.dataset.zustand === 'start' && start[idx].bild.halt;
+      if (halt) {   // Motive ohne Rückseite: weicher Anschlag, je weiter, desto schwerer
+        const zieh = (alt, d, max) => Math.max(-max, Math.min(max, alt + d * (alt * d > 0 ? Math.pow(1 - Math.abs(alt) / max, 1.5) : 1))); s.drehX = zieh(s.drehX, (p[0] - v[0]) * .009, halt[0]); s.drehY = zieh(s.drehY, (v[1] - p[1]) * .007, halt[1]);
+      } else { s.drehX += (p[0] - v[0]) * .009; s.drehY = Math.max(-.6, Math.min(.6, s.drehY - (p[1] - v[1]) * .007)); } }
     else s.finger = [p[0] - s.mitte[0], p[1] - s.mitte[1], 1];
   };
-  cv.onpointercancel = (e) => { F.delete(e.pointerId); s.finger[2] = 0; };
+  cv.onpointercancel = (e) => { F.delete(e.pointerId); loslassen(); };
   cv.onpointerup = (e) => {
-    const p = ort(e), war = F.delete(e.pointerId); s.finger[2] = 0; if (!war || F.size) return;
+    const p = ort(e), war = F.delete(e.pointerId); if (loslassen()) return; if (!war || F.size) return;
     if (body.dataset.zustand === 'start') {
       if (weg < 8 && p[1] > 66) fragen(start[idx]);   // Ziehen dreht nur, geblättert wird über Text, Pfeile und Punkte
       return;
     }
     if (weg >= 8 || body.dataset.zustand !== 'antwort') return;
+    const jetzt = performance.now(); if (jetzt - tippte < 330 && s.fest) { tippte = 0; if (z.reise) { mengeSchieben(1 / z.reise.max); fuehlen('rast'); } else sprengen(); return; } tippte = jetzt;
     const t = z.treffen(...p); if (!t) { lupeZu(); return; }
-    lupe(t, p[0] - s.mitte[0]);
+    fuehlen('tipp'); Klang.spiele('tipp'); lupe(t, p[0] - s.mitte[0], p[1] - s.mitte[1]);
   };
 
+  // Seite für geteilte Links: nur die Zeichnung, keine Eingabe. Quellen stehen als Text da, nicht als Verweis, denn der Link kann von jedem kommen.
+  async function schau() {
+    let a = null; try { a = await Weiter.auspacken(location.hash.slice(1)); } catch (e) { /* kaputter Link */ }
+    if (!a) { welt('galaxie'); zustand('antwort'); $('#satz').textContent = 'Dieser Link ist unvollständig. Bitte lass ihn dir noch einmal schicken.'; $('.reihe').style.visibility = 'hidden'; return; }
+    document.title = a.frage; $('#nochmal').onclick = () => fragen(a, { merken: false }); $('#mehr').onclick = () => { const f = [...new Set(a.plan.map(([, q]) => q.vorlage && q.vorlage.id).filter(Boolean))]; blatt('Mehr dazu', el('p', { textContent: [...(a.uebrig || []), a.mehr.text].join(' ') }), ...(a.mehr.quelle ? [el('p', { className: 'klein', textContent: 'Genannte Quelle: ' + a.mehr.quelle[0] })] : []), ...(f.length ? [el('p', { className: 'klein' }, '3D-Form: ', ...f.flatMap((id, i) => [i ? ' · ' : '', formQuelle(id)]))] : []), el('p', { className: 'klein', textContent: 'Von einer KI gezeichnet und geschrieben, kann Fehler enthalten. Geteilt von einer Person, die BitDraw benutzt.' })); };
+    fragen(a, { merken: false });
+  }
+
+  // ---------- Auftakt: Beim Öffnen schreibt der Schwarm den Namen und fließt dann ins erste Bild ----------
+  async function auftakt() {
+    const ich = lauf; welt(start[0].welt); s.mitte = [s.W / 2, 44 + (oben($('#start')) - 50) / 2]; s.ruheZiel = 1; body.dataset.auftakt = ''; z.auftakt(); let vorbei = false; const weiter = () => { if (vorbei) return; vorbei = true; delete body.dataset.auftakt; body.dataset.herein = ''; setTimeout(() => delete body.dataset.herein, 1500); if (ich === lauf && body.dataset.zustand === 'start') { zeige(0); takten(); } };
+    addEventListener('pointerdown', weiter, { once: true }); const ab = performance.now(); while (!vorbei && (s.zeit < 1.9) && performance.now() - ab < 3500) await warte(40); weiter();
+  }
+
   // ---------- Los ----------
-  start.forEach((a, i) => { const b = el('button', { onclick: () => { zeige(i); takten(); } }); b.setAttribute('aria-label', a.frage); $('#punkte').append(b); });
   let zaeh = 0, gutGelaufen = 0; const drosseln = () => {
     if (s.fest && s.schatten && merker('schatten') === 'versuch' && bilder > 8 && ++gutGelaufen >= 3) halte('schatten', 'gut');   // drei zähe Sekunden hintereinander: eine Stufe sparsamer, und das merkt sich die App
     const sehr = bilder < 13; zaeh = s.fest && !document.hidden && bilder < 34 ? zaeh + 1 : 0; if (zaeh < (sehr ? 1 : 3) || s.stufe > 1 || window.TAKT_MAX) return; zaeh = 0; s.stufe = sehr ? 2 : s.stufe + 1; s.groesse(); try { localStorage.setItem('stufe', s.stufe); } catch (e) { /* Speicher gesperrt */ }
@@ -357,20 +514,20 @@
   zugangNeu();
   const bild = (t) => {
     requestAnimationFrame(bild); gezaehlt++; if (t - seit > 1000) { bilder = Math.round(gezaehlt * 1000 / (t - seit)); gezaehlt = 0; seit = t; drosseln(); }
-    if (!document.hidden) { farbTakt(Math.min(.1, (t - alt) / 1000 || 0)); s.bild(Math.min(window.TAKT_MAX || .2, (t - alt) / 1000 || 0)); if (z.labels && z.labels.length && t - geprueft > 180) { geprueft = t; z.labelsPruefen(); } }
+    if (!document.hidden && !filmt) { farbTakt(Math.min(.1, (t - alt) / 1000 || 0)); z.reglerTakt(Math.min(.1, (t - alt) / 1000 || 0)); if (schwenk) { const w = Math.min(1, (t - alt) / 180); s.scharf = s.scharf.map((v, i) => v + (schwenk[i] - v) * w); if (Math.hypot(...s.scharf.map((v, i) => v - schwenk[i])) < .5) schwenk = null; } s.bild(Math.min(window.TAKT_MAX || .2, (t - alt) / 1000 || 0)); if (z.labels && z.labels.length && t - geprueft > 180) { geprueft = t; z.labelsPruefen(); } }
     alt = t;
   };
   new ResizeObserver(() => {
     if (!bereit || (cv.clientWidth === s.W && (cv.clientHeight === s.H || document.activeElement === feld))) { if (bereit && document.activeElement === feld) cv.style.height = s.H + 'px'; return; }
     if ('laeuft' in body.dataset) { neuGross = true; return; }   // eine laufende Antwort nie abreißen
-    s.groesse(); if (aktuell) fragen(aktuell, { merken: false, sofort: true }); else zeige(idx);
+    const W = aktuell && z.W ? { ...z.W } : null; s.groesse(); if (!aktuell) zeige(idx); else fragen(aktuell, { merken: false, sofort: true }).then(() => { if (W && z.R) z.R.forEach((r, i) => { const e = document.querySelectorAll('#regler input')[i]; if (e && W[r.id] !== undefined && W[r.id] !== r.start) { cancelAnimationFrame(vorfuehrung); delete e.dataset.zeigt; e.value = W[r.id]; e.oninput(); } }); });   // Regler behalten beim Drehen und Teilen des Bildschirms ihren Stand
   }).observe(cv);
   feld.addEventListener('blur', () => { cv.style.height = ''; });   // Tastatur staucht die Zeichnung nicht
   Promise.all([300, 400, 800].map((g) => document.fonts.load(`${g} 20px Overpass`))).then(() => {
-    s.groesse(); zeige(0); takten(); bereit = true; requestAnimationFrame(bild);
+    s.groesse(); bereit = true; requestAnimationFrame(bild); if (document.documentElement.dataset.schau !== undefined) { schau(); return; } const q0 = location.search; if (ruhig() || /thema|antwort|reihe|ohneauftakt/.test(q0)) { zeige(0); takten(); } else auftakt();
     // Für die Entwicklung: ?thema=herz zeigt die Startseite des Themas, ?antwort=herz gleich die Antwort
     const q = new URLSearchParams(location.search), t = start.findIndex((a) => a.id === q.get('thema')), f = finde(q.get('antwort'));
     if (t >= 0) { zeige(t); clearInterval(takt); } if (f) fragen(f, { sofort: q.has('sofort') });
   });
-  window.APP = { s, z, fragen, zeige, finde };
+  window.APP = { s, z, fragen, zeige, finde, aktuell: () => aktuell };
 })();

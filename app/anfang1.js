@@ -1,0 +1,1 @@
+if (new URLSearchParams(location.search).has('bewegung')) { const alt = window.matchMedia.bind(window); window.matchMedia = (q) => (/reduced-motion/.test(q) ? { matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : alt(q)); }

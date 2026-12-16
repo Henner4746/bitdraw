@@ -3,41 +3,15 @@
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/bilder/kopf-hell-still.webp">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/bilder/kopf-dunkel-still.webp">
   <source media="(prefers-color-scheme: light)" srcset="docs/bilder/kopf-hell.webp">
-  <img src="docs/bilder/kopf-dunkel.webp" width="1000" alt="Der Schriftzug Pixel-Antwort neben Saturn, beides aus Teilchen. Beides zerfällt, aus dem Staub schreibt sich die Frage „Wie sieht ein Löwe aus?“, und die Buchstaben werden zu einem Löwen, der sich dreht.">
+  <img src="docs/bilder/kopf-dunkel.webp" width="1000" alt="Der Schriftzug BitDraw neben Saturn, beides aus Teilchen. Beides zerfällt, aus dem Staub schreibt sich die Frage „Wie sieht ein Löwe aus?“, und die Buchstaben werden zu einem Löwen, der sich dreht.">
 </picture>
 </p>
 
-# Pixel-Antwort
+# BitDraw
 
 Eine Android-App, die Antworten zeichnet statt schreibt. Du fragst, die KI Claude entwirft einen Bauplan, und auf deinem Handy fliegen Teilchen zu einem 3D-Modell, einem Diagramm oder einem Rechenweg zusammen.
 
-> **Stand:** Version 0.9, noch nicht im Store, der Name ist vorläufig. Eigene Fragen brauchen einen eigenen Claude-API-Schlüssel und kosten Geld. Beispiele und Mathe gehen ohne.
-
-<p align="center">
-<picture>
-  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/bilder/streifen-bauplan-hell-still.webp">
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/bilder/streifen-bauplan-dunkel-still.webp">
-  <source media="(prefers-color-scheme: light)" srcset="docs/bilder/streifen-bauplan-hell.webp">
-  <img src="docs/bilder/streifen-bauplan-dunkel.webp" width="1000" alt="Vier Textzeilen wie form: kugel fliegen auseinander und werden zu Kugel, Kegel, Ring und Löwe">
-</picture>
-</p>
-
-## Aus einer Zeile wird ein Körper
-
-Claude schickt kein Bild, sondern Zeile für Zeile einen Bauplan. Die App prüft jede Zeile und zeichnet sie sofort. Code aus einer Antwort wird nie ausgeführt.
-
-<p align="center">
-<picture>
-  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/bilder/aufbau-hell-still.webp">
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/bilder/aufbau-dunkel-still.webp">
-  <source media="(prefers-color-scheme: light)" srcset="docs/bilder/aufbau-hell.webp">
-  <img src="docs/bilder/aufbau-dunkel.webp" width="840" alt="Links erscheinen nacheinander die Zeilen, die Claude schreibt. Rechts setzt die App aus jeder Zeile im selben Moment ein Stück zusammen, bis ein beschrifteter Elefant dasteht.">
-</picture>
-</p>
-
-<p align="center"><sub>Echte App, echter Bauplan. Die Antwort war gespeichert und läuft etwas schneller ein als über das Netz.</sub></p>
-
-## Zwölf Fragen
+> **Stand:** Version 0.19, noch nicht im Store. Eigene Fragen brauchen einen eigenen Claude-API-Schlüssel und kosten Geld. 40 Beispiele und Mathe gehen ohne.
 
 <p align="center">
 <picture>
@@ -48,11 +22,50 @@ Claude schickt kein Bild, sondern Zeile für Zeile einen Bauplan. Die App prüft
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/bilder/galerie-hell-still.webp">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/bilder/galerie-dunkel-still.webp">
   <source media="(prefers-color-scheme: light)" srcset="docs/bilder/galerie-hell.webp">
-  <img src="docs/bilder/galerie-dunkel.webp" width="1000" alt="Zwölf Antworten als drehbare Figuren mit ihrer Frage darunter: Löwe, Herz, Hai, Saturn, Rakete, Dreieck mit Quadraten, Katze, Topf mit Linsensuppe, Menschenmenge, Spinnennetz, Elefant und Windrad">
+  <img src="docs/bilder/galerie-dunkel.webp" width="1000" alt="Zwölf Antworten als drehbare Figuren mit ihrer Frage darunter: Löwe, Weißer Hai, Ritterburg, Saturn, Maske des Tutanchamun, DNA, Anglerfisch, Wikingerschiff, Giraffe, Dreieck mit Quadraten, Kolibri und T. rex neben einem Menschen">
 </picture>
 </p>
 
-Löwe, Hai, Rakete, Katze, Suppe, Spinne, Elefant und Windrad hat Claude allein gezeichnet. Herz, Saturn, Dreieck und Menschenmenge sind von Hand gestaltet und liegen in der App. In der App stehen sie mit Beschriftung da, du drehst sie mit dem Finger, und jedes Teil erklärt sich beim Antippen.
+In der App stehen sie mit Beschriftung da. Du drehst sie mit dem Finger, jedes Teil erklärt sich beim Antippen, und doppelt tippen zerlegt sie.
+
+## Vom Weltall bis in den Atomkern
+
+<p align="center">
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/bilder/reise-hell-still.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/bilder/reise-dunkel-still.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/bilder/reise-hell.webp">
+  <img src="docs/bilder/reise-dunkel.webp" width="840" alt="Links elf Größenordnungen vom Weltall bis zum Atomkern. Rechts fliegt die App hindurch: Galaxiennetz, Milchstraße, Sonnensystem, Erde, Eiffelturm, Mensch, Auge, Zelle, DNA, Atom, Atomkern. Jedes Bild zerfällt beim Näherkommen und wird zum nächsten.">
+</picture>
+</p>
+
+Frag „Woraus besteht alles?“ und zieh dich hinein. Dieselben Teilchen bauen jede Ebene neu.
+
+## Aus einer Zeile wird ein Körper
+
+Claude schickt kein Bild, sondern Zeile für Zeile einen Bauplan. Die App prüft jede Zeile und zeichnet sie sofort. Code aus einer Antwort wird nie ausgeführt.
+
+<p align="center">
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/bilder/streifen-bauplan-hell-still.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/bilder/streifen-bauplan-dunkel-still.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/bilder/streifen-bauplan-hell.webp">
+  <img src="docs/bilder/streifen-bauplan-dunkel.webp" width="1000" alt="Vier kurze Bauplanzeilen fliegen auseinander und werden zu Kugel, Zahnrad, Hai und Löwe">
+</picture>
+</p>
+
+Einfache Körper rechnet die App selbst. Für Tiere, Organe, Technik und Bauwerke holt sie eine von 417 fertigen 3D-Formen, freigegeben von Museen, der NASA und Künstlern. [Wer sie gemacht hat](FORMEN.md)
+
+<p align="center">
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/bilder/aufbau-hell-still.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/bilder/aufbau-dunkel-still.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/bilder/aufbau-hell.webp">
+  <img src="docs/bilder/aufbau-dunkel.webp" width="840" alt="Links erscheinen nacheinander die Zeilen, die Claude schreibt. Rechts setzt die App aus jeder Zeile im selben Moment ein Stück zusammen, bis ein beschrifteter Weißer Hai dasteht.">
+</picture>
+</p>
+
+<p align="center"><sub>Echte App, echter Bauplan. Die Antwort war gespeichert und läuft etwas schneller ein als über das Netz.</sub></p>
 
 ## Näher ran
 
@@ -61,7 +74,7 @@ Löwe, Hai, Rakete, Katze, Suppe, Spinne, Elefant und Windrad hat Claude allein 
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/bilder/nah-hell-still.webp">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/bilder/nah-dunkel-still.webp">
   <source media="(prefers-color-scheme: light)" srcset="docs/bilder/nah-hell.webp">
-  <img src="docs/bilder/nah-dunkel.webp" width="900" alt="Die Kamera fährt in den Ring des Saturn hinein, bis aus der Fläche einzelne runde Teilchen werden, und wieder heraus">
+  <img src="docs/bilder/nah-dunkel.webp" width="900" alt="Die Kamera fährt in das Gesicht der Maske des Tutanchamun hinein, bis aus der Fläche einzelne runde Teilchen werden, und wieder heraus">
 </picture>
 </p>
 
@@ -76,7 +89,7 @@ Alles besteht aus Punkten, auch Schrift und Schatten. Bis zu 92.000 bewegt der s
 </picture>
 </p>
 
-## Mathe rechnet die App selbst
+## Rechnen, ziehen, erzählen lassen
 
 <p align="center">
 <picture>
@@ -85,12 +98,25 @@ Alles besteht aus Punkten, auch Schrift und Schatten. Bis zu 92.000 bewegt der s
 </picture>
 &nbsp;&nbsp;&nbsp;
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/bilder/dreieck-still.webp">
-  <img src="docs/bilder/dreieck.webp" width="260" alt="Die Höhe im gleichseitigen Dreieck: 400 Punkte aus einem Quadrat füllen genau zwei kleinere Quadrate, darunter entsteht die Formel">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/bilder/rundgang-still.webp">
+  <img src="docs/bilder/rundgang.webp" width="260" alt="Rundgang um eine Ritterburg: Die Kamera fliegt von Teil zu Teil, der Rest wird unscharf, darunter steht die Erklärung">
+</picture>
+&nbsp;&nbsp;&nbsp;
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/bilder/bremsweg-still.webp">
+  <img src="docs/bilder/bremsweg.webp" width="260" alt="Drei Balken für den Anhalteweg. Ein Regler schiebt das Tempo von 50 auf 120 km/h, und die Balken wachsen mit">
 </picture>
 </p>
 
-Gleichungen und Funktionen löst ein eigener Rechner, mit jedem Schritt und ohne Netz. Im Dreieck wandern wirklich 400 gezählte Punkte in zwei Quadrate mit 300 und 100.
+Gleichungen löst ein eigener Rechner, mit jedem Schritt und ohne Netz. Geometrie und Schaltpläne zeichnet die App nach festen Regeln, damit zum Beispiel eine Höhe wirklich senkrecht steht. Beim Rundgang fliegt die Kamera von Teil zu Teil und liest vor. Wo eine Zahl alles ändert, gibt es einen Regler.
+
+## Geprüft, bevor du es glaubst
+
+- **Nachrechnen:** Formeln mit festen Zahlen rechnet die App selbst nach.
+- **Zweiter Blick:** Ein zweites KI-Modell sieht sich das fertige Bild an und meldet grobe Fehler.
+- **Quellen:** Zahlen aus dem Netz stehen mit Herkunft und Jahr da.
+
+Trotzdem kann eine Antwort falsch sein. Bei Wichtigem also nachsehen.
 
 <p align="center">
 <picture>
@@ -110,7 +136,7 @@ Du holst dir einen API-Schlüssel in der [Claude Console](https://platform.claud
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/bilder/streifen-handy-hell-still.webp">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/bilder/streifen-handy-dunkel-still.webp">
   <source media="(prefers-color-scheme: light)" srcset="docs/bilder/streifen-handy-hell.webp">
-  <img src="docs/bilder/streifen-handy-dunkel.webp" width="1000" alt="Der Befehl bash android/bauen.sh wird zu einem Handy, vor dessen Bildschirm ein kleiner Saturn schwebt">
+  <img src="docs/bilder/streifen-handy-dunkel.webp" width="1000" alt="Der Befehl bash android/bauen.sh wird zu einem Handy, vor dessen Bildschirm ein kleiner Löwe liegt">
 </picture>
 </p>
 
@@ -122,14 +148,15 @@ Im Browser, ohne Schlüssel und ohne Kosten, nur mit [Node](https://nodejs.org):
 node tests/testserver.mjs
 ```
 
-Dann `http://localhost:8823/?zugang` öffnen und zum Beispiel „zeig mir einen elefant“ fragen. Wie du daraus die Android-App baust, steht in [BAUEN.md](docs/BAUEN.md).
+Dann `http://localhost:8823/?zugang` öffnen und zum Beispiel „wie kann ein kolibri in der luft stehen“ fragen. Wie du daraus die Android-App baust, steht in [BAUEN.md](docs/BAUEN.md).
 
 <details>
 <summary><b>Was noch fehlt</b></summary>
 
 - Mit einem echten API-Schlüssel ist die App noch nicht durchgetestet. Die Antworten hier stammen von Claude, kamen aber über eine Testumgebung.
-- Fragen zu eigenen Fotos, Videos und Links zum Teilen gibt es noch nicht.
-- Claude kann sich irren, und manche Figur gerät schief.
+- Claude kann sich irren, und manche Figur gerät schief. Der zweite Blick findet nicht jeden Fehler.
+- Hier liegen 116 der 417 Formen. Die übrigen 301 sind zu groß für das Repo und fehlen in einer selbst gebauten App.
+- Eine Datenschutzerklärung und die Prüfung des Namens stehen noch aus.
 - Die Oberfläche gibt es nur auf Deutsch.
 
 </details>
@@ -140,18 +167,21 @@ Dann `http://localhost:8823/?zugang` öffnen und zum Beispiel „zeig mir einen 
 | Ordner | Inhalt |
 |---|---|
 | [`app`](app) | Die ganze Oberfläche in HTML, CSS und JavaScript, ohne Abhängigkeiten |
-| [`app/schwarm.js`](app/schwarm.js) | Teilchen-Motor |
-| [`app/zeichner.js`](app/zeichner.js), [`app/modell.js`](app/modell.js) | Machen aus Bauplan-Zeilen Grafiken und 3D-Körper |
-| [`app/mathe.js`](app/mathe.js) | Rechner und Formelsatz |
-| [`app/ki.js`](app/ki.js) | Auftrag an Claude, Prüfung jeder Zeile, Kosten |
-| [`app/themen`](app/themen) | Die von Hand gestalteten Beispiele, Anleitung in [THEMA.md](THEMA.md), Vorbilder in [inspiration](inspiration) |
-| [`android`](android) | Hülle in reinem Java: Schlüsselspeicher, Verbindung zur API, Teilen, Sprache |
+| [`schwarm.js`](app/schwarm.js), [`kino.js`](app/kino.js), [`leben.js`](app/leben.js) | Teilchen-Motor, Leuchten und Lichtschweife, Bewegung der Formen |
+| [`zeichner.js`](app/zeichner.js), [`modell.js`](app/modell.js), [`vorlage.js`](app/vorlage.js) | Machen aus Bauplanzeilen Grafiken, 3D-Körper und fertige Formen |
+| [`mathe.js`](app/mathe.js), [`geometrie.js`](app/geometrie.js), [`nachrechnen.js`](app/nachrechnen.js) | Rechner und Formelsatz, Figuren und Schaltpläne, Prüfung der Formeln |
+| [`regler.js`](app/regler.js), [`menge.js`](app/menge.js), [`weitergeben.js`](app/weitergeben.js) | Regler, große Zahlen als Punkte, Link und Clip |
+| [`reise.js`](app/reise.js), [`rundgang.js`](app/rundgang.js), [`klang.js`](app/klang.js) | Flug durch die Größenordnungen, Kamerafahrt mit Stimme, Töne |
+| [`ki.js`](app/ki.js) | Auftrag an Claude, Prüfung jeder Zeile, Vorschau, zweiter Blick, Kosten |
+| [`app/themen`](app/themen) | Die Beispiele, Anleitung für eigene in [THEMA.md](THEMA.md), Vorbilder in [inspiration](inspiration) |
+| [`formen`](formen) | Werkzeuge, die aus 3D-Modellen Punktwolken machen |
+| [`android`](android) | Hülle in reinem Java: Schlüsselspeicher, Verbindung zur API, Teilen, Kamera, Sprache |
 | [`web`](web) | Baut eine Fassung für den Browser |
 | [`tests`](tests) | Prüfungen und Testserver |
 | [`werkstatt`](werkstatt) | Nimmt die Bilder dieser Seite mit dem Motor der App auf |
 
 </details>
 
-Schrift und Landkarten stammen von anderen, siehe [FREMDES.md](FREMDES.md). Eine Lizenz für den Code ist noch nicht festgelegt.
+3D-Formen, Schrift und Landkarten stammen von anderen, siehe [FREMDES.md](FREMDES.md). Eine Lizenz für den Code ist noch nicht festgelegt.
 
 <p align="center"><sub>Gebaut von Henrik</sub></p>

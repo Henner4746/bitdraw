@@ -1,0 +1,350 @@
+gepard|gepard|0|Leopard|leopard leoparden jaguar raubkatze
+zebra|zebra|5|Zebra|zebra zebras
+panda|panda|0|Großer Panda|panda pandas pandabär
+eisbaer|eisbaer|4|Eisbär|eisbär eisbären polarbär
+kamel|kamel|7|Dromedar|kamel kamele dromedar
+ziege|ziege|8|Ziege|ziege ziegen geiß
+wildschwein|wildschwein|6|Wildschwein|wildschwein wildschweine keiler
+maus|maus|1|Maus|maus mäuse feldmaus
+ratte|maus|3|Ratte|ratte ratten
+meerschwein|hamster|1|Meerschweinchen|meerschweinchen hamster
+dachs|maulwurf|5|Dachs|dachs dachse
+waschbaer|waschbaer|2|Waschbär|waschbär waschbären
+nilpferd|nilpferd|6|Nilpferd|nilpferd nilpferde flusspferd
+antilope|gazelle|4|Antilope|antilope antilopen gazelle gazellen
+bison|bison|4|Bison|bison bisons büffel
+robbe|robbe|4|Robbe|robbe robben seehund
+buckelwal|buckelwal|0|Buckelwal|buckelwal buckelwale
+weisserhai|weisserhai|0|Weißer Hai|weißer-hai raubfisch
+hammerhai|weisserhai|6|Hammerhai|hammerhai hammerhaie
+manta|rochen|2|Mantarochen|rochen manta mantarochen
+clownfisch|clownfisch|1|Clownfisch|clownfisch clownfische korallenfisch
+koi|lachs|3|Koi|koi karpfen kois
+anglerfisch|anglerfisch|2|Anglerfisch|anglerfisch tiefseefisch tiefsee
+seepferdchen|seepferdchen|5|Seepferdchen|seepferdchen
+oktopus|oktopus|4|Blaugeringelter Krake|oktopus krake kraken tintenfisch oktopusse
+kalmar|tintenfisch|9|Kalmar|kalmar riesenkalmar
+krabbe|krabbe|0|Winkerkrabbe|winkerkrabbe krabbe krabben krebs krebse
+hummer|hummer|3|Hummer|hummer flusskrebs
+garnele|garnele|8|Garnele|garnele garnelen shrimp
+seestern|seestern|6|Seestern|seestern seesterne
+muschel|muschel|6|Muschel|muschel muscheln jakobsmuschel
+schneckenhaus|muschel|2|Schneckenhaus|schneckenhaus
+koralle|koralle|4|Koralle|koralle korallen korallenriff
+schnecke|schnecke|5|Schnecke|schnecke schnecken weinbergschnecke
+meeresschildkroete|schildkroete2|8|Meeresschildkröte|meeresschildkröte wasserschildkröte
+schlange|schlange|1|Schlange|schlange schlangen natter viper
+leguan|eidechse|7|Leguan|leguan echse eidechse eidechsen
+chamaeleon|chamaeleon|2|Chamäleon|chamäleon chamäleons
+komodowaran|komodo|2|Komodowaran|komodowaran waran
+salamander|salamander|2|Feuerbauchmolch|salamander molch molche axolotl
+laubfrosch|kroete|1|Laubfrosch|laubfrosch
+papagei|papagei|0|Papagei|papagei papageien ara
+flamingo|flamingo|2|Flamingo|flamingo flamingos
+pfau|pfau|0|Pfau|pfau pfauen
+reiher|storch|1|Reiher|reiher
+schwan|schwan|3|Schwan|schwan schwäne
+ente|ente|5|Ente|ente enten erpel
+gans|gans|2|Gans|gans gänse kanadagans
+taube|taube|2|Taube|taube tauben brieftaube
+rabe|rabe|0|Rabe|rabe raben krähe krähen
+rotkehlchen|spatz|0|Rotkehlchen|rotkehlchen singvogel spatz meise
+kolibri|kolibri|0|Kolibri|kolibri kolibris
+specht|specht|0|Specht|specht spechte
+tukan|specht|3|Tukan|tukan tukane
+habicht|falke|2|Bussard|bussard falke habicht falken
+geier|geier|1|Geier|geier
+hahn|hahn|1|Hahn|hahn hähne gockel
+marienkaefer|marienkaefer|1|Marienkäfer|marienkäfer
+nashornkaefer|kaefer|5|Nashornkäfer|käfer nashornkäfer hirschkäfer
+libelle|libelle|0|Libelle|libelle libellen
+heuschrecke|heuschrecke|0|Heuschrecke|heuschrecke heuschrecken grashüpfer grille
+gottesanbeterin|heuschrecke|6|Gottesanbeterin|gottesanbeterin fangschrecke
+muecke|fliege|2|Stechmücke|mücke mücken stechmücke moskito malaria
+hornisse|wespe|3|Hornisse|hornisse hornissen wespe wespen
+skorpion|skorpion|0|Skorpion|skorpion skorpione
+tausendfuessler|raupe|6|Hundertfüßer|tausendfüßler hundertfüßer
+raupe|raupe|9|Raupe|raupe raupen
+zecke|zecke|1|Zecke|zecke zecken
+stegosaurus|stegosaurus|2|Stegosaurus|stegosaurus
+velociraptor|velociraptor|3|Velociraptor|velociraptor raptor raptoren
+spinosaurus|spinosaurus|4|Spinosaurus|spinosaurus
+ankylosaurus|ankylosaurus|0|Ankylosaurus|ankylosaurus
+trilobit|trilobit|0|Trilobit|trilobit trilobiten
+ammonit|ammonit|1|Ammonit|ammonit ammoniten fossil fossilien versteinerung
+urmensch|urmensch|0|Schädel Homo erectus|urmensch homo-erectus neandertaler evolution
+gebiss|zahn|0|Gebiss|gebiss zähne
+zahn|zahn|2|Backenzahn|zahn backenzahn karies weisheitszahn
+blut|blut|0|Rote Blutkörperchen|blut blutkörperchen erythrozyten
+antikoerper|protein|1|Antikörper|antikörper immunsystem impfung protein
+haemoglobin|protein|3|Hämoglobin|hämoglobin
+embryo|embryo|2|Embryo, 4. Woche|embryo schwangerschaft
+foetus|embryo|5|Fötus|fötus baby geburt ungeboren
+wirbelsaeule|wirbel|1|Wirbelsäule|wirbelsäule rücken bandscheibe rückenschmerzen
+wirbel|wirbel|5|Halswirbel|wirbel halswirbel
+becken|huefte|4|Becken|becken hüfte beckenknochen
+fuss|fuss|7|Fuß und Fußskelett|fuß füße fußknochen
+kastanie|samen|1|Kastanie|kastanie kastanien
+eichel|samen|4|Eichel|eichel eicheln
+eiche|eiche|3|Eiche|eiche eichen laubbäume
+tanne|tanne|5|Nadelbaum|tanne tannen fichte kiefer nadelbaum
+palme|palme|7|Palme|palme palmen
+kaktus|kaktus|4|Kaktus|kaktus kakteen
+tulpe|tulpe|0|Tulpe|tulpe tulpen
+orchidee|orchidee|3|Orchidee|orchidee orchideen
+gaensebluemchen|gaensebluemchen|1|Gänseblümchen|gänseblümchen margerite
+loewenzahn|loewenzahn|1|Löwenzahn|löwenzahn pusteblume
+seerose|lilie|6|Seerosen|seerose seerosen lotus lilie
+kannenpflanze|venusfalle|0|Kannenpflanze|venusfliegenfalle fleischfressende kannenpflanze
+bambus|bambus|6|Bambus|bambus
+bonsai|bonsai|5|Bonsai|bonsai
+farn|farn|0|Farn|farn farne
+weizen|weizen|0|Weizen|weizen getreide roggen gerste ähre
+mais|mais|3|Mais|mais maiskolben
+maispflanze|mais|0|Maispflanze|maispflanze maisfeld
+kartoffel|kartoffel|9|Kartoffel|kartoffel kartoffeln
+tomate|tomate|1|Tomate|tomate tomaten
+karotte|karotte|5|Karotte|karotte karotten möhre möhren
+paprika|paprika|5|Paprika|paprika
+chili|paprika|8|Chili|chili chilis peperoni
+zwiebel|zwiebel|0|Zwiebel, halbiert|zwiebel zwiebeln
+knoblauch|zwiebel|2|Knoblauch|knoblauch
+kohl|kohl|4|Kohlkopf|kohl weißkohl sauerkraut
+brokkoli|kohl|5|Brokkoli|brokkoli
+kuerbis|kuerbis|0|Kürbis|kürbis kürbisse halloween
+gurke|gurke|4|Gurke|gurke gurken
+aubergine|aubergine|0|Aubergine|aubergine
+avocado|avocado|0|Avocado|avocado avocados
+banane|banane|8|Banane|banane bananen
+erdbeere|erdbeere|0|Erdbeere|erdbeere erdbeeren
+kirsche|kirsche|0|Kirschen|kirsche kirschen
+ananas|ananas|4|Ananas|ananas
+wassermelone|wassermelone|4|Wassermelone|wassermelone melone melonen
+weintraube|weintraube|3|Weintrauben|weintraube weintrauben trauben
+birne|birne|0|Birne|birne birnen
+pfirsich|pfirsich|6|Pfirsich, halbiert|pfirsich pfirsiche nektarine
+granatapfel|granatapfel|3|Granatapfel|granatapfel
+kiwi|kiwi|0|Kiwi, halbiert|kiwi kiwis
+kokosnuss|kokosnuss|3|Kokosnuss|kokosnuss kokosnüsse
+himbeere|himbeere|2|Himbeere|himbeere himbeeren
+brot|brot|0|Brot|brot brote brotlaib sauerteig
+brezel|broetchen|2|Brezeln|brezel brezeln laugenbrezel
+croissant|croissant|0|Croissant|croissant croissants
+kaese|kaese|6|Käse|käse käselöcher emmentaler
+ei|ei|3|Ei|ei eier hühnerei
+pizza|pizza|0|Pizza|pizza pizzen
+pommes|pommes|5|Pommes|pommes fritten
+hotdog|hotdog|8|Hotdog|hotdog wurst würstchen
+sushi|sushi|9|Sushi|sushi
+taco|taco|0|Taco|taco tacos
+doener|doener|1|Döner-Wrap|döner dürüm kebab
+ramen|nudeln|5|Ramen|ramen nudeln nudelsuppe
+steak|steak|3|Steak|steak fleisch grillen
+eis|eis|2|Eis in der Waffel|eis speiseeis eiswaffel eiscreme
+torte|torte|3|Erdbeertorte|torte kuchen geburtstagskuchen
+donut|donut|1|Donut|donut donuts
+keks|keks|5|Keks|keks kekse plätzchen
+muffin|muffin|3|Muffin|muffin muffins
+pfannkuchen|pfannkuchen|4|Pfannkuchen|pfannkuchen pancakes eierkuchen
+schokolade|schokolade|2|Schokolade|schokolade kakao
+kaffeetasse|kaffee|6|Kaffee|kaffee cappuccino espresso koffein
+teekanne|tee|7|Teekanne|tee teekanne
+bier|bier|8|Bier|bier biere weizenbier
+weinfass|wein|0|Weinfass|weinfass rotwein weinkeller
+motorrad|motorrad|1|Motorrad|motorrad motorräder|T
+roller|roller|3|Motorroller|roller motorroller mofa|T
+bus|bus|0|Bus|bus busse linienbus|T
+muellwagen|muellwagen|0|Müllwagen|müllwagen müllabfuhr|T
+feuerwehr|feuerwehr|3|Feuerwehrauto|feuerwehr feuerwehrauto löschfahrzeug|T
+krankenwagen|krankenwagen|2|Krankenwagen|krankenwagen rettungswagen|T
+polizeiauto|polizei|7|Polizeiauto|polizei polizeiauto|T
+rennwagen|rennwagen|9|Rennwagen|rennwagen formel-1 rennauto|T
+oldtimer|oldtimer|5|Ford Model T|oldtimer|T
+gelaendewagen|gelaendewagen|2|Geländewagen|geländewagen suv|T
+wohnwagen|wohnmobil|3|Wohnwagen|wohnwagen wohnmobil camping|T
+gabelstapler|gabelstapler|0|Gabelstapler|gabelstapler stapler|T
+kran|kran|0|Turmdrehkran|kran kräne baukran turmdrehkran|T
+autokran|kran|9|Autokran|autokran|T
+planierraupe|planierraupe|0|Planierraupe|planierraupe bulldozer|T
+maehdrescher|maehdrescher|6|Mähdrescher|mähdrescher|T
+panzer|panzer|8|Panzer, Erster Weltkrieg|panzer weltkrieg|T
+elektrolok|elektrolok|7|Elektrolok|elektrolok e-lok|T
+strassenbahn|strassenbahn|6|Straßenbahn|straßenbahn tram|T
+ubahn|ubahn|2|U-Bahn|u-bahn ubahn metro|T
+seilbahn|seilbahn|0|Seilbahn|seilbahn gondel|T
+heissluftballon|heissluftballon|9|Heißluftballon|heißluftballon ballonfahrt ballon|T
+zeppelin|zeppelin|5|Zeppelin Hindenburg|zeppelin luftschiff hindenburg|T
+wrightflyer|doppeldecker|1|Wright Flyer, 1903|wright erstes-flugzeug|T
+doppeldecker|doppeldecker|0|Doppeldecker|doppeldecker|T
+kampfjet|jet|0|Kampfflugzeug|kampfjet kampfflugzeug düsenjäger|T
+drohne|drohne|9|Drohne|drohne drohnen quadrocopter|T
+ruderboot|ruderboot|0|Ruderboot|ruderboot boot boote|T
+kanu|ruderboot|8|Kanu|kanu kajak paddeln|T
+segelboot|segelboot|6|Segelboot|segelboot yacht jolle|T
+kreuzfahrtschiff|kreuzfahrt|3|Kreuzfahrtschiff|kreuzfahrtschiff kreuzfahrt|T
+wikingerschiff|wikingerschiff|4|Wikingerschiff|wikingerschiff wikinger|T
+flugzeugtraeger|flugzeugtraeger|3|Flugzeugträger|flugzeugträger|T
+skateboard|skateboard|4|Skateboard|skateboard|T
+rollstuhl|rollstuhl|5|Rollstuhl|rollstuhl|T
+kinderwagen|kinderwagen|2|Kinderwagen|kinderwagen|T
+kutsche|kutsche|4|Kutsche|kutsche kutschen|T
+falcon9|falcon9|7|Falcon 9|falcon-9 falcon spacex|T
+starship|falcon9|5|Starship|starship|T
+sputnik|sojus|0|Sputnik 1|sputnik erster-satellit|T
+satellit|satellit|2|Satellit|satellit satelliten gps|T
+teleskop|teleskop|0|Teleskop|fernrohr linsenfernrohr sternwarte|T
+asteroid|meteorit|0|Asteroid|asteroid asteroiden meteorit komet
+globus|erdkugel|1|Globus|globus erdkugel weltkugel
+windrad|windrad|0|Windrad|windrad windräder windkraft windkraftanlage|T
+solarpanel|solaranlage|0|Solarmodul|solarmodul solaranlage photovoltaik solarzelle solarpanel|T
+staudamm|staudamm|0|Staudamm|staudamm talsperre wasserkraftwerk wasserkraft|T
+bohrinsel|bohrinsel|0|Ölplattform|bohrinsel ölplattform erdöl|T
+getriebe|getriebe|0|Getriebe|getriebe zahnräder zahnrad|T
+hydraulik|kolben|0|Hydraulikzylinder|hydraulik hydraulikzylinder|T
+elektromotor|elektromotor|0|Elektromotor|elektromotor e-motor|T
+dampfmaschine|dampfmaschine|0|Dampfmaschine|dampfmaschine|T
+turbolader|turbolader|4|Turbolader|turbolader|T
+reifen|reifen|3|Rennreifen|reifen autoreifen|T
+wasserpumpe|pumpe|3|Schwengelpumpe|wasserpumpe handpumpe|T
+ventil|ventil|7|Kugelhahn|ventil ventile kugelhahn absperrhahn|T
+autobatterie|batterie|1|Autobatterie|autobatterie akku|T
+batterie|batterie|5|Batterie|batterie batterien|T
+gluehbirne|gluehbirne|7|Glühbirne|glühbirne glühlampe led-lampe|T
+zuendkerze|steckdose|1|Zündkerze|zündkerze zündkerzen|T
+platine|platine|5|Platine (Arduino)|platine leiterplatte arduino mikrocontroller|T
+raspberry|platine|1|Raspberry Pi|raspberry einplatinencomputer|T
+prozessor|prozessor|4|Prozessor|prozessor cpu chip|T
+grafikkarte|grafikkarte|3|Grafikkarte|grafikkarte gpu|T
+computer|computer|3|Computer|computer pc|T
+laptop|laptop|9|Laptop|laptop notebook|T
+telefon|telefon|7|Telefon mit Wählscheibe|telefon wählscheibe|T
+fernseher|fernseher|0|Röhrenfernseher|fernseher röhrenfernseher tv|T
+radio|radio|3|Radio|radio|T
+kamera|kamera|0|Spiegelreflexkamera|kamera fotoapparat spiegelreflexkamera|T
+schreibmaschine|drucker|3|Schreibmaschine|schreibmaschine|T
+drucker|drucker|8|Drucker|drucker tintenstrahldrucker|T
+waschmaschine|waschmaschine|0|Waschmaschine|waschmaschine wäsche|T
+kuehlschrank|kuehlschrank|2|Kühlschrank|kühlschrank gefrierschrank|T
+herd|herd|9|Gasherd|herd backofen ofen gasherd|T
+mikrowelle|mikrowelle|5|Mikrowelle|mikrowelle|T
+kaffeemaschine|kaffeemaschine|4|Kaffeemaschine|kaffeemaschine filterkaffee|T
+siebtraeger|kaffeemaschine|6|Siebträgermaschine|siebträger espressomaschine|T
+staubsauger|staubsauger|4|Staubsauger|staubsauger|T
+toaster|toaster|6|Toaster|toaster|T
+kuechenmaschine|mixer|4|Küchenmaschine|küchenmaschine rührgerät|T
+naehmaschine|naehmaschine|2|Nähmaschine|nähmaschine|T
+heizkoerper|heizkoerper|6|Heizkörper|heizkörper heizung|T
+klavier|klavier|2|Klavier|klavier piano|T
+fluegel|klavier|3|Konzertflügel|konzertflügel|T
+gitarre|gitarre|4|Akustikgitarre|gitarre gitarren akustikgitarre|T
+egitarre|egitarre|5|E-Gitarre|e-gitarre|T
+geige|geige|0|Geige|geige violine bratsche|T
+schlagzeug|trommel|5|Schlagzeug|schlagzeug|T
+trommel|trommel|1|Djembe|trommel djembe|T
+trompete|trompete|3|Trompete|trompete|T
+saxophon|saxophon|0|Saxophon|saxophon|T
+harfe|harfe|9|Harfe|harfe|T
+akkordeon|akkordeon|0|Akkordeon|akkordeon ziehharmonika|T
+mikrofon|mikrofon|4|Mikrofon|mikrofon mikrofone|T
+kopfhoerer|kopfhoerer|3|Kopfhörer|kopfhörer|T
+grammophon|plattenspieler|0|Grammophon|grammophon|T
+plattenspieler|plattenspieler|8|Plattenspieler|plattenspieler schallplatte|T
+mikroskop|mikroskop|0|Mikroskop|mikroskop|T
+kompass|kompass|6|Kompass|kompass|T
+sanduhr|sanduhr|2|Sanduhr|sanduhr|T
+taschenuhr|taschenuhr|9|Taschenuhr|taschenuhr|T
+wecker|wecker|2|Wecker|wecker|T
+kuckucksuhr|kuckucksuhr|2|Kuckucksuhr|kuckucksuhr|T
+standuhr|kuckucksuhr|3|Standuhr|standuhr pendeluhr pendel|T
+balkenwaage|waage|3|Balkenwaage|balkenwaage waage|T
+kuechenwaage|waage|9|Küchenwaage|küchenwaage|T
+vorhaengeschloss|schloss_tuer|8|Vorhängeschloss|vorhängeschloss|T
+schluessel|schluessel|4|Schlüssel|schlüssel|T
+hammer|hammer|3|Hammer|hammer|T
+schraube|schraube|2|Schraube|schraube schrauben gewinde|T
+bohrmaschine|bohrmaschine|9|Akkuschrauber|bohrmaschine akkuschrauber|T
+kettensaege|saege|0|Kettensäge|kettensäge motorsäge|T
+saege|saege|1|Handsäge|säge handsäge|T
+zange|zange|2|Zange|zange|T
+schraubenschluessel|zange|8|Schraubenschlüssel|schraubenschlüssel|T
+leiter|leiter|4|Leiter|trittleiter stehleiter|T
+amboss|amboss|2|Amboss|amboss schmied|T
+brille|brille|4|Brille|brille kurzsichtig|T
+schere|schere|9|Schere|schere|T
+buch|buch|6|Altes Buch|buch bücher bibel|T
+stuhl|stuhl|1|Stuhl|stuhl stühle|T
+sofa|sofa|7|Sofa|sofa couch|T
+bett|bett|5|Bett|bett matratze|T
+tisch|tisch|8|Tisch|tisch|T
+lampe|lampe|7|Schreibtischlampe|lampe schreibtischlampe|T
+kerze|kerze|3|Kerze|kerze kerzen kerzenflamme|T
+kamin|kamin|6|Kamin|kamin kaminofen|T
+badewanne|badewanne|4|Badewanne|badewanne|T
+toilette|toilette|1|Toilette|toilette klo spülung|T
+rucksack|rucksack|4|Rucksack|rucksack|T
+koffer|koffer|6|Koffer|koffer|T
+regenschirm|regenschirm|2|Regenschirm|regenschirm|T
+schuh|schuh|1|Schuh|schuh schuhe|T
+hut|hut|4|Hut|hut hüte|T
+krone|krone|4|Krone|krone|T
+ring|ring_schmuck|6|Diamantring|ehering verlobungsring diamantring diamant diamanten|T
+amethyst|kristall|8|Amethyst|kristall kristalle amethyst quarz
+muenze|muenze|1|Antike Münze|münze münzen|T
+schatztruhe|schatztruhe|5|Schatztruhe|schatztruhe piraten|T
+fussball|fussball|2|Fußball|fußball bundesliga|T
+stadion|fussballtor|5|Fußballstadion|stadion fußballstadion|T
+basketball|basketball|2|Basketball|basketball|T
+tennisschlaeger|tennis|2|Tennisschläger|tennis tennisschläger|T
+hantel|hantel|5|Hantel|hantel hanteln krafttraining|T
+schach|schach|5|Schachbrett|schach schachbrett schachspiel|T
+wuerfel|wuerfel|8|Würfel|würfel wahrscheinlichkeit|T
+teddy|teddy|3|Teddybär|teddy teddybär kuscheltier
+schwert|schwert|1|Ritterschwert|schwert schwerter|T
+katana|schwert|9|Katana|katana samurai|T
+schild|schild_ritter|5|Ritterschild|ritterschild|T
+ritterruestung|ritter|4|Ritterrüstung|ritter ritterrüstung rüstung|T
+roemer|ritter|2|Römische Rüstung|römer legionär|T
+griechenhelm|helm|8|Korinthischer Helm|spartaner griechen korinthischer|T
+armbrust|bogen|6|Armbrust|armbrust|T
+kanone|kanone|6|Kanone|kanone kanonen|T
+trebuchet|katapult|6|Trebuchet|katapult trebuchet belagerung|T
+tutanchamun|pharao|1|Maske des Tutanchamun|tutanchamun pharao pharaonen ägypten|T
+sarkophag|mumie|7|Mumienhüllen|mumie mumien sarkophag|T
+vase|vase|3|Chinesische Vase|vase porzellan|T
+moai|moai|1|Moai|moai osterinsel
+stonehenge|stonehenge|4|Stonehenge|stonehenge
+aztekenpyramide|pyramide2|7|Aztekische Pyramide|azteken maya aztekische stufenpyramide
+pagode|pagode|0|Pagode|pagode japanischer|T
+kolosseum|kolosseum2|1|Kolosseum|kolosseum gladiator gladiatoren rom|T
+burg|burg|4|Burg|burg burgen ritterburg mittelalter
+kirche|kirche|8|Kirche|kirche kirchen|T
+notredame|kirche|4|Notre-Dame|notre-dame kathedrale|T
+moschee|moschee|4|Moschee|moschee minarett|T
+wassermuehle|wassermuehle|5|Wasserrad|wasserrad wassermühle|T
+holzbruecke|bruecke|5|Holzbrücke|brücke brücken holzbrücke|T
+hochhaus|hochhaus|5|Hochhaus|hochhaus wolkenkratzer|T
+burjkhalifa|hochhaus|2|Wolkenkratzer|burj höchstes-gebäude|T
+haus|bauernhof|8|Haus|haus häuser einfamilienhaus|T
+fachwerkhaus|fachwerk|5|Fachwerkhaus|fachwerk fachwerkhaus|T
+scheune|bauernhof|5|Scheune|scheune bauernhof|T
+iglu|iglu|1|Iglu|iglu iglus inuit
+zelt|zelt|0|Zelt|zelt zelte|T
+tipi|zelt|7|Tipi|tipi indianer
+brunnen|brunnen|7|Brunnen|brunnen grundwasser|T
+turmvonpisa|turm_pisa|1|Schiefer Turm von Pisa|pisa turm-von-pisa|T
+bigben|bigben|6|Big Ben|big-ben london|T
+triumphbogen|triumphbogen|5|Triumphbogen|triumphbogen|T
+opernhaus|opernhaus|0|Oper von Sydney|sydney opernhaus|T
+goldengate|golden_gate|1|Golden Gate Bridge|golden-gate hängebrücke san-francisco|T
+weihnachtsbaum|weihnachtsbaum|8|Weihnachtsbaum|weihnachtsbaum weihnachten christbaum
+schneemann|schneemann|2|Schneemann|schneemann
+riesenrad|riesenrad|6|Riesenrad|riesenrad|T
+karussell|achterbahn|3|Karussell|karussell|T
+eisberg|gletscher|4|Eisberg|eisberg eisberge gletscher
+berg|berg|4|Berg|berg berge gebirge alpen
+wolke|tornado|1|Wolke|wolke wolken
+tornado|tornado|9|Tornado|tornado wirbelsturm hurrikan
+vogelnest|dinoei|0|Vogelnest|nest vogelnest
+bienenkorb|bienenstock|2|Bienenkorb|bienenkorb bienenstock imker
+greif|phoenix|9|Greif|greif fabelwesen
+phoenix|phoenix|2|Phönix|phönix

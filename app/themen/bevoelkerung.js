@@ -7,6 +7,9 @@
   const de = (n, o) => n.toLocaleString('de-DE', o);
   const UN = ['UN World Population Prospects 2024', 'https://population.un.org/wpp/'];
   const BLAU = [.106, .184, .584], ROT = [.875, .247, .157], TIEFROT = [.75, .14, .07], TINTE = [.078, .129, .353], LEISE = [.204, .263, .49];
+  // Auf dunklem Grund leuchten dieselben Farben heller; die Listen behalten ihre Identität, weil andere Stellen sie halten
+  const PAPIER = [BLAU, ROT, TIEFROT, TINTE, LEISE].map((f) => f.slice()), NACHT = [[.33, .56, 1], [1, .42, .34], [1, .5, .4], [.95, .96, 1], [.7, .76, .95]], altW = window.Zeichner.prototype.weltSetzen;
+  window.Zeichner.prototype.weltSetzen = function (n) { const w = altW.call(this, n), Q = this.s.hell ? PAPIER : NACHT; [BLAU, ROT, TIEFROT, TINTE, LEISE].forEach((f, j) => { for (let q = 0; q < 3; q++) f[q] = Q[j][q]; }); return w; };
   const zufall = (n) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
 
   // Weltbevölkerung zur Jahresmitte in Millionen, 1950 bis 2024
@@ -190,7 +193,7 @@
   window.ANTWORTEN.push(
     {
       id: 'welt', zeile: 'Aus Zahlen werden Menschen.', welt: 'halbton', frage: 'Wie ist die Weltbevölkerung gewachsen?', worte: ['weltbevölkerung', 'bevölkerung', 'menschen gibt'], weiter: 'laender',
-      bild: { malen: menge, kipp: -.62, wiegen: .07, hoch: .95, breit: 1.02 },
+      bild: { malen: menge, halt: [.26, .24], kipp: -.62, wiegen: .07, hoch: .95, breit: 1.02 },
       hinweis: 'Zieh den Finger durch die Jahre',
       plan: [
         [300, { kopf: { art: 'menge', titel: 'Aus 2,5 wurden 8,2 Milliarden', unter: 'Jeder Punkt steht für 1 Million Menschen' } }],

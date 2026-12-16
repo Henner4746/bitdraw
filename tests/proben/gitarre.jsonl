@@ -1,0 +1,7 @@
+{"kopf":{"art":"modell","welt":"galaxie","titel":"Die Saite schwingt, der Korpus macht es laut","unter":"vereinfacht","kipp":-0.2,"wiegen":0.4,"breit":1,"hoch":1}}
+{"vorlage":{"id":"gitarre","name":"Akustikgitarre","info":"Ein hohler Holzkasten mit sechs gespannten Saiten.","stellen":[{"an":"Hals","label":"1 Saite zupfen","info":"Die gezupfte Saite schwingt hin und her, je kürzer und straffer, desto höher der Ton."},{"an":"Steg","label":"2 Steg","info":"Der Steg gibt die Schwingung der Saite an die dünne Holzdecke weiter."},{"an":"Korpus","label":"3 Korpus","info":"Die große Decke und die Luft im hohlen Bauch schwingen mit und machen den Ton laut."},{"an":"Kopfplatte","label":"Stimmwirbel","info":"Hier spannt man die Saiten: Mehr Spannung ergibt einen höheren Ton."}]}}
+{"satz":"Eine gezupfte Saite schwingt hin und her, allein aber hört man sie kaum."}
+{"strom":{"pfad":[[0.1,0.3,0.25],[0.4,0.5,0.4],[0.8,0.6,0.6]],"ton":4,"name":"Schall","info":"Die schwingende Decke stößt die Luft an, und diese Schallwellen erreichen dein Ohr.","label":"4 Schall"}}
+{"satz":"Über den Steg schwingen die Holzdecke und die Luft im hohlen Korpus mit, deshalb wird der Ton laut."}
+{"mehr":{"text":"Wie hoch ein Ton klingt, hängt davon ab, wie oft die Saite pro Sekunde schwingt. Dünne, straffe und kurze Saiten schwingen schneller. Drückt man auf ein Bundstäbchen, wird der schwingende Teil kürzer und der Ton höher. Durch das Schallloch kommt zusätzlich Luft aus dem Korpus heraus."}}
+{"weiter":"Warum klingt eine E-Gitarre anders?"}

@@ -14,12 +14,16 @@ import java.io.FileNotFoundException;
 public class Bilder extends ContentProvider {
     private File datei(Uri u) throws FileNotFoundException {
         String n = u.getLastPathSegment();
-        if (n == null || !n.matches("pixel-antwort-[0-9]+\\.png")) throw new FileNotFoundException();
+        if (n == null || !n.matches("pixel-antwort-[0-9]+\\.(png|mp4)|foto\\.jpg")) throw new FileNotFoundException();
         return new File(new File(getContext().getCacheDir(), "bilder"), n);
     }
     @Override public boolean onCreate() { return true; }
-    @Override public String getType(Uri u) { return "image/png"; }
-    @Override public ParcelFileDescriptor openFile(Uri u, String m) throws FileNotFoundException { return ParcelFileDescriptor.open(datei(u), ParcelFileDescriptor.MODE_READ_ONLY); }
+    @Override public String getType(Uri u) { String n = String.valueOf(u.getLastPathSegment()); return n.endsWith(".mp4") ? "video/mp4" : n.endsWith(".jpg") ? "image/jpeg" : "image/png"; }
+    @Override public ParcelFileDescriptor openFile(Uri u, String m) throws FileNotFoundException { 
+        // Schreiben darf nur die Kamera, und nur in die eine Datei, für die sie gerade die Erlaubnis bekommen hat
+        if (m.contains("w")) { File f = datei(u); if (!"foto.jpg".equals(f.getName())) throw new FileNotFoundException(); f.getParentFile().mkdirs(); return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_WRITE | ParcelFileDescriptor.MODE_CREATE | ParcelFileDescriptor.MODE_TRUNCATE); }
+        return ParcelFileDescriptor.open(datei(u), ParcelFileDescriptor.MODE_READ_ONLY);
+    }
     @Override public Cursor query(Uri u, String[] p, String s, String[] a, String o) {
         try {
             File f = datei(u); String[] sp = p != null ? p : new String[] {OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE};

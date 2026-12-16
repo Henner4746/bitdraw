@@ -1,0 +1,1911 @@
+{
+ "elefant": {
+  "hell": 0.5
+ },
+ "giraffe": {
+  "dreh": [
+   0,
+   180,
+   0
+  ]
+ },
+ "kuh": {
+  "dreh": [
+   0,
+   90,
+   0
+  ]
+ },
+ "einhorn": {
+  "dreh": [
+   0,
+   180,
+   0
+  ]
+ },
+ "pferd": {
+  "datei": "einhorn.glb",
+  "dreh": [
+   0,
+   180,
+   0
+  ],
+  "farbe": "#9a5f35",
+  "hornlos": true,
+  "verlauf": []
+ },
+ "hirsch": {
+  "dreh": [
+   0,
+   180,
+   0
+  ]
+ },
+ "gorilla": {
+  "dreh": [
+   0,
+   20,
+   0
+  ],
+  "farbe": "#4c4745"
+ },
+ "nashorn": {
+  "dreh": [
+   0,
+   90,
+   0
+  ]
+ },
+ "schildkroete": {},
+ "frosch": {
+  "dreh": [
+   0,
+   90,
+   0
+  ]
+ },
+ "adler": {
+  "dreh": [
+   50,
+   25,
+   0
+  ]
+ },
+ "eule": {
+  "dreh": [
+   0,
+   20,
+   0
+  ]
+ },
+ "pinguin": {
+  "dreh": [
+   0,
+   30,
+   0
+  ]
+ },
+ "huhn": {},
+ "wal": {
+  "dreh": [
+   0,
+   90,
+   0
+  ],
+  "hell": 0.5
+ },
+ "delfin": {
+  "dreh": [
+   0,
+   180,
+   0
+  ],
+  "farbe": "#7c95aa",
+  "verlauf": [
+   [
+    1,
+    -0.08,
+    -0.2,
+    "#e3e9ec"
+   ]
+  ]
+ },
+ "orca": {
+  "dreh": [
+   0,
+   90,
+   0
+  ],
+  "hell": 0.3
+ },
+ "fisch": {
+  "dreh": [
+   0,
+   180,
+   0
+  ],
+  "klar": 0.2
+ },
+ "qualle": {},
+ "biene": {
+  "dreh": [
+   0,
+   90,
+   0
+  ],
+  "klar": 0.1
+ },
+ "schmetterling": {
+  "dreh": [
+   25,
+   30,
+   0
+  ]
+ },
+ "fledermaus": {
+  "dreh": [
+   0,
+   -90,
+   0
+  ],
+  "hell": 0.4
+ },
+ "trex": {
+  "dreh": [
+   0,
+   90,
+   0
+  ]
+ },
+ "triceratops": {
+  "dreh": [
+   0,
+   180,
+   0,
+   -90
+  ]
+ },
+ "mammut": {
+  "dreh": [
+   0,
+   -90,
+   0
+  ]
+ },
+ "flugsaurier": {
+  "dreh": [
+   0,
+   25,
+   0
+  ]
+ },
+ "dna": {
+  "dreh": [
+   0,
+   0,
+   0,
+   50
+  ],
+  "n": 36000
+ },
+ "virus": {
+  "n": 36000
+ },
+ "zelle": {
+  "dreh": [
+   50,
+   0,
+   0
+  ],
+  "sicht": 1
+ },
+ "nervenzelle": {
+  "farbe": "#f0a97c"
+ },
+ "flugzeug": {
+  "ohne": [
+   "Interior",
+   "Inetrior",
+   "Light",
+   "Cockpit",
+   "Storage",
+   "Floor",
+   "Chair",
+   "Cjair",
+   "Plane_0",
+   "BakedCycles"
+  ],
+  "faerben": {
+   "Glass": "#22303c",
+   "Outside_Right": "#f1f3f5",
+   "Outsinde": "#f1f3f5"
+  },
+  "sicht": 6,
+  "dreh": [
+   0,
+   -90,
+   0
+  ],
+  "verlauf": [
+   [
+    0,
+    -0.74,
+    -0.84,
+    "#2f72b8"
+   ]
+  ],
+  "n": 36000
+ },
+ "hubschrauber": {
+  "dreh": [
+   0,
+   180,
+   0
+  ],
+  "n": 36000
+ },
+ "frachtschiff": {
+  "n": 36000
+ },
+ "segelschiff": {
+  "ohne": [
+   "water"
+  ],
+  "hell": 0.42,
+  "klar": 0.3,
+  "dreh": [
+   0,
+   90,
+   0
+  ],
+  "n": 36000
+ },
+ "uboot": {
+  "dreh": [
+   0,
+   -90,
+   0
+  ],
+  "farbe": "#4d6878",
+  "n": 36000
+ },
+ "saturnv": {
+  "n": 36000
+ },
+ "shuttle": {
+  "dreh": [
+   0,
+   75,
+   0
+  ],
+  "n": 36000
+ },
+ "iss": {
+  "n": 36000
+ },
+ "mondlander": {
+  "hell": 0.55,
+  "n": 36000
+ },
+ "hubble": {
+  "dreh": [
+   0,
+   -60,
+   0,
+   35
+  ],
+  "n": 36000
+ },
+ "voyager": {
+  "dreh": [
+   0,
+   -60,
+   0
+  ],
+  "n": 36000
+ },
+ "astronaut": {
+  "n": 36000
+ },
+ "apollokapsel": {
+  "n": 36000
+ },
+ "rover": {
+  "dreh": [
+   0,
+   90,
+   0
+  ],
+  "hell": 0.5,
+  "n": 36000
+ },
+ "dampflok": {
+  "hell": 0.4,
+  "n": 36000
+ },
+ "fahrrad": {
+  "dreh": [
+   0,
+   -90,
+   0
+  ],
+  "n": 36000
+ },
+ "traktor": {
+  "dreh": [
+   0,
+   -90,
+   0
+  ],
+  "klar": 0.02,
+  "sicht": 12,
+  "hell": 0.45,
+  "n": 36000
+ },
+ "bagger": {
+  "dreh": [
+   0,
+   180,
+   0
+  ],
+  "n": 36000
+ },
+ "windmuehle": {
+  "dreh": [
+   0,
+   -60,
+   0
+  ],
+  "n": 36000
+ },
+ "triebwerk": {
+  "dreh": [
+   0,
+   180,
+   0
+  ],
+  "sicht": 4,
+  "n": 36000
+ },
+ "motor": {
+  "dreh": [
+   0,
+   20,
+   0
+  ],
+  "n": 36000
+ },
+ "auto": {
+  "faerben": {
+   "glass": "#2a3a46"
+  },
+  "ohne": [
+   "shadow",
+   "inside",
+   "steering"
+  ],
+  "sicht": 9,
+  "n": 36000
+ },
+ "zug": {
+  "dreh": [
+   0,
+   90,
+   0
+  ],
+  "faerben": {
+   "Glass": "#1c2830",
+   "Cream": "#e9e2d2",
+   "White": "#f4f4f0",
+   "Roof": "#5a5f66",
+   "Body": "#3a3f47"
+  },
+  "sicht": 5,
+  "n": 36000
+ },
+ "baum": {},
+ "rose": {
+  "hell": 0.45
+ },
+ "sonnenblume": {
+  "dreh": [
+   0,
+   -75,
+   0
+  ]
+ },
+ "pilz": {},
+ "apfel": {},
+ "burger": {
+  "sicht": 4
+ },
+ "eiffelturm": {
+  "farbe": "#9a7350",
+  "sicht": 1,
+  "n": 36000
+ },
+ "freiheitsstatue": {
+  "farbe": "#7fb3a2"
+ },
+ "leuchtturm": {
+  "kasten": [
+   0.2,
+   0.2,
+   0.2,
+   0.8,
+   1,
+   0.8
+  ],
+  "n": 36000
+ },
+ "vulkan": {},
+ "drache": {
+  "dreh": [
+   40,
+   50,
+   0
+  ],
+  "hell": 0.5
+ },
+ "gehirn": {
+  "dreh": [
+   0,
+   -60,
+   0
+  ]
+ },
+ "skelett": {
+  "dreh": [
+   0,
+   25,
+   0
+  ]
+ },
+ "schaedel": {
+  "dreh": [
+   0,
+   155,
+   0
+  ]
+ },
+ "hand": {
+  "dreh": [
+   0,
+   -90,
+   0,
+   -90
+  ]
+ },
+ "katze": {
+  "dreh": [
+   -90,
+   153,
+   0,
+   12
+  ]
+ },
+ "baer": {
+  "dreh": [
+   90,
+   90,
+   0
+  ],
+  "farbe": "#80532f"
+ },
+ "hase": {
+  "dreh": [
+   0,
+   90,
+   0
+  ]
+ },
+ "fuchs": {
+  "dreh": [
+   0,
+   90,
+   0
+  ],
+  "farbe": "#dd7830",
+  "verlauf": [
+   [
+    1,
+    -0.2,
+    -0.42,
+    "#3b2a25"
+   ],
+   [
+    0,
+    -0.8,
+    -0.93,
+    "#f3ece2"
+   ]
+  ]
+ },
+ "spinne": {
+  "dreh": [
+   90,
+   50,
+   0
+  ]
+ },
+ "mensch": {
+  "dreh": [
+   0,
+   20,
+   0
+  ],
+  "farbe": "#c9a488"
+ },
+ "ameise": {
+  "dreh": [
+   0,
+   180,
+   0
+  ]
+ },
+ "schwein": {
+  "dreh": [
+   -90,
+   90,
+   0
+  ]
+ },
+ "krokodil": {
+  "farbe": "#66724a"
+ },
+ "muskeln": {
+  "dreh": [
+   0,
+   20,
+   0
+  ]
+ },
+ "organe": {
+  "dreh": [
+   -90,
+   0,
+   0
+  ],
+  "sicht": 4
+ },
+ "verdauung": {
+  "dreh": [
+   -90,
+   0,
+   0
+  ]
+ },
+ "herz": {
+  "dreh": [
+   -90,
+   0,
+   0
+  ],
+  "kasten": [
+   0.25,
+   0,
+   0.575,
+   0.82,
+   1,
+   0.93
+  ],
+  "sicht": 8
+ },
+ "lunge": {
+  "dreh": [
+   -90,
+   0,
+   0
+  ]
+ },
+ "nieren": {
+  "dreh": [
+   -90,
+   0,
+   0
+  ]
+ },
+ "loewe": {
+  "dreh": [
+   0,
+   90,
+   0
+  ],
+  "kasten": [
+   0,
+   0.25,
+   0,
+   1,
+   1,
+   1
+  ],
+  "farbe": "#b98f5c",
+  "verlauf": [
+   [
+    0,
+    0.12,
+    0.42,
+    "#7a4a26"
+   ],
+   [
+    0,
+    0.74,
+    0.86,
+    "#b98f5c"
+   ],
+   [
+    1,
+    -0.22,
+    -0.36,
+    "#b98f5c"
+   ]
+  ],
+  "hell": 0.5,
+  "datei": "loewe2.glb",
+  "satt": 1.0
+ },
+ "hund": {
+  "datei": "hund2.glb",
+  "dreh": [
+   0,
+   180,
+   0
+  ]
+ },
+ "hai": {
+  "dreh": [
+   0,
+   180,
+   0
+  ],
+  "datei": "hai2.glb",
+  "farbe": "#5f7688",
+  "verlauf": [
+   [
+    1,
+    -0.04,
+    -0.14,
+    "#e4e9ea"
+   ]
+  ]
+ },
+ "webb": {
+  "dreh": [
+   25,
+   35,
+   0
+  ],
+  "klar": 0.1,
+  "datei": "webb1.glb",
+  "n": 36000
+ },
+ "auge": {
+  "ohne": [
+   "Cornea"
+  ],
+  "hell": 0.6,
+  "datei": "auge2.glb",
+  "satt": 0.75
+ },
+ "gepard": {
+  "n": 20000
+ },
+ "zebra": {
+  "n": 20000
+ },
+ "panda": {
+  "n": 20000
+ },
+ "eisbaer": {
+  "n": 20000
+ },
+ "kamel": {
+  "n": 20000
+ },
+ "ziege": {
+  "n": 20000
+ },
+ "wildschwein": {
+  "n": 20000
+ },
+ "maus": {
+  "n": 20000
+ },
+ "ratte": {
+  "n": 20000
+ },
+ "meerschwein": {
+  "n": 20000
+ },
+ "dachs": {
+  "n": 20000
+ },
+ "waschbaer": {
+  "n": 20000
+ },
+ "nilpferd": {
+  "n": 20000
+ },
+ "antilope": {
+  "n": 20000
+ },
+ "bison": {
+  "n": 20000
+ },
+ "robbe": {
+  "n": 20000
+ },
+ "buckelwal": {
+  "n": 20000
+ },
+ "weisserhai": {
+  "n": 20000
+ },
+ "hammerhai": {
+  "n": 20000
+ },
+ "manta": {
+  "n": 20000
+ },
+ "clownfisch": {
+  "n": 20000
+ },
+ "koi": {
+  "n": 20000
+ },
+ "anglerfisch": {
+  "n": 20000
+ },
+ "seepferdchen": {
+  "n": 20000
+ },
+ "oktopus": {
+  "n": 20000
+ },
+ "kalmar": {
+  "n": 20000
+ },
+ "krabbe": {
+  "n": 20000
+ },
+ "hummer": {
+  "n": 20000
+ },
+ "garnele": {
+  "n": 20000,
+  "groesstes": true
+ },
+ "seestern": {
+  "n": 20000
+ },
+ "muschel": {
+  "n": 20000
+ },
+ "schneckenhaus": {
+  "n": 20000
+ },
+ "koralle": {
+  "n": 20000
+ },
+ "schnecke": {
+  "n": 20000
+ },
+ "meeresschildkroete": {
+  "n": 20000
+ },
+ "schlange": {
+  "n": 20000
+ },
+ "leguan": {
+  "n": 20000
+ },
+ "chamaeleon": {
+  "n": 20000
+ },
+ "komodowaran": {
+  "n": 20000
+ },
+ "salamander": {
+  "n": 20000,
+  "groesstes": true
+ },
+ "laubfrosch": {
+  "n": 20000,
+  "groesstes": true
+ },
+ "papagei": {
+  "n": 20000
+ },
+ "flamingo": {
+  "n": 20000
+ },
+ "pfau": {
+  "n": 20000
+ },
+ "reiher": {
+  "n": 20000
+ },
+ "schwan": {
+  "n": 20000
+ },
+ "ente": {
+  "n": 20000
+ },
+ "gans": {
+  "n": 20000
+ },
+ "taube": {
+  "n": 20000
+ },
+ "rabe": {
+  "n": 20000
+ },
+ "rotkehlchen": {
+  "n": 20000
+ },
+ "kolibri": {
+  "n": 20000
+ },
+ "specht": {
+  "n": 20000
+ },
+ "tukan": {
+  "n": 20000
+ },
+ "habicht": {
+  "n": 20000
+ },
+ "geier": {
+  "n": 20000
+ },
+ "hahn": {
+  "n": 20000
+ },
+ "marienkaefer": {
+  "n": 20000
+ },
+ "nashornkaefer": {
+  "n": 20000,
+  "groesstes": true
+ },
+ "libelle": {
+  "n": 20000
+ },
+ "heuschrecke": {
+  "n": 20000
+ },
+ "gottesanbeterin": {
+  "n": 20000,
+  "groesstes": true
+ },
+ "muecke": {
+  "n": 20000
+ },
+ "hornisse": {
+  "n": 20000
+ },
+ "skorpion": {
+  "n": 20000
+ },
+ "tausendfuessler": {
+  "n": 20000,
+  "groesstes": true
+ },
+ "raupe": {
+  "n": 20000
+ },
+ "zecke": {
+  "n": 20000
+ },
+ "stegosaurus": {
+  "n": 20000
+ },
+ "velociraptor": {
+  "n": 20000
+ },
+ "spinosaurus": {
+  "n": 20000
+ },
+ "ankylosaurus": {
+  "n": 20000
+ },
+ "trilobit": {
+  "n": 20000
+ },
+ "ammonit": {
+  "n": 20000
+ },
+ "urmensch": {
+  "n": 20000
+ },
+ "gebiss": {
+  "n": 20000
+ },
+ "zahn": {
+  "n": 20000
+ },
+ "blut": {
+  "n": 20000
+ },
+ "antikoerper": {
+  "n": 20000
+ },
+ "haemoglobin": {
+  "n": 20000
+ },
+ "embryo": {
+  "n": 20000
+ },
+ "foetus": {
+  "n": 20000
+ },
+ "wirbelsaeule": {
+  "n": 20000
+ },
+ "wirbel": {
+  "n": 20000
+ },
+ "becken": {
+  "n": 20000
+ },
+ "fuss": {
+  "n": 20000
+ },
+ "kastanie": {
+  "n": 20000
+ },
+ "eichel": {
+  "n": 20000
+ },
+ "eiche": {
+  "n": 20000
+ },
+ "tanne": {
+  "n": 20000
+ },
+ "palme": {
+  "n": 20000
+ },
+ "kaktus": {
+  "n": 20000
+ },
+ "tulpe": {
+  "n": 20000
+ },
+ "orchidee": {
+  "n": 20000
+ },
+ "gaensebluemchen": {
+  "n": 20000
+ },
+ "loewenzahn": {
+  "n": 20000
+ },
+ "seerose": {
+  "n": 20000
+ },
+ "kannenpflanze": {
+  "n": 20000
+ },
+ "bambus": {
+  "n": 20000
+ },
+ "bonsai": {
+  "n": 20000
+ },
+ "farn": {
+  "n": 20000
+ },
+ "weizen": {
+  "n": 20000
+ },
+ "mais": {
+  "n": 20000
+ },
+ "maispflanze": {
+  "n": 20000
+ },
+ "kartoffel": {
+  "n": 20000
+ },
+ "tomate": {
+  "n": 20000
+ },
+ "karotte": {
+  "n": 20000
+ },
+ "paprika": {
+  "n": 20000
+ },
+ "chili": {
+  "n": 20000
+ },
+ "zwiebel": {
+  "n": 20000
+ },
+ "knoblauch": {
+  "n": 20000
+ },
+ "kohl": {
+  "n": 20000
+ },
+ "brokkoli": {
+  "n": 20000
+ },
+ "kuerbis": {
+  "n": 20000
+ },
+ "gurke": {
+  "n": 20000
+ },
+ "aubergine": {
+  "n": 20000
+ },
+ "avocado": {
+  "n": 20000
+ },
+ "banane": {
+  "n": 20000
+ },
+ "erdbeere": {
+  "n": 20000
+ },
+ "kirsche": {
+  "n": 20000
+ },
+ "ananas": {
+  "n": 20000
+ },
+ "wassermelone": {
+  "n": 20000
+ },
+ "weintraube": {
+  "n": 20000
+ },
+ "birne": {
+  "n": 20000
+ },
+ "pfirsich": {
+  "n": 20000
+ },
+ "granatapfel": {
+  "n": 20000
+ },
+ "kiwi": {
+  "n": 20000
+ },
+ "kokosnuss": {
+  "n": 20000
+ },
+ "himbeere": {
+  "n": 20000
+ },
+ "brot": {
+  "n": 20000
+ },
+ "brezel": {
+  "n": 20000
+ },
+ "croissant": {
+  "n": 20000
+ },
+ "kaese": {
+  "n": 20000
+ },
+ "ei": {
+  "n": 20000
+ },
+ "pizza": {
+  "n": 20000
+ },
+ "pommes": {
+  "n": 20000
+ },
+ "hotdog": {
+  "n": 20000
+ },
+ "sushi": {
+  "n": 20000
+ },
+ "taco": {
+  "n": 20000
+ },
+ "doener": {
+  "n": 20000
+ },
+ "ramen": {
+  "n": 20000
+ },
+ "steak": {
+  "n": 20000
+ },
+ "eis": {
+  "n": 20000
+ },
+ "torte": {
+  "n": 20000
+ },
+ "donut": {
+  "n": 20000
+ },
+ "keks": {
+  "n": 20000
+ },
+ "muffin": {
+  "n": 20000
+ },
+ "pfannkuchen": {
+  "n": 20000
+ },
+ "schokolade": {
+  "n": 20000
+ },
+ "kaffeetasse": {
+  "n": 20000
+ },
+ "teekanne": {
+  "n": 20000
+ },
+ "bier": {
+  "n": 20000
+ },
+ "weinfass": {
+  "n": 20000
+ },
+ "motorrad": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "roller": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "bus": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "muellwagen": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "feuerwehr": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "krankenwagen": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "polizeiauto": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "rennwagen": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "oldtimer": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "gelaendewagen": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "wohnwagen": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "gabelstapler": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "kran": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "autokran": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "planierraupe": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "maehdrescher": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "panzer": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "elektrolok": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "strassenbahn": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "ubahn": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "seilbahn": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "zeppelin": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "wrightflyer": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "doppeldecker": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "kampfjet": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "drohne": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "ruderboot": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "kanu": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "segelboot": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "kreuzfahrtschiff": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "wikingerschiff": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "flugzeugtraeger": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "skateboard": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "rollstuhl": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "kinderwagen": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "kutsche": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "falcon9": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "starship": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "satellit": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "teleskop": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "asteroid": {
+  "n": 20000
+ },
+ "globus": {
+  "n": 20000
+ },
+ "windrad": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "solarpanel": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "staudamm": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "bohrinsel": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "getriebe": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "hydraulik": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "elektromotor": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "dampfmaschine": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "reifen": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "wasserpumpe": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "ventil": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "autobatterie": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "batterie": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "gluehbirne": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "zuendkerze": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "platine": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "raspberry": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "prozessor": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "grafikkarte": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "computer": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "laptop": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "telefon": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "fernseher": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "radio": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "kamera": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "schreibmaschine": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "drucker": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "waschmaschine": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "kuehlschrank": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "herd": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "mikrowelle": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "kaffeemaschine": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "siebtraeger": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "staubsauger": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "toaster": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "kuechenmaschine": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "naehmaschine": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "heizkoerper": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "klavier": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "fluegel": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "gitarre": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "egitarre": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "geige": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "schlagzeug": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "trommel": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "trompete": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "saxophon": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "harfe": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "akkordeon": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "mikrofon": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "kopfhoerer": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "grammophon": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "plattenspieler": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "mikroskop": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "kompass": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "sanduhr": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "taschenuhr": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "wecker": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "kuckucksuhr": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "standuhr": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "balkenwaage": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "kuechenwaage": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "vorhaengeschloss": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "schluessel": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "hammer": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "schraube": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "bohrmaschine": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "kettensaege": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "saege": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "zange": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "schraubenschluessel": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "leiter": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "amboss": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "brille": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "schere": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "buch": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "stuhl": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "sofa": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "bett": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "tisch": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "lampe": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "kerze": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "kamin": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "badewanne": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "toilette": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "rucksack": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "koffer": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "regenschirm": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "schuh": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "hut": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "krone": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "ring": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "amethyst": {
+  "n": 20000
+ },
+ "muenze": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "schatztruhe": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "fussball": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "stadion": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "basketball": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "tennisschlaeger": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "hantel": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "schach": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "wuerfel": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "teddy": {
+  "n": 20000
+ },
+ "schwert": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "katana": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "schild": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "ritterruestung": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "roemer": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "griechenhelm": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "armbrust": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "kanone": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "trebuchet": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "tutanchamun": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "sarkophag": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "vase": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "moai": {
+  "n": 20000
+ },
+ "stonehenge": {
+  "n": 20000
+ },
+ "aztekenpyramide": {
+  "n": 20000
+ },
+ "pagode": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "kolosseum": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "burg": {
+  "n": 20000
+ },
+ "kirche": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "notredame": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "moschee": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "wassermuehle": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "holzbruecke": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "hochhaus": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "burjkhalifa": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "haus": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "fachwerkhaus": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "scheune": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "iglu": {
+  "n": 20000
+ },
+ "zelt": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "tipi": {
+  "n": 20000
+ },
+ "brunnen": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "turmvonpisa": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "bigben": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "triumphbogen": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "opernhaus": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "goldengate": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "weihnachtsbaum": {
+  "n": 20000
+ },
+ "schneemann": {
+  "n": 20000
+ },
+ "riesenrad": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "karussell": {
+  "n": 30000,
+  "sicht": 4
+ },
+ "eisberg": {
+  "n": 20000
+ },
+ "berg": {
+  "n": 20000
+ },
+ "wolke": {
+  "n": 20000
+ },
+ "tornado": {
+  "n": 20000
+ },
+ "vogelnest": {
+  "n": 20000
+ },
+ "bienenkorb": {
+  "n": 20000
+ },
+ "greif": {
+  "n": 20000
+ },
+ "phoenix": {
+  "n": 20000
+ }
+}

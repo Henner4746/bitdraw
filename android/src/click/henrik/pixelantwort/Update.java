@@ -45,7 +45,6 @@ public class Update extends BroadcastReceiver {
     static void suchen(Context c, boolean sofort) {
         SharedPreferences p = merker(c); long jetzt = System.currentTimeMillis();
         if (bereit(c) && !sofort) { sagen("bereit", p); return; }
-        if (QUELLE.isEmpty()) { if (sofort) sagen("fehler", p); return; }
         if (laeuft || (!sofort && Math.abs(jetzt - p.getLong("gesucht", 0)) < ABSTAND)) return;
         laeuft = true;
         new Thread(() -> {
