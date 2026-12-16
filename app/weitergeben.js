@@ -8,7 +8,7 @@
   const ADRESSE = window.FORMEN_ORT || '';   // ohne eigene Seite dafür bietet die App keinen Link an
 
   async function packen(a) {
-    const d = { f: a.frage.slice(0, 200), w: a.welt, z: a.plan.map(([, q]) => q), m: a.mehr ? { text: (a.mehr.text || '').slice(0, 700), ...(a.mehr.quelle ? { quelle: a.mehr.quelle } : {}) } : undefined };
+    const d = { f: a.frage.slice(0, 200), w: a.welt, z: a.plan.map(([, q]) => q), m: a.mehr ? { text: (a.mehr.text || '').slice(0, 700), ...(a.mehr.quelle ? { quelle: a.mehr.quelle } : {}), ...(a.mehr.herkunft ? { herkunft: a.mehr.herkunft } : {}) } : undefined };
     return ADRESSE + '#' + b64(await strom(new TextEncoder().encode(JSON.stringify(d)), new CompressionStream('deflate-raw')));
   }
   // Was aus einem Link kommt, ist fremd: Es läuft durch dieselbe Prüfung wie eine Antwort von Claude.
@@ -68,5 +68,42 @@
     } finally { try { enc.close(); } catch (e) { /* schon zu */ } const x = s.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
   }
   window.formCredit = (ids) => { const v = [...new Set((ids || []).map((id) => { const f = window.Formen.K[id].q; return f[1] === 'CC BY 4.0' ? f[0].replace(/^.* von /, '').replace(/^BodyParts3D.*/, 'BodyParts3D/DBCLS') : ''; }).filter(Boolean))]; return v.length ? '3D-Form: ' + v.join(', ') + ', CC BY 4.0' : ''; };
-  window.Weiter = { packen, auspacken, clip };
+
+  // ---------- Als Text: alles, was man in eine Nachricht kopieren will ----------
+  const klar = (a) => a.plan.map(([, q]) => q.schritt || q.formel).filter((q) => q && q.klar && q.klar.trim()).map((q) => (q.name ? q.name + ': ' : '') + q.klar.trim());
+  const werteVon = (a) => ((a.mehr || {}).werte || a.plan.map(([, q]) => q.balken || q.kugel || q.punkt).filter((q) => q && !q.f && (q.gross || q.anzeige)).map((q) => [q.name || (q.x !== undefined ? String(q.x) : ''), q.gross || q.anzeige])).filter((q) => q[0] && q[1]);
+  const abbinder = (a) => (a.id.startsWith('k:') || a.id.startsWith('l:') ? 'Gezeichnet und geschrieben von einer KI mit BitDraw, kann Fehler enthalten.' : 'Erstellt mit BitDraw.');
+  function herkunft(a) { const m = a.mehr || {}; return [(m.annahmen || []).length ? 'Angenommen: ' + m.annahmen.map((q) => `${q.was} ${q.wert}`).join(', ') : '', m.quelle ? `Quelle: ${m.quelle[0]} ${m.quelle[1]}` : m.herkunft === 'geschätzt' ? 'Zahlen geschätzt' : ''].filter(Boolean); }
+  function text(a, satz) {
+    const K = (a.plan[0] && a.plan[0][1].kopf) || {}, schritte = klar(a), W = werteVon(a), m = a.mehr || {}, L = [a.frage, '', K.titel && K.art !== 'zettel' ? K.titel : '', K.art === 'zettel' ? '' : satz, ...(schritte.length ? ['', ...schritte] : []), ...(W.length ? ['', ...W.map((q) => `${q[0]}: ${q[1]}${q[2] ? ` (${q[2]})` : ''}`)] : []), ...(a.dokument ? ['', a.dokument.titel, a.dokument.inhalt] : m.text ? ['', m.text.trim()] : []), '', ...herkunft(a), abbinder(a)];
+    return L.filter((q) => q !== undefined && q !== null).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  // ---------- Als Blatt: helle A4-Seiten, als PDF zum Drucken oder Verschicken ----------
+  const base64 = (b) => new Promise((gut, schlecht) => { const l = new FileReader(); l.onload = () => gut(String(l.result).split(',')[1]); l.onerror = schlecht; l.readAsDataURL(b); });
+  // Kleinster PDF-Schreiber: jede Seite ist ein JPEG in voller Größe
+  async function pdf(S) {
+    const T = new TextEncoder(), teile = [], ab = []; let n = 0; const rein = (x) => { const u = typeof x === 'string' ? T.encode(x) : x; teile.push(u); n += u.length; }, obj = (i, f) => { ab[i] = n; rein(`${i} 0 obj\n`); f(); rein('\nendobj\n'); };
+    rein('%PDF-1.4\n'); obj(1, () => rein('<</Type/Catalog/Pages 2 0 R>>')); obj(2, () => rein(`<</Type/Pages/Count ${S.length}/Kids[${S.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}]>>`));
+    for (let i = 0; i < S.length; i++) { const b = new Uint8Array(await (await new Promise((r) => S[i].toBlob(r, 'image/jpeg', .9))).arrayBuffer()), o = 3 + i * 3, c = 'q 595 0 0 842 0 0 cm /B Do Q'; obj(o, () => rein(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</B ${o + 1} 0 R>>>>/Contents ${o + 2} 0 R>>`)); obj(o + 1, () => { rein(`<</Type/XObject/Subtype/Image/Width ${S[i].width}/Height ${S[i].height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${b.length}>>\nstream\n`); rein(b); rein('\nendstream'); }); obj(o + 2, () => rein(`<</Length ${c.length}>>\nstream\n${c}\nendstream`)); }
+    const x = n, z = ab.length; rein(`xref\n0 ${z}\n0000000000 65535 f \n${ab.slice(1).map((v) => String(v).padStart(10, '0') + ' 00000 n \n').join('')}trailer<</Size ${z}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`); return new Blob(teile, { type: 'application/pdf' });
+  }
+  /* bild: Leinwand mit der fertigen Zeichnung, o.ende: bis zu dieser Zeile reicht das Bild, o.punkte: [[Name, Erklärung]], o.zettel: Rechenzettel als Leinwand */
+  async function merkblatt(a, satz, bild, o) {
+    const B = 1240, H = 1754, R = 96, S = [], K = (a.plan[0] && a.plan[0][1].kopf) || {}, m = a.mehr || {}; let c, g, y;
+    const seite = () => { c = document.createElement('canvas'); c.width = B; c.height = H; g = c.getContext('2d', { alpha: false }); g.fillStyle = '#fff'; g.fillRect(0, 0, B, H); g.textBaseline = 'alphabetic'; S.push(c); y = R + 30; }, platz = (h) => { if (y + h > H - R - 30) seite(); };
+    const zeilen = (t, px, gew, breit) => { g.font = `${gew} ${px}px Overpass, sans-serif`; const L = []; for (const abs of String(t).split('\n')) { let z = ''; for (const w of abs.split(/\s+/)) { const n = z ? z + ' ' + w : w; if (z && g.measureText(n).width > breit) { L.push(z); z = w; } else z = n; } L.push(z); } return L; };
+    const schreib = (t, px, gew = 400, farbe = '#15182e', x = R, nach = 18) => { for (const z of zeilen(t, px, gew, B - R - x)) { platz(px * 1.4); g.font = `${gew} ${px}px Overpass, sans-serif`; g.fillStyle = farbe; g.fillText(z, x, y + px * .9); y += px * 1.4; } y += nach; };
+    seite(); schreib(a.frage, 32, 400, '#5b6486', R, 8); schreib(K.titel || a.frage, 58, 800, '#15182e', R, 22);
+    const q = o.zettel || bild, h0 = o.zettel ? q.height : Math.min(q.height, o.ende), oben = o.zettel ? 0 : Math.min(h0 * .4, (o.titelBis || 0)), hq = h0 - oben, b = Math.min(B - 2 * R, (o.zettel ? 1050 : 760) * q.width / hq), h = b * hq / q.width; platz(h + 20); g.save(); g.beginPath(); g.roundRect((B - b) / 2, y, b, h, 26); g.clip(); g.drawImage(q, 0, oben, q.width, hq, (B - b) / 2, y, b, h); g.restore(); if (o.zettel) { g.strokeStyle = '#d5d9e8'; g.lineWidth = 2; g.beginPath(); g.roundRect((B - b) / 2, y, b, h, 26); g.stroke(); } y += h + 40;
+    if (satz && !o.zettel) schreib(satz, 38, 400, '#15182e', R, 26);
+    const W = werteVon(a), P = a.dokument && !a.dokument.code ? [] : o.punkte || [];
+    if (a.dokument) { schreib(a.dokument.titel, 40, 800, '#15182e', R, 10); schreib(a.dokument.inhalt, a.dokument.code ? 26 : 32); }
+    else if (W.length) { schreib(m.kopf || 'Die Zahlen', 34, 800, '#15182e', R, 6); for (const w of W.slice(0, 14)) { platz(54); g.font = '400 31px Overpass, sans-serif'; g.fillStyle = '#15182e'; g.fillText(zeilen(w[0], 31, 400, 620)[0], R, y + 32); g.font = '800 31px Overpass, sans-serif'; g.textAlign = 'right'; g.fillText(w[1], B - R, y + 32); g.textAlign = 'left'; y += 46; g.fillStyle = '#d5d9e8'; g.fillRect(R, y, B - 2 * R, 2); y += 6; } y += 22; }
+    else if (P.length && !o.zettel) { const da = new Set(); for (const [n, i] of P) { if (da.has(i) || da.size >= 6) continue; da.add(i); schreib(`${n.replace(/^\d{1,2}[.):]?\s+/, '')}: ${i}`, 31, 400, '#15182e', R, 8); } y += 14; }
+    if (m.text && m.text.trim() && !a.dokument) schreib(m.text.trim(), 30, 400, '#333a58');
+    const formen = window.formCredit ? window.formCredit([...new Set(a.plan.map(([, e]) => e.vorlage && e.vorlage.id).filter(Boolean))]) : ''; for (const t of [...herkunft(a), abbinder(a), formen].filter(Boolean)) schreib(t, 23, 400, '#5b6486', R, 2);
+    return pdf(S);
+  }
+  window.Weiter = { packen, auspacken, clip, text, merkblatt, base64 };
 })();

@@ -18,7 +18,7 @@ KI.profil.grenze = .001; r = await lauf(KI, strom(beispiel)); ist(r.f.art === 'g
 
 // So kam es wirklich an: Satz vor der Suche, dann die Antwort ohne Zeilenumbruch, am Ende eine Quellenliste
 r = await lauf(KI, strom('Aktuelle Preise brauchen eine Suche.' + beispiel + '\n\nQuellen:\n- [Seite](https://a.de)')); ist(!r.f && r.z.length === 9, 'Satz vor der ersten Klammer ' + r.z.length);
-r = await lauf(KI, strom(beispiel.replace('{"mehr"', '{"satz":"' + 'lang '.repeat(30) + '"}\n{"mehr"'))); ist(r.z.filter((q) => q.satz).length === 2, 'Zu langer Text wird gekürzt');
+r = await lauf(KI, strom(beispiel.replace('{"mehr"', '{"satz":"' + 'lang '.repeat(40) + '"}\n{"mehr"'))); ist(r.z.filter((q) => q.satz).length === 2, 'Zu langer Text wird gekürzt');
 // Filter
 const p = (kopf, zeile) => { const st = {}; const k = KI.pruefen(JSON.stringify({ kopf }), st); return k && KI.pruefen(JSON.stringify(zeile), st); };
 const modell = { art: 'modell', welt: 'glut', titel: 'x' };
@@ -42,4 +42,8 @@ const a = KI.anfrage('Hallo', [{ frage: 'a', roh: 'b' }]); ist(a.model === 'clau
   q = teste({ art: 'modell' }, { koerper: { form: 'kugel', r: [.1, .1, .1], kreist: { tempo: 99, um: [0, 0, 0] } } }); ist(q[1].koerper.kreist.tempo === 4, 'Drehung begrenzt');
   const foto = K.anfrage('Was ist das?', [], 'data:image/jpeg;base64,QUJD').messages[0].content; ist(foto[0].type === 'image' && foto[0].source.data === 'QUJD' && foto[1].text.includes('Was ist das?'), 'Foto liegt der Frage bei'); ist(K.anfrage('Warum haben Löwen Mähnen?', []).messages[0].content.includes('loewe (Löwe): Mähne'), 'Stellen stehen in der Anfrage'); ist(K.AUFTRAG.includes('elefant, ') && !K.AUFTRAG.includes('undefined'), 'Formenliste im Auftrag');
 }
+{ const st = {}, K = neu(), p = (o) => K.pruefen(JSON.stringify(o), st); p({ kopf: { art: 'balken', titel: 'T', max: 10, anzahl: 2 } });
+  ist(p({ balken: { name: 'Hotel', wert: 5, anzeige: '? €' } }) === null, 'Balken ohne Wert fällt weg'); const b = p({ balken: { name: 'Temperatur der Wandoberfläche im Keller', wert: 5, anzeige: '5' } }); ist(b.balken.name.length <= 30 && b.balken.name.endsWith('…') && !/Wandoberfl/.test(b.balken.name), 'Name endet am Wort: ' + b.balken.name);
+  p({ mehr: { text: 'x', herkunft: 'nachgeschlagen', annahmen: [{ was: 'Steuerklasse', wert: '1', sonst: ['3', '1'] }, { was: 'leer' }] } }); ist(st.mehr.herkunft === 'geschätzt' && st.mehr.annahmen.length === 1 && st.mehr.annahmen[0].sonst.length === 1, 'nachgeschlagen ohne Quelle gilt als geschätzt ' + JSON.stringify(st.mehr)); }
+{ const r = await lauf(neu(), strom('{"kopf":{"art":"tabelle","titel":"Blutdruck"}}\n{"satz":"Über 180 mit Atemnot: 112."}\n{"satz":"Der Mittelwert: 112."}\n{"mehr":{"text":"mmHg ist eine Einheit."}}')); const t = JSON.stringify(r.z); ist(t.includes('Atemnot: Notruf 112.') && t.includes('Mittelwert: 112.'), 'Notruf 112 eindeutig ' + t); }
 console.log(`${gut} bestanden, ${schlecht} fehlgeschlagen`); process.exit(schlecht ? 1 : 0);

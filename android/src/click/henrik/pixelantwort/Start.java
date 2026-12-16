@@ -55,7 +55,7 @@ public class Start extends Activity {
     private final Map<Integer, Leitung> leitungen = new ConcurrentHashMap<>();
 
     @Override protected void onCreate(Bundle alt) {
-        super.onCreate(alt);
+        super.onCreate(alt); stimme = new Stimme(this, () -> rufen("vomSprecher", ""));
         zugang = new Zugang(this);
         rahmen = new FrameLayout(this);
         grund = getColor(R.color.grund); rahmen.setBackgroundColor(grund);
@@ -189,42 +189,23 @@ public class Start extends Activity {
         if (willInstallieren) { willInstallieren = false; if (getPackageManager().canRequestPackageInstalls()) Update.installieren(getApplicationContext()); }
     }
     @Override protected void onStop() { super.onStop(); offen = false; rahmen.postDelayed(still, 2500); }
-    @Override protected void onPause() { super.onPause(); if (sprecher != null && sprecherBereit) sprecher.stop(); web.onPause(); }
+    @Override protected void onPause() { super.onPause(); if (stimme != null) stimme.stopp(); web.onPause(); }
     /** Große Schrift aus den Android-Einstellungen gilt auch hier, höchstens 1,3-fach: darüber passt die Antwort nicht mehr neben das Bild. */
     private void schrift() { web.getSettings().setTextZoom(Math.round(100 * Math.max(1f, Math.min(1.3f, getResources().getConfiguration().fontScale)))); }
     @Override public void onConfigurationChanged(android.content.res.Configuration c) { super.onConfigurationChanged(c); if (web != null) schrift(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
-    @Override protected void onDestroy() { if (sprecher != null) { sprecher.shutdown(); sprecher = null; } Update.zeigen(null); for (Leitung l : leitungen.values()) l.stopp(); rahmen.removeView(web); web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { if (stimme != null) { stimme.schliessen(); stimme = null; } Update.zeigen(null); for (Leitung l : leitungen.values()) l.stopp(); rahmen.removeView(web); web.destroy(); super.onDestroy(); }
 
-    private android.speech.tts.TextToSpeech sprecher; private volatile boolean sprecherBereit; private volatile int satz; private Runnable wartet;
+    private Stimme stimme;
 
     private class Bruecke {
         @JavascriptInterface public String version() { return Update.name(Start.this); }
         // Kurze Impulse als Antwort auf den Finger. Geräte ohne feinen Motor bekommen die einfachen Muster von Android.
-        // Erzählstimme für den Rundgang: die Stimme, die auf dem Handy schon da ist. Nichts geht ins Netz.
-        @JavascriptInterface public void sprich(String text, String sprache) {
-            runOnUiThread(() -> {
-                Runnable los = () -> {
-                    java.util.Locale l = java.util.Locale.forLanguageTag(sprache); int da = sprecher.setLanguage(l);
-                    if (da == android.speech.tts.TextToSpeech.LANG_MISSING_DATA || da == android.speech.tts.TextToSpeech.LANG_NOT_SUPPORTED) { rufen("vomSprecher", ""); return; }
-                    sprecher.setSpeechRate(1.02f); sprecher.speak(text.length() > 1200 ? text.substring(0, 1200) : text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "s" + (++satz));
-                };
-                if (sprecher != null && sprecherBereit) { los.run(); return; }
-                if (sprecher != null) { wartet = los; return; }
-                wartet = los;
-                sprecher = new android.speech.tts.TextToSpeech(getApplicationContext(), ok -> runOnUiThread(() -> {
-                    if (ok != android.speech.tts.TextToSpeech.SUCCESS || sprecher == null) { sprecher = null; wartet = null; rufen("vomSprecher", ""); return; }
-                    sprecherBereit = true;
-                    sprecher.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
-                        @Override public void onStart(String id) { }
-                        @Override public void onDone(String id) { if (id.equals("s" + satz)) rufen("vomSprecher", ""); }
-                        @Override public void onError(String id) { if (id.equals("s" + satz)) rufen("vomSprecher", ""); }
-                    });
-                    if (wartet != null) { Runnable r = wartet; wartet = null; r.run(); }
-                }));
-            });
-        }
-        @JavascriptInterface public void sprichStopp() { runOnUiThread(() -> { wartet = null; satz++; if (sprecher != null && sprecherBereit) sprecher.stop(); }); }
+        // Erzählstimme, siehe Stimme.java
+        @JavascriptInterface public void sprich(String text, String sprache) { runOnUiThread(() -> { if (stimme != null) stimme.sprich(text, sprache); }); }
+        @JavascriptInterface public void sprichStopp() { runOnUiThread(() -> { if (stimme != null) stimme.stopp(); }); }
+        @JavascriptInterface public void stimmen() { runOnUiThread(() -> { if (stimme != null) stimme.auflisten(j -> rufen("vomStimmen", j)); }); }
+        @JavascriptInterface public void stimmeWaehlen(String id) { runOnUiThread(() -> { if (stimme != null) stimme.waehlen(id); }); }
         // Steht das Handy auf stumm oder Vibration, bleibt auch die App still
         @JavascriptInterface public boolean leise() { android.media.AudioManager m = (android.media.AudioManager) getSystemService(AUDIO_SERVICE); return m != null && m.getRingerMode() != android.media.AudioManager.RINGER_MODE_NORMAL; }
         @JavascriptInterface public void fuehlen(String art) {
@@ -279,6 +260,19 @@ public class Start extends Activity {
                     try (FileOutputStream a = new FileOutputStream(f)) { a.write(Base64.decode(daten.substring(daten.indexOf(',') + 1), Base64.DEFAULT)); }
                     datenTeilen(f, "image/png", text);
                 } catch (IOException e) { melden("Das Bild ließ sich nicht erstellen"); }
+            });
+        }
+        @JavascriptInterface public void teilenNur(String inhalt, String titel) {
+            runOnUiThread(() -> { fremd = true; startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, titel).putExtra(Intent.EXTRA_TEXT, inhalt), titel)); });
+        }
+        @JavascriptInterface public void teilenDatei(String b64, String endung, String titel) {
+            if (!"pdf".equals(endung)) return;
+            runOnUiThread(() -> {
+                try {
+                    File f = new File(ablage(), "bitdraw-" + System.currentTimeMillis() + ".pdf");
+                    try (FileOutputStream a = new FileOutputStream(f)) { a.write(Base64.decode(b64, Base64.DEFAULT)); }
+                    datenTeilen(f, "application/pdf", titel);
+                } catch (IOException | IllegalArgumentException e) { melden("Das Blatt ließ sich nicht erstellen"); }
             });
         }
         @JavascriptInterface public void teilenText(String link, String text) {

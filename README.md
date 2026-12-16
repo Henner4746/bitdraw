@@ -11,7 +11,7 @@
 
 Eine Android-App, die Antworten zeichnet statt schreibt. Du fragst, die KI Claude entwirft einen Bauplan, und auf deinem Handy fliegen Teilchen zu einem 3D-Modell, einem Diagramm oder einem Rechenweg zusammen.
 
-> **Stand:** Version 0.21, noch nicht im Store. Eigene Fragen brauchen einen eigenen Claude-API-Schlüssel und kosten Geld. 41 Beispiele und Mathe gehen ohne.
+> **Stand:** Version 0.22, noch nicht im Store. Eigene Fragen brauchen einen eigenen Claude-API-Schlüssel und kosten Geld. 41 Beispiele und Mathe gehen ohne.
 
 <p align="center">
 <picture>

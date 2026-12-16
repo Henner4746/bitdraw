@@ -6,11 +6,17 @@
   const norm = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
   const kreuz = (a, b) => [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]];
 
+  // Licht von einer Seite (Mondphasen, Tag und Nacht): Was der Lichtrichtung abgewandt ist, wird dunkel, aber nicht unsichtbar
+  Z.beleuchten = function (P, licht) {
+    const L = norm(licht), nacht = this.s.hell ? .3 : .13; for (let i = 0; i < P.length; i += 11) { const d = P[i + 3] * L[0] + P[i + 4] * L[1] + P[i + 5] * L[2], f = nacht + (1 - nacht) * Math.max(0, Math.min(1, .5 + d * 7)); for (let j = 6; j < 9; j++) P[i + j] *= f; if (f < .6) P[i + 9] = .98; }   // die Nachtseite glänzt nicht
+    const s = this.s; if (!this.gerade) { this.gerade = true; s.yaw = 0; s.matrix(); }   // Licht von links soll auch von links kommen
+  };
+
   // Platz aufteilen: Hohe Modelle bekommen Beschriftungen links und rechts, breite darüber und darunter
   Z.festAnfang = function () {
     const k = this.k, b = this.r, h = (this.u - this.o) / 2; this.s.fest = true; this.seitlich = k.hoch / k.breit > .95;
     this.mass = .9 * (this.seitlich ? Math.min((b - 66) / k.breit, h / k.hoch) : Math.min(b / k.breit, (h - 46) / k.hoch));
-    this.halb = h; this.marken = []; this.proben = []; this.wege = []; this.groesse = [0, 0, 0]; this.unten = -1e9; this.kasten = null; this.hochPx = 0; this.urZiel = null; this.s.weit = 60; this.boden = false; this.zoomZiel = 0; this.s.vorBild = (dt) => this.festTakt(dt); this.rand = k.breit * this.mass * 1.04; this.auftritt();
+    this.halb = h; this.gerade = false; this.marken = []; this.proben = []; this.wege = []; this.groesse = [0, 0, 0]; this.unten = -1e9; this.kasten = null; this.hochPx = 0; this.urZiel = null; this.s.weit = 60; this.boden = false; this.zoomZiel = 0; this.s.vorBild = (dt) => this.festTakt(dt); this.rand = k.breit * this.mass * 1.04; this.auftritt();
   };
 
   Z.fest = function (k) {
@@ -74,6 +80,7 @@
       const r1 = k.r[0] * m, r2 = Math.max(k.r[1] * m, k.r[0] * m + 1.6), kp = k.kipp || 0; A = Math.PI * (r2 * r2 - r1 * r1); n = gesamt(A); g = Math.max(1.7, 1.75 * Math.sqrt(A / n));
       for (let i = 0; i < n; i++) { const r = Math.sqrt(r1 * r1 + (r2 * r2 - r1 * r1) * (i + .5) / n), t = i * GOLD, x = Math.cos(t) * r, z = Math.sin(t) * r; setze(x, z * Math.sin(kp), z * Math.cos(kp), [0, 0, 0]); }
     }
+    if (k.licht) this.beleuchten(P, k.licht);
     if (k.glas) for (let i = 10; i < P.length; i += 11) { P[i] = 1.7; P[i - 1] = .98; }   // .98: wirft keinen Schatten
     if (!k.glas) for (let i = 0; i < P.length; i += 11) { const q = 1 + .07 * Math.sin(P[i] * .061 + P[i + 2] * .043 + 1.7) * Math.sin(P[i + 1] * .057 - P[i + 2] * .036 + id) + .03 * Math.sin(P[i] * .19 - P[i + 1] * .23 + P[i + 2] * .21); for (let j = 6; j < 9; j++) P[i + j] *= q; }   // große ruhige Flecken, damit Flächen nicht wie Plastik wirken
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9, sx = 0, sy = 0, sz = 0; const anz = P.length / 11, schritt = Math.max(1, Math.floor(anz / 90));
@@ -90,8 +97,9 @@
 
   // Beschriftung anlegen. Wo sie steht, rechnet festTakt in jedem Bild neu aus, damit sie dem Teil beim Drehen folgt.
   Z.festLabel = function (text, id, anker, [x0, x1, y0, y1, z0, z1]) {
+    const bloss = (t) => t.replace(/^\d{1,2}[.):]?\s+(?=\D)/, ''); if (this.marken.some((m) => bloss(m.wort) === bloss(text) && Math.hypot(...m.anker.map((v, i) => v - anker[i])) < this.mass * .42 && (m.wort === text || bloss(m.wort) === m.wort || bloss(text) === text))) return;
     if (this.marken.some((m) => m.wort === text && Math.hypot(...m.anker.map((v, i) => v - anker[i])) < this.mass * .3)) return;   // dasselbe Wort an derselben Stelle steht nur einmal
-    const wort = text, nr = this.marken.length; if (nr >= 14) return; const zahl = /^(\d{1,2})[.):]?\s+(?=\D)/.exec(text), kreis = zahl ? 25 : 0; if (zahl) text = text.slice(zahl[0].length);
+    const wort = text, nr = this.marken.length; if (nr >= 14) return; const zahl = /^(\d{1,2})[.):]?\s+(?=\D|\d(?!\d\d(?!\d)))/.exec(text), kreis = zahl ? 25 : 0; if (zahl) text = text.slice(zahl[0].length);
     const px = 16, b = this.breite(text, px, 400) + kreis + 2, tinte = this.farbeOder(null), T = [], l = { nr, id, wort, nummer: zahl ? +zahl[1] : 0, anker, b, hx: (x1 - x0) / 2, hy: (y1 - y0) / 2, hz: ((z1 || 0) - (z0 || 0)) / 2, seite: 0, reihe: 0, x: null, y: 0, a: 0 };
     const grund = this.s.grund, platte = [], rund = []; 
     if (zahl) { for (let i = 0; i < 210; i++) { const w = i * GOLD, r = Math.sqrt((i + .5) / 210) * 9.6; rund.push(10 + Math.cos(w) * r, Math.sin(w) * r, 0, 0, 0, 0, ...tinte, 1, 2.2); } const Q = []; this.text(Q, zahl[1], 10, -8.4, { px: 13, gew: 800, farbe: grund, aus: 'mitte' }); T.push(...Q); }

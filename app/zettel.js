@@ -11,11 +11,16 @@
   // ---------- Setzen: Kästen aus Strichen. Maß in Zeicheneinheiten, y nach oben, Grundlinie 0 ----------
   const leer = () => ({ b: 0, o: 0, u: 0, S: [] }), schieben = (K, x, y, g = 1) => K.S.map((s) => ({ f: s.f, d: s.d * (g < .8 ? .86 : 1), P: s.P.map((p) => [p[0] * g + x, p[1] * g + y]) }));
   function neben(L) { const R = leer(); for (const K of L) { if (!K.b) continue; if (R.b) R.b += K.ab === undefined ? .7 : K.ab; R.S.push(...schieben(K, R.b, 0)); R.b += K.b; R.o = Math.max(R.o, K.o); R.u = Math.min(R.u, K.u); } return R; }
+  // Zeichen, für die es keine Handschrift gibt: aus der Schrift der App in waagerechte Striche zerlegt, damit nie ein leeres Kästchen dasteht
+  const druck = {}; function gedruckt(z, f) {
+    if (!druck[z]) { const c = document.createElement('canvas'), n = 40; c.width = c.height = n * 2; const g = c.getContext('2d', { willReadFrequently: true }), S = []; let b = 4; try { g.font = `400 ${n}px Overpass, sans-serif`; g.textBaseline = 'alphabetic'; b = Math.max(2, Math.min(n * 1.6, g.measureText(z).width) * 8 / (n * .72)); g.fillText(z, 2, n * 1.4); const D = g.getImageData(0, 0, n * 2, n * 2).data; for (let y = 0; y < n * 2; y += 3) { let an = -1; for (let x = 0; x <= n * 2; x++) { const v = x < n * 2 && D[(y * n * 2 + x) * 4 + 3] > 110; if (v && an < 0) an = x; if (!v && an >= 0) { const k = 8 / (n * .72), Y = (n * 1.4 - y) * k; S.push([[(an - 2) * k, Y], [(x - 2) * k, Y]]); an = -1; } } } } catch (e) { /* ohne Leinwand bleibt die Stelle leer */ } druck[z] = { b: b + .4, S }; }
+    const K = druck[z]; return { b: K.b, o: 8, u: 0, S: K.S.map((P) => ({ f, d: .8, P: P.map((p) => p.slice()) })) };
+  }
   function wort(t, f) {   // Buchstaben tanzen ein wenig, sonst sieht es gedruckt aus
     const R = leer(); for (const z of t) {
       if (z === ' ' || z === ' ') { R.b += 2.4; continue; } if (z === '⁠') continue; const Q = H.zeichen(z);
       if (!Q && '½⅓¼¾⅔'.includes(z)) { const K = wort(['1/2', '1/3', '1/4', '3/4', '2/3']['½⅓¼¾⅔'.indexOf(z)], f); R.S.push(...schieben(K, R.b, 0)); R.b += K.b; R.o = Math.max(R.o, K.o); continue; }
-      if (!Q) { R.S.push({ f, d: 1, P: [[R.b + .6, .2], [R.b + 3, .2], [R.b + 3, 5], [R.b + .6, 5], [R.b + .6, .2]] }); R.b += 4; continue; }
+      if (!Q) { const K = gedruckt(z, f); R.S.push(...schieben(K, R.b, 0)); R.b += K.b; R.o = Math.max(R.o, K.o); continue; }
       const g = 1 + zufall() * .07, dy = zufall() * .34, w = .055 + zufall() * .05; for (const P of Q.S) { R.S.push({ f, d: 1, P: P.map(([x, y]) => [R.b + x * g + y * w, y * g + dy]) }); for (const p of P) { R.o = Math.max(R.o, p[1]); R.u = Math.min(R.u, p[1]); } } R.b += Q.b * g + .25;
     } return R;
   }
@@ -85,10 +90,10 @@
       const K = this.sk, X = (x) => K.x + (x - K.r[0]) * K.gx, Y = (y) => K.y + (K.r[3] - y) * K.gy;
       const strich = (P, f, d = 1) => { const R = []; for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 5)); for (let j = i ? 1 : 0; j <= n; j++) R.push([a[0] + (b[0] - a[0]) * j / n + zufall() * .5, a[1] + (b[1] - a[1]) * j / n + zufall() * .5]); } S.push({ f, d, P: R, sk: true }); };
       // Schilder kommen zum Schluss und suchen sich den Platz, an dem sie am wenigsten verdecken
-      const SCH = [], schild = (t, x, y, f, fest) => { if (t) SCH.push([t, x, y, f, fest]); }; if (!K.pkt) { K.pkt = []; K.box = []; }
+      const SCH = [], schild = (t, x, y, f, fest) => { if (t) SCH.push([t, x, y, f, fest]); }; if (!K.offen) K.offen = []; if (!K.pkt) { K.pkt = []; K.box = []; }
       const setzen = () => { for (const s of S) if (s.sk) K.pkt.push(...s.P); for (const [t, x, y, f, fest] of SCH) {
         const Q = setze(t, f), g = 2, b = Q.b * g, o = Math.max(5, Q.o) * g, h = o - Q.u * g; let best = null; for (const r of fest ? [0] : [0, 10, 20, 32]) for (let i = 0; i < (r ? 8 : 1); i++) { const cx = klemm(x + Math.cos(i * .785) * r * 1.5, b / 2 + 5, this.b - b / 2 - 6), cy = y + Math.sin(i * .785) * r; let k = r * .55; for (const p of K.pkt) if (Math.abs(p[0] - cx) < b / 2 + 3 && Math.abs(p[1] - cy) < h / 2 + 2) k += 14; for (const q of K.box) if (Math.abs(q[0] - cx) < (q[2] + b) / 2 + 3 && Math.abs(q[1] - cy) < (q[3] + h) / 2 + 2) k += 60; if (!best || k < best[0]) best = [k, cx, cy]; }
-        const [, cx, cy] = best; K.box.push([cx, cy, b, h]); for (const s of Q.S) S.push({ f: s.f, d: .85, P: s.P.map((p) => [cx - b / 2 + p[0] * g, cy - h / 2 + o - p[1] * g]) }); } };
+        const [, cx, cy] = best; K.box.push([cx, cy, b, h]); const frage = /\?\s*$/.test(String(t)); if (frage) K.offen.push({ cx, cy, b, h, x, y }); else if (!fest && K.offen.length) { const i = K.offen.findIndex((o) => Math.hypot(o.x - x, o.y - y) < 30); if (i >= 0) { const [o] = K.offen.splice(i, 1); S.push({ f: FARBE[1], d: 1, P: Array.from({ length: 9 }, (_, j) => [o.cx - o.b / 2 - 4 + (o.b + 8) * j / 8, o.cy + o.h / 2 - (o.h) * j / 8]) }); } } for (const s of Q.S) S.push({ f: s.f, d: .85, P: s.P.map((p) => [cx - b / 2 + p[0] * g, cy - h / 2 + o - p[1] * g]) }); } };
       const spitze = (a, b, f) => { const w = Math.atan2(b[1] - a[1], b[0] - a[0]), e = (d) => [b[0] - 9 * Math.cos(w + d), b[1] - 9 * Math.sin(w + d)]; strich([e(-.45), b, e(.45)], f); };
       for (const e of q.malt) {
         const f = farbe(e.ton, FARBE[0]);
@@ -156,7 +161,7 @@
     for (const f of z.funken) { g.globalAlpha = (1 - f.t / .6) * .8; g.fillStyle = f.f; g.beginPath(); g.arc(f.x, f.y - z.roll, 1.4, 0, 7); g.fill(); } g.globalAlpha = 1; if (z.da > .5 && !z.aus) fueller(g, klemm(z.stift[0], 0, z.b), klemm(z.stift[1] - z.roll, 0, z.hoch), z.hebt || 0);
   }
   window.Zettel = {
-    setze, teilen, bild, da: () => !!Z, stand: () => (Z ? { i: Z.i, n: Z.n, alle: Z.St.length, pause: Z.pause, aus: Z.aus, fertig: Z.w ? Math.max(0, Z.n - 1) : Z.n } : null),
+    setze, teilen, bild, da: () => !!Z, stand: () => (Z ? { i: Z.i, n: Z.n, alle: Z.St.length, pause: Z.pause, aus: Z.aus, fertig: Z.w ? Math.max(0, Z.n - 1) : Z.n, ergebnis: ((q) => (q && q.gross && q.klar && !/\?/.test(q.klar) ? q.klar : ''))(Z.St.length && Z.St[Z.St.length - 1].q) } : null),
     neu(k, W, oben, unten, o) { this.weg(); Z = new Blatt(k, W, oben, unten); Object.assign(Z, { bis: Infinity }, o); const c = $('#zettel'); c.hidden = false; c.style.top = oben - 22 + 'px'; c.style.height = unten - oben + 60 + 'px'; schreiben(Z.kopfS, -1); if (o.sofort) { Z.da = 1; fertigZiehen(); } },
     schritt(q) { if (!Z) return; Z.schritt(q); Z.aus = false; if (Z.sofort && Z.n < Z.bis) { const s = Z.St[Z.n++]; for (const t of s.S) Z.zug(t, 1, t.P.length); } },
     ende() { if (!Z) return; Z.ende = true; if (Z.sofort && Z.n < Z.St.length) { Z.sofort = false; if (Z.n) { zeigen(Z.n - 1, false); Z.ruh = 1.5; } else Z.ruh = .2; } else if (Z.sofort && Z.St.length) { zeigen(Z.St.length - 1, false); Z.aus = true; if (Z.beiEnde) Z.beiEnde(); } },

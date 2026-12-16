@@ -309,3 +309,28 @@ h2{font-size:26px;letter-spacing:-.018em}
 #satz b.schrittname{display:block;font-weight:800}
 body:has(#lupe.an) #rundgang{opacity:0;pointer-events:none}
 .karte .ohnebild{position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,var(--leise,#8a90b8) 1px,transparent 1.4px) 0 0/12px 12px;opacity:.35}
+#blatt-text .stimmen{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stimmen .knopf2:first-child{grid-column:1/-1}
+/* 0.22: feste Zeile zur Herkunft, letzte Antwort auf der Startseite, Rundgang mit Knöpfen, winkender Regler */
+#pruef{text-align:left;padding:8px 4px;min-height:44px;pointer-events:none}#pruef.an{pointer-events:auto}
+#quelle{width:100%;text-align:left;background:none;text-decoration:underline;text-decoration-thickness:1px}
+#hinweis.ergebnis{color:var(--akzent);font-weight:800}
+#satz small.rest{font-variant-numeric:tabular-nums}
+#mehr{max-width:47%}#mehr svg{flex:none}
+.reihe button span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#dok{display:flex;align-items:center;gap:10px;flex:1;min-width:0}#dok i{flex:none;line-height:0}#dok svg{width:24px;height:24px;color:var(--akzent)}
+#wasist{font-size:17px;color:var(--leise);margin-bottom:8px}
+#zuletzt{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-top:10px;padding:6px 12px 6px 6px;border-radius:18px;background:color-mix(in srgb,var(--flaeche) 62%,transparent);text-align:left}
+#zuletzt[hidden]{display:none}#zuletzt img{flex:none;width:46px;height:46px;border-radius:13px;object-fit:cover}#zuletzt span{min-width:0;flex:1;line-height:1.2}#zuletzt small{display:block;font-size:14px;color:var(--leise)}#zuletzt b{display:block;font-size:16px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#zuletzt img[hidden]+span{padding-left:8px}
+@media(max-height:730px){#zuletzt{min-height:44px;margin-top:8px}#zuletzt img{width:34px;height:34px;border-radius:10px}#wasist{font-size:15px;margin-bottom:4px}}
+@media(max-height:560px){#zuletzt{display:none}}
+#regler span{gap:10px}#regler b{white-space:nowrap}
+#regler label.winkt::after{animation:wink 1.5s .9s 2 both cubic-bezier(.4,0,.3,1)}@keyframes wink{0%,100%{transform:none}45%{transform:translateX(var(--wink,34px))}}
+@media(prefers-reduced-motion:reduce){#regler label.winkt::after{animation:none}}
+#blatt-text .faelle{display:flex;flex-wrap:wrap;gap:8px}#blatt-text .faelle .knopf2{min-height:46px;min-width:56px;text-align:center}
+#blatt-text .eigener{display:flex;gap:8px;margin-top:10px}#blatt-text .eigener input{flex:1;min-width:0}#blatt-text .eigener .knopf2{flex:none}
+td small{display:block;font-size:14px;font-weight:400;color:var(--leise)}
+[data-tastatur][data-zustand=antwort] #antwort{background:var(--grund);border-radius:18px 18px 0 0;box-shadow:0 0 0 14px var(--grund)}[data-tastatur] #rundgang{display:none}
+#film-leiste{display:flex;justify-content:center;gap:18px;margin-top:14px}#film-leiste button{width:52px;height:52px;border-radius:50%;background:color-mix(in srgb,var(--flaeche) 80%,transparent)}
+#film-halt .los,#film.pause #film-halt .pause{display:none}#film.pause #film-halt .los{display:inline}
+#film{padding-bottom:calc(16px + env(safe-area-inset-bottom))}#film-ende{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}#film-ende[hidden]{display:none}#film-ende button{min-height:54px;text-align:center}#film.ende :is(#film-leiste,#film-wort){display:none}#film.ende #film-ende{margin-top:auto}
+#dok[hidden]{display:none}

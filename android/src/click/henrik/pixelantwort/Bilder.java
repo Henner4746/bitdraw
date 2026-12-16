@@ -18,7 +18,7 @@ public class Bilder extends ContentProvider {
         return new File(new File(getContext().getCacheDir(), "bilder"), n);
     }
     @Override public boolean onCreate() { return true; }
-    @Override public String getType(Uri u) { String n = String.valueOf(u.getLastPathSegment()); return n.endsWith(".mp4") ? "video/mp4" : n.endsWith(".jpg") ? "image/jpeg" : "image/png"; }
+    @Override public String getType(Uri u) { String n = String.valueOf(u.getLastPathSegment()); return n.endsWith(".mp4") ? "video/mp4" : n.endsWith(".pdf") ? "application/pdf" : n.endsWith(".jpg") ? "image/jpeg" : "image/png"; }
     @Override public ParcelFileDescriptor openFile(Uri u, String m) throws FileNotFoundException { 
         // Schreiben darf nur die Kamera, und nur in die eine Datei, für die sie gerade die Erlaubnis bekommen hat
         if (m.contains("w")) { File f = datei(u); if (!"foto.jpg".equals(f.getName())) throw new FileNotFoundException(); f.getParentFile().mkdirs(); return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_WRITE | ParcelFileDescriptor.MODE_CREATE | ParcelFileDescriptor.MODE_TRUNCATE); }
