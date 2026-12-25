@@ -161,7 +161,7 @@ Dann `http://localhost:8823/?zugang` öffnen und zum Beispiel „wie kann ein ko
 - Claude kann sich irren, und manche Figur gerät schief. Der zweite Blick findet nicht jeden Fehler.
 - Hier liegen 116 der 417 Formen. Die übrigen 301 sind zu groß für das Repo und fehlen in einer selbst gebauten App.
 - Die Anmeldung mit ChatGPT ist auf einem echten Handy noch nicht geprüft.
-- In den Angaben zum [Datenschutz](DATENSCHUTZ.md) fehlt noch ein Kontaktweg, und rechtlich geprüft sind sie nicht. Auch die Prüfung des Namens steht noch aus.
+- Die Angaben zum [Datenschutz](DATENSCHUTZ.md) sind nicht rechtlich geprüft. Auch die Prüfung des Namens steht noch aus.
 - Die Oberfläche gibt es nur auf Deutsch.
 
 </details>

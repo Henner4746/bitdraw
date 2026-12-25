@@ -2,7 +2,7 @@
 
 Stand: 25. Dezember 2026, Version 0.24. Der Text beschreibt, was die App tut. Rechtlich geprüft ist er nicht.
 
-**Verantwortlich:** der Entwickler von BitDraw. Name und Anschrift gibt es auf Anfrage. Ein eigener Kontaktweg für Datenschutzfragen fehlt hier noch und wird nachgetragen.
+**Verantwortlich:** der Entwickler von BitDraw. Name und Anschrift gibt es auf Anfrage. Kontakt, auch für Datenschutzfragen: [Issues auf GitHub](https://github.com/Henner4746/bitdraw/issues). Beiträge dort sind öffentlich. Schreib also keine Schlüssel, Passwörter oder privaten Angaben hinein.
 
 - **Auf deinem Handy:** Verlauf, Profil und dein API-Schlüssel. Der Schlüssel ist verschlüsselt gespeichert.
 - **An OpenAI, wenn du dich mit ChatGPT anmeldest:** dieselben Angaben wie unten bei Anthropic, über deine eigene Anmeldung und dein ChatGPT-Abo. BitDraw erhält dabei deine E-Mail-Adresse, deinen Namen und dein Profilbild von OpenAI und speichert davon nur die E-Mail-Adresse und eine Kontokennung auf dem Handy. Die Zugangsdaten für dein Abo liegen dort verschlüsselt. Wie lange OpenAI deine Fragen speichert, regeln die Bedingungen von OpenAI und deine ChatGPT-Einstellungen. Diese Anmeldung ist neu und auf einem echten Handy noch nicht geprüft. Dein Passwort sieht die App nie.
