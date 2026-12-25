@@ -49,6 +49,7 @@ public class Start extends Activity {
     private android.animation.ValueAnimator blende;
     private boolean geladen;
     private Zugang zugang;
+    private ChatGpt gpt;
     static volatile boolean offen;
     private boolean fremd, willInstallieren;   // fremd: Teilen oder Sprache liegt gerade über der App
     private final Runnable still = this::stillInstallieren;
@@ -56,7 +57,7 @@ public class Start extends Activity {
 
     @Override protected void onCreate(Bundle alt) {
         super.onCreate(alt); stimme = new Stimme(this, () -> rufen("vomSprecher", ""));
-        zugang = new Zugang(this);
+        zugang = new Zugang(this); gpt = new ChatGpt(getApplicationContext());
         rahmen = new FrameLayout(this);
         grund = getColor(R.color.grund); rahmen.setBackgroundColor(grund);
         web = new WebView(this);
@@ -104,7 +105,7 @@ public class Start extends Activity {
 
     private WebResourceResponse datei(String pfad) {
         String p = pfad.startsWith("/") ? pfad.substring(1) : pfad;
-        String typ = p.endsWith(".html") ? "text/html" : p.endsWith(".js") ? "text/javascript" : p.endsWith(".css") ? "text/css" : p.endsWith(".woff2") ? "font/woff2" : "application/octet-stream";
+        String typ = p.endsWith(".html") ? "text/html" : p.endsWith(".js") ? "text/javascript" : p.endsWith(".css") ? "text/css" : p.endsWith(".woff2") ? "font/woff2" : p.endsWith(".svg") ? "image/svg+xml" : "application/octet-stream";
         try { return new WebResourceResponse(typ, p.endsWith(".woff2") ? null : "utf-8", getAssets().open(p)); }
         catch (IOException e) { return new WebResourceResponse("text/plain", "utf-8", 404, "Nicht gefunden", null, null); }
     }
@@ -135,6 +136,13 @@ public class Start extends Activity {
     private void rufen(String fn, String arg) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window." + fn + " && " + fn + "(" + arg + ")", null); }); }
 
     private void melden(String t) { Toast.makeText(this, t, Toast.LENGTH_LONG).show(); }
+
+    // Anmeldeseite im Browser des Handys, wenn möglich als Karte über der App. Nie in der eigenen WebView: Die App soll kein Passwort sehen können.
+    private void seite(Uri u) {
+        Bundle k = new Bundle(); k.putBinder("android.support.customtabs.extra.SESSION", null); Intent i = new Intent(Intent.ACTION_VIEW, u).putExtras(k).putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", grund);
+        try { fremd = true; startActivity(i); } catch (ActivityNotFoundException e) { gpt.abbrechen(); rufen("vomChatGpt", JSONObject.quote("Auf diesem Handy fehlt ein Browser für die Anmeldung.")); }
+    }
+    private void nachVorn() { try { startActivity(new Intent(this, Start.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (RuntimeException e) { /* dann tippt der Mensch auf den Knopf im Browser */ } }
 
     // Text aus dem Teilen-Menü anderer Apps
     private void annehmen(Intent i) {
@@ -229,6 +237,16 @@ public class Start extends Activity {
         @JavascriptInterface public void schluesselWeg() { zugang.weg(); rufen("vomZugang", JSONObject.quote("Der Schlüssel ist von diesem Handy gelöscht.")); }
         @JavascriptInterface public void kiStart(int id, String koerper, boolean ersatz) {
             Leitung l = new Leitung(zugang.lesen(), koerper, ersatz, e -> runOnUiThread(() -> web.evaluateJavascript("KI.ereignis(" + id + ",JSON.parse(" + JSONObject.quote(e) + "))", null)), () -> leitungen.remove(id));
+            leitungen.put(id, l); new Thread(l).start();
+        }
+        // ---------- ChatGPT mit dem eigenen Abo, siehe ChatGpt.java ----------
+        @JavascriptInterface public boolean gptDa() { return gpt.da(); }
+        @JavascriptInterface public String gptKonto() { return gpt.konto(); }
+        @JavascriptInterface public void gptAnmelden() { gpt.anmelden(u -> runOnUiThread(() -> seite(u)), t -> { runOnUiThread(Start.this::nachVorn); rufen("vomChatGpt", JSONObject.quote(t)); if (t.isEmpty()) gptListe(); }); }
+        @JavascriptInterface public void gptAbmelden() { new Thread(() -> { boolean gut = gpt.abmelden(); rufen("vomChatGpt", JSONObject.quote(gut ? "Du bist von ChatGPT abgemeldet." : "Auf diesem Handy bist du abgemeldet. OpenAI war gerade nicht erreichbar. Trenne BitDraw zur Sicherheit auch in den ChatGPT-Einstellungen.")); }).start(); }
+        @JavascriptInterface public void gptListe() { new Thread(() -> { try { rufen("vomModelle", gpt.modelle()); } catch (IOException e) { /* die alte Liste gilt weiter */ } }).start(); }
+        @JavascriptInterface public void gptStart(int id, String koerper) {
+            Leitung l = new Leitung(gpt, koerper, e -> runOnUiThread(() -> { if (web != null) web.evaluateJavascript("KI.ereignis(" + id + ",JSON.parse(" + JSONObject.quote(e) + "))", null); }), () -> leitungen.remove(id));
             leitungen.put(id, l); new Thread(l).start();
         }
         @JavascriptInterface public void kiStopp(int id) { Leitung l = leitungen.remove(id); if (l != null) l.stopp(); }

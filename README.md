@@ -9,9 +9,9 @@
 
 # BitDraw
 
-Eine Android-App, die Antworten zeichnet statt schreibt. Du fragst, die KI Claude entwirft einen Bauplan, und auf deinem Handy fliegen Teilchen zu einem 3D-Modell, einem Diagramm oder einem Rechenweg zusammen.
+Eine Android-App, die Antworten zeichnet statt schreibt. Du fragst, eine KI (Claude, auf Wunsch ChatGPT) entwirft einen Bauplan, und auf deinem Handy fliegen Teilchen zu einem 3D-Modell, einem Diagramm oder einem Rechenweg zusammen.
 
-> **Stand:** Version 0.22, noch nicht im Store. Eigene Fragen brauchen einen eigenen Claude-API-Schlüssel und kosten Geld. 41 Beispiele und Mathe gehen ohne.
+> **Stand:** Version 0.24, noch nicht im Store. Eigene Fragen brauchen einen eigenen Claude-API-Schlüssel und kosten Geld. Neu ist die Anmeldung mit ChatGPT Plus oder Pro, sie ist auf einem echten Handy noch nicht geprüft. 41 Beispiele und Mathe gehen ohne.
 
 <p align="center">
 <picture>
@@ -129,7 +129,11 @@ Trotzdem kann eine Antwort falsch sein. Bei Wichtigem also nachsehen.
 
 ## Dein Schlüssel, deine Kosten
 
-Du holst dir einen API-Schlüssel in der [Claude Console](https://platform.claude.com/settings/keys). Ein Claude-Abo gilt dafür nicht. Die App schätzt im Schnitt 5 Cent pro Frage und hält sich an deine Monatsgrenze. Der Schlüssel liegt verschlüsselt auf dem Handy, und deine Fragen gehen direkt an Anthropic, ohne Server dazwischen.
+Du holst dir einen API-Schlüssel in der [Claude Console](https://platform.claude.com/settings/keys). Ein Claude-Abo gilt dafür nicht. Eine Frage kostet etwa 6 Cent, die erste nach einer Pause etwa 18 Cent, und die App hält sich an deine Monatsgrenze. Der Schlüssel liegt verschlüsselt auf dem Handy, und deine Fragen gehen direkt an Anthropic, ohne Server dazwischen. Beim voreingestellten Modell Opus 5.6 speichert Anthropic sie 30 Tage.
+
+Mit ChatGPT Plus oder Pro kannst du dich stattdessen anmelden, dann laufen die Fragen über dein Abo und gehen direkt an OpenAI. Dieser Weg ist neu: Die Anmeldung ist noch auf keinem echten Handy bis zum Ende geprüft. Klappt sie nicht, bleibt der eigene Schlüssel.
+
+Welche Daten wohin gehen, steht in [DATENSCHUTZ.md](DATENSCHUTZ.md).
 
 <p align="center">
 <picture>
@@ -156,7 +160,8 @@ Dann `http://localhost:8823/?zugang` öffnen und zum Beispiel „wie kann ein ko
 - Die gespeicherten Antworten hier stammen von Claude, kamen aber über eine Testumgebung.
 - Claude kann sich irren, und manche Figur gerät schief. Der zweite Blick findet nicht jeden Fehler.
 - Hier liegen 116 der 417 Formen. Die übrigen 301 sind zu groß für das Repo und fehlen in einer selbst gebauten App.
-- Eine Datenschutzerklärung und die Prüfung des Namens stehen noch aus.
+- Die Anmeldung mit ChatGPT ist auf einem echten Handy noch nicht geprüft.
+- In den Angaben zum [Datenschutz](DATENSCHUTZ.md) fehlt noch ein Kontaktweg, und rechtlich geprüft sind sie nicht. Auch die Prüfung des Namens steht noch aus.
 - Die Oberfläche gibt es nur auf Deutsch.
 
 </details>
@@ -185,4 +190,4 @@ Dann `http://localhost:8823/?zugang` öffnen und zum Beispiel „wie kann ein ko
 
 ## Lizenz
 
-Der Code steht unter der [GNU Affero General Public License, Version 3](LICENSE) (AGPL-3.0-only): Du darfst ihn benutzen, ändern und weitergeben. Gibst du eine geänderte Fassung weiter oder bietest sie im Netz an, muss ihr Quelltext ebenfalls offen sein. 3D-Formen, Schrift und Landkarten stammen von anderen und behalten ihre eigenen Lizenzen, siehe [FREMDES.md](FREMDES.md) und [FORMEN.md](FORMEN.md).
+Der Code steht unter der [GNU Affero General Public License, Version 3](LICENSE) (AGPL-3.0-only): Du darfst ihn benutzen, ändern und weitergeben. Gibst du eine geänderte Fassung weiter oder bietest sie im Netz an, muss ihr Quelltext ebenfalls offen sein. 3D-Formen, Schrift und Landkarten stammen von anderen und behalten ihre eigenen Lizenzen, das ChatGPT-Zeichen ist eine Marke von OpenAI, siehe [FREMDES.md](FREMDES.md) und [FORMEN.md](FORMEN.md).

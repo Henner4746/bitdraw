@@ -4,7 +4,7 @@
 
 **Was geändert wurde:** Aus jedem Modell sind bis zu 36.000 Punkte mit Farbe und Richtung geworden. Dabei wurde es gedreht, auf eine Größe gebracht, gesäubert und teils umgefärbt. Die Urheber haben mit dieser App nichts zu tun und empfehlen sie nicht.
 
-**Selbst gerechnet**, also ohne fremdes Modell: Atom, Atomkern, Galaxie, Sonnensystem, Wassermolekül, Weltall. Sie entstehen beim Öffnen aus Formeln in [`app/reise.js`](app/reise.js) und sind als CC0 freigegeben.
+**Selbst gerechnet**, also ohne fremdes Modell: Atom, Atomkern, Autoreifen mit Felge, Blumentopf mit Erde, Eimer, Eisberg, Galaxie, Gewitter, Glas Wasser, Hohlraumdübel in Gipskarton, im Schnitt, Kochtopf, Kurzsichtigkeit ohne und mit Brille, Manometer, Mitochondrium, aufgeschnitten, Pfanne, Putztuch, Rechtes Knie von vorn, ohne Kniescheibe, Sanduhr, Schwarzes Loch, Schüssel, Sonnensystem, Sprühflasche, Titanic, Viertaktmotor, Wasserhahn, Wassermolekül, Weltall, WLAN-Router. Sie entstehen beim Öffnen aus Formeln in [`app/reise.js`](app/reise.js) und sind als CC0 freigegeben.
 
 | Form | Titel und Urheber | Lizenz | Hier |
 |---|---|---|---|

@@ -12,6 +12,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale" android:windowSoftInputMode="adjustResize">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
             <intent-filter android:label="Zeichnen lassen"><action android:name="android.intent.action.SEND" /><category android:name="android.intent.category.DEFAULT" /><data android:mimeType="text/plain" /><data android:mimeType="image/*" /></intent-filter>
+            <intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="bitdraw" android:host="zurueck" /></intent-filter>
         </activity>
         <provider android:name=".Bilder" android:authorities="click.henrik.pixelantwort.bilder" android:exported="false" android:grantUriPermissions="true" />
         <receiver android:name=".Update" android:exported="false" />

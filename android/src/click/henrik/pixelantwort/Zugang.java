@@ -12,12 +12,14 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
-/** Bewahrt den API-Schlüssel auf: AES-GCM, das Geheimnis dazu liegt im Android-Schlüsselspeicher und verlässt das Gerät nie. */
+/** Bewahrt ein Geheimnis auf (API-Schlüssel oder ChatGPT-Anmeldung): AES-GCM, das Geheimnis dazu liegt im Android-Schlüsselspeicher und verlässt das Gerät nie. */
 class Zugang {
-    private static final String NAME = "zugang", ART = "AES/GCM/NoPadding";
+    private static final String ART = "AES/GCM/NoPadding";
+    private final String NAME;
     private final SharedPreferences p;
 
-    Zugang(Context c) { p = c.getSharedPreferences(NAME, Context.MODE_PRIVATE); }
+    Zugang(Context c) { this(c, "zugang"); }
+    Zugang(Context c, String name) { NAME = name; p = c.getSharedPreferences(NAME, Context.MODE_PRIVATE); }
 
     private SecretKey geheim() throws Exception {
         KeyStore s = KeyStore.getInstance("AndroidKeyStore"); s.load(null);

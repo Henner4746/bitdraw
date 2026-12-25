@@ -23,7 +23,7 @@
   precision highp float;
   layout(location=0) in vec3 aA; layout(location=1) in vec4 aB; layout(location=2) in vec3 aN;
   layout(location=3) in vec4 aCa; layout(location=4) in vec4 aCb; layout(location=5) in vec4 aT; layout(location=6) in vec3 aM;
-  uniform vec2 uRes; uniform vec2 uMitte; uniform float uZeit, uDpr, uPuls, uFokus, uFokusMix, uHalo, uZoom, uWirbel, uKern, uRuhe, uFest;
+  uniform vec2 uRes; uniform vec2 uMitte; uniform float uSchub; uniform float uZeit, uDpr, uPuls, uFokus, uFokusMix, uHalo, uZoom, uWirbel, uKern, uRuhe, uFest;
   uniform mat3 uR; uniform vec3 uFinger;
   uniform vec4 uScharf, uFeld, uStoss; uniform vec3 uNeig, uGlut; uniform float uKnall; uniform int uNur; uniform vec4 uSpiegel; uniform vec2 uSchein; uniform float uTitel; uniform float uPunkt, uStreu; flat out float vU;
   uniform highp sampler2D uKarte; uniform float uWeit, uHell; uniform int uProben; uniform vec3 uRand, uUr;
@@ -71,7 +71,7 @@
     if (uStreu > .001 && spin > .5 && spin < 1.5) { float w = smoothstep(.15, 1., sin(aB.y * .016 + aB.x * .009 - uZeit * 1.1) * .5 + .5) * uStreu; p += vec3(sin(aB.y * .03 + uZeit + seed * 6.), cos(aB.x * .03 - uZeit * .8 + seed * 6.), sin(seed * 40. + uZeit)) * vec3(46., 46., 90.) * w * (.25 + seed); }
     vec2 treib = vec2(sin(uZeit * .23 + seed * 40.), cos(uZeit * .19 + seed * 71.));
     p.xy += treib * mix(.05, 26., frei);
-    if (uFinger.z > 0.) { vec2 d = p.xy - uFinger.xy; float l = length(d) + .01; float nah = uFinger.z * exp(-l*l/1300.); if (uFest > .5 && spin > .5 && spin < 1.1) { float r1 = fract(seed * 77.7), r2 = fract(seed * 31.3), auf = step(.45, fract(seed * 11.9)); vec2 wirbel = vec2(cos(r1 * 6.28 + uZeit * 3.), sin(r1 * 6.28 + uZeit * 3.)); p.xy += (d / l * 5. + wirbel * (4. + 20. * r2)) * nah * .5 * auf; p.z += nah * 30. * r2 * auf; } else p.xy += d / l * 34. * nah * mix(.25, 1., frei); }
+    if (uFinger.z > 0.) { vec2 d = p.xy - uFinger.xy + vec2(spin > .5 && spin < 2.5 ? uSchub * e : 0., 0.); float l = length(d) + .01; float nah = uFinger.z * exp(-l*l/1300.); if (uFest > .5 && spin > .5 && spin < 1.1) { float r1 = fract(seed * 77.7), r2 = fract(seed * 31.3), auf = step(.45, fract(seed * 11.9)); vec2 wirbel = vec2(cos(r1 * 6.28 + uZeit * 3.), sin(r1 * 6.28 + uZeit * 3.)); p.xy += (d / l * 5. + wirbel * (4. + 20. * r2)) * nah * .5 * auf; p.z += nah * 30. * r2 * auf; } else p.xy += d / l * 34. * nah * mix(.25, 1., frei); }
     float stoss = 0.;
     if (spin > .5 && spin < 1.5 && aM.z <= 0.) {
       if (uStoss.w >= 0.) { vec3 d = p - uStoss.xyz; float l = length(d) + .01, q = (l - uStoss.w * 620.) / 46.; stoss = exp(-q * q) * exp(-uStoss.w * 2.1); p += d / l * stoss * 24.; }
@@ -81,7 +81,8 @@
     vec3 pq = p, hoch = uR * vec3(0., 1., 0.); float fern = 1.;   // Spiegelung im Boden: derselbe Körper, an der Standfläche umgeklappt
     if (uSpiegel.w > .5) { float h = dot(p - uR * (vec3(0., uSpiegel.x, 0.) - uUr) * uZoom, hoch); if (h > 2.) { gl_Position = vec4(9.); gl_PointSize = 0.; vC = vec4(0.); vFest = 0.; vU = 0.; vS = vec4(0.); return; } pq = p - 2. * h * hoch; fern = exp(h / (uSpiegel.y * uZoom)) * uSpiegel.w; }
     float persp = 1000. / max(120., 1000. - pq.z);
-    vec2 s = (uMitte + pq.xy * persp) / uRes * 2. - 1.;
+    float schub = spin > .5 && spin < 2.5 ? uSchub * e : 0.;   // das Modell rückt zur Seite, Überschrift und Schilder bleiben
+    vec2 s = (uMitte + vec2(schub, 0.) + pq.xy * persp) / uRes * 2. - 1.;
     bool boden = spin > 1.1 && spin < 1.3, koerper = spin > .5 && spin < 1.5 && aM.z <= 0.; float frei0 = aM.y < .5 ? 1. : 0.;
     gl_Position = vec4(s.x, -s.y, uFest > .5 ? (koerper ? clamp(-pq.z / 900., -.85, .85) : frei0 > .5 ? .95 : spin > 2.5 ? (aN.z < -2.5 ? -.94 : aN.z < -1.5 ? -.93 : aN.z < 0. ? -.95 : -.92) : aM.z > 0. ? -.9 : -.95) : 0., 1.);
     float fok = uFokus > .5 && aM.y < 9000. ? (abs(aM.y - uFokus) < .5 ? 1.25 : mix(1., .5, uFokusMix)) : 1.;
@@ -164,9 +165,9 @@
       const binde = (vs) => { const p = gl.createProgram(); gl.attachShader(p, bau(gl.VERTEX_SHADER, vs)); gl.attachShader(p, bau(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
       let p; this.schatten = !/ohneschatten/.test(location.search) && !o.ohneSchatten; const ohne = VS.replace('#version 300 es\n', '#version 300 es\n#define OHNE_SCHATTEN 1\n');   // Kann ein Grafiktreiber die Schattenkarte nicht, geht es ohne weiter
       try { p = binde(this.schatten ? VS : ohne); } catch (e) { console.error(e); this.schatten = false; p = binde(ohne); } this.p = p;
-      this.namen = () => { this.u = {}; for (const k of ['uRes','uMitte','uZeit','uDpr','uPuls','uFokus','uFokusMix','uHalo','uZoom','uWirbel','uKern','uRuhe','uFest','uGrund','uLinie','uText','uR','uFinger','uForm','uAdd','uKarte','uWeit','uHell','uRand','uUr','uProben','uScharf','uFeld','uPunkt','uStreu','uStoss','uNeig','uGlut','uKnall','uNur','uSpiegel','uTitel','uSchein','uLebN','uLebA','uLebB','uLebC','uLebMix']) this.u[k] = gl.getUniformLocation(this.p, k); }; this.namen(); this.ohneSchatten = () => { if (!this.schatten) return; this.schatten = false; this.p = binde(ohne); this.namen(); if (this.beiOhne) this.beiOhne(); };
+      this.namen = () => { this.u = {}; for (const k of ['uRes','uMitte','uSchub','uZeit','uDpr','uPuls','uFokus','uFokusMix','uHalo','uZoom','uWirbel','uKern','uRuhe','uFest','uGrund','uLinie','uText','uR','uFinger','uForm','uAdd','uKarte','uWeit','uHell','uRand','uUr','uProben','uScharf','uFeld','uPunkt','uStreu','uStoss','uNeig','uGlut','uKnall','uNur','uSpiegel','uTitel','uSchein','uLebN','uLebA','uLebB','uLebC','uLebMix']) this.u[k] = gl.getUniformLocation(this.p, k); }; this.namen(); this.ohneSchatten = () => { if (!this.schatten) return; this.schatten = false; this.p = binde(ohne); this.namen(); if (this.beiOhne) this.beiOhne(); };
       const ps = this.ps = gl.createProgram(); gl.attachShader(ps, bau(gl.VERTEX_SHADER, SVS)); gl.attachShader(ps, bau(gl.FRAGMENT_SHADER, SFS)); gl.linkProgram(ps); if (!gl.getProgramParameter(ps, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(ps));
-      this.us = {}; for (const k of ['uZeit', 'uZoom', 'uWeit', 'uR', 'uUr', 'uLebN', 'uLebA', 'uLebB', 'uLebC', 'uLebMix']) this.us[k] = gl.getUniformLocation(ps, k); this.weit = 200; this.ur = [0, 0, 0]; this.hell = false; this.rand = [.3, .4, .6];
+      this.us = {}; for (const k of ['uZeit', 'uZoom', 'uWeit', 'uR', 'uUr', 'uLebN', 'uLebA', 'uLebB', 'uLebC', 'uLebMix']) this.us[k] = gl.getUniformLocation(ps, k); this.weit = 200; this.schub = this.schubZiel = 0; this.ur = [0, 0, 0]; this.hell = false; this.rand = [.3, .4, .6];
       this.karte = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.karte); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, SK, SK, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
       this.fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.karte, 0); const tief = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, tief); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, SK, SK); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, tief); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -199,13 +200,13 @@
     }
     drehen(x, y, z) { const R = this.R; return [R[0]*x+R[3]*y+R[6]*z, R[1]*x+R[4]*y+R[7]*z, R[2]*x+R[5]*y+R[8]*z]; }
     // Punkt im Modell -> Bildschirm
-    schirm(x, y, z) { const q = this.drehen(x - this.ur[0], y - this.ur[1], z - this.ur[2]).map((v) => v * this.zoom), p = 1000 / (1000 - q[2]); return [this.mitte[0] + q[0] * p, this.mitte[1] + q[1] * p, q[2]]; }
+    schirm(x, y, z) { const q = this.drehen(x - this.ur[0], y - this.ur[1], z - this.ur[2]).map((v) => v * this.zoom), p = 1000 / (1000 - q[2]); return [this.mitte[0] + this.schub + q[0] * p, this.mitte[1] + q[1] * p, q[2]]; }
     jetzt(i) {   // sichtbare Stelle eines Teilchens, damit der nächste Flug dort beginnt
       const [A, B, N, , , T, M] = this.d, t = Math.max(0, Math.min(1, (this.zeit - T[i*4]) / T[i*4+1]));
       let x = B[i*4], y = B[i*4+1], z = B[i*4+2]; const s = B[i*4+3], aus = this.lage;
       if (s > .5) { const R = this.R, p = x - this.ur[0], q0 = y - this.ur[1], r = z - this.ur[2], zo = this.zoom; x = (R[0] * p + R[3] * q0 + R[6] * r) * zo; y = (R[1] * p + R[4] * q0 + R[7] * r) * zo; z = (R[2] * p + R[5] * q0 + R[8] * r) * zo; if (s > 2.5) { const k = Math.round(B[i*4]), L = this.linien, q = this.texte, f = N[i*3+2]; x = f < 0 ? q[k*3] + N[i*3] : L[k*4] + (L[k*4+2] - L[k*4]) * f; y = f < 0 ? q[k*3+1] + N[i*3+1] : L[k*4+1] + (L[k*4+3] - L[k*4+1]) * f; z = 30; } else if (s > 1.5) { x += N[i*3]; y += N[i*3+1]; } }
       if (M[i*3+2] > 0) { aus[0] = x; aus[1] = y; aus[2] = z; aus[3] = 1; return aus; }
-      const e = t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3) / 2, k = i * 3;
+      const e = t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3) / 2, k = i * 3; if (s > .5 && s < 2.5) x += this.schub;   // mal e beim Mischen
       aus[0] = A[k] + (x - A[k]) * e; aus[1] = A[k+1] + (y - A[k+1]) * e; aus[2] = A[k+2] + (z - A[k+2]) * e; aus[3] = e; return aus;   // immer dasselbe Feld, gleich auslesen
     }
     starten(i, warten, dauer) {
@@ -308,10 +309,10 @@
       let kino = this.kino && this.stufe < 2 ? this.kino : null; if (kino) try { kino.anfang(this.c.width, this.c.height); } catch (e) { console.warn('Kino aus:', e.message); kino = this.kino = null; gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.karte);
       gl.viewport(0, 0, this.c.width, this.c.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(this.p); gl.uniform1i(u.uKarte, 0); gl.uniform4f(u.uStoss, ...this.stoss); gl.uniform1f(u.uKnall, this.knall); this.titel += (this.titelZiel - this.titel) * Math.min(1, dt * 5); gl.uniform1f(u.uTitel, this.titel); gl.uniform4f(u.uSpiegel, 0, 1, 0, 0); gl.uniform3f(u.uNeig, this.neig[0], this.neig[1], ruhig() ? 0 : this.hell ? .55 : 1); gl.uniform3f(u.uGlut, ...this.glut); this.lebenSenden(u); gl.uniform4f(u.uFeld, ...this.feld); gl.uniform1f(u.uPunkt, this.punkt); gl.uniform1f(u.uStreu, this.streu); gl.uniform1i(u.uProben, [16, 5, 1][this.stufe]); gl.uniform1f(u.uWeit, this.weit * this.zoom); gl.uniform1f(u.uHell, this.hell ? 1 : 0); gl.uniform3f(u.uRand, ...this.rand); gl.uniform3f(u.uUr, ...this.ur);
-      this.scharfMix += (this.scharfZiel - this.scharfMix) * Math.min(1, dt * 5); { const q = this.drehen(this.scharf[0] - this.ur[0], this.scharf[1] - this.ur[1], this.scharf[2] - this.ur[2]); this.scharfOrt2 = q.map((v) => v * this.zoom); gl.uniform4f(u.uScharf, q[0] * this.zoom, q[1] * this.zoom, q[2] * this.zoom, this.scharfMix < .01 ? 0 : this.scharfMix); }
+      { const z = this.fest && Number.isFinite(this.schubZiel) ? this.schubZiel : 0; this.schub = Math.abs(z - this.schub) < .2 ? z : this.schub + (z - this.schub) * Math.min(1, dt * 2.5); } this.scharfMix += (this.scharfZiel - this.scharfMix) * Math.min(1, dt * 5); { const q = this.drehen(this.scharf[0] - this.ur[0], this.scharf[1] - this.ur[1], this.scharf[2] - this.ur[2]); this.scharfOrt2 = q.map((v) => v * this.zoom); gl.uniform4f(u.uScharf, q[0] * this.zoom, q[1] * this.zoom, q[2] * this.zoom, this.scharfMix < .01 ? 0 : this.scharfMix); }
       const add = w.add && !this.fest; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, add ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
       if (this.fest) { gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); }
-      gl.uniform2f(u.uRes, this.W, this.H); gl.uniform2f(u.uMitte, this.mitte[0], this.mitte[1]); gl.uniform1f(u.uZeit, this.zeit); gl.uniform1f(u.uDpr, this.dpr);
+      gl.uniform2f(u.uRes, this.W, this.H); gl.uniform2f(u.uMitte, this.mitte[0], this.mitte[1]); gl.uniform1f(u.uSchub, this.schub); gl.uniform1f(u.uZeit, this.zeit); gl.uniform1f(u.uDpr, this.dpr);
       gl.uniform1f(u.uPuls, this.puls); gl.uniform1f(u.uFokus, this.fokus || (this.fokusMix > .02 ? this.letzter || 0 : 0)); gl.uniform1f(u.uFokusMix, this.fokusMix); if (this.fokus) this.letzter = this.fokus;
       gl.uniform1f(u.uZoom, this.zoom); gl.uniform1f(u.uWirbel, w.wirbel); gl.uniform1f(u.uKern, this.kern); this.ruhe += (this.ruheZiel - this.ruhe) * Math.min(1, dt * 2); gl.uniform1f(u.uRuhe, this.ruhe); gl.uniformMatrix3fv(u.uR, false, this.R); gl.uniform3f(u.uFinger, ...this.finger);
       gl.uniform1f(u.uForm, this.fest ? 2 : w.form); gl.uniform1f(u.uAdd, add ? 1 : 0); gl.uniform1f(u.uFest, this.fest ? 1 : 0); gl.uniform3f(u.uGrund, ...this.grund); if (this.fest) { gl.uniform4fv(u.uLinie, this.linien); gl.uniform3fv(u.uText, this.ohneWort ? new Float32Array(this.texte.length) : this.texte); }

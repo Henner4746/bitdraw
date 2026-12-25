@@ -72,14 +72,14 @@
       s.teil(Q, { id: 1, spin: 1, zug: .55, dauer: .75, reihe: (p, i) => (p[i] + b) / (2 * b) }); let t = 0; s.yaw = -.95; s.kipp = .28; s.zoom = 1.35; s.vorBild = (dt) => { t += dt; const e = 1 - Math.pow(1 - Math.min(1, t / 1.5), 4); s.yaw = -.95 * (1 - e) + .1 * Math.max(0, t - 1.5); s.kipp = .28 * (1 - e); s.zoom = 1.35 - .35 * e; };
     }
     // ---------- Ablauf ----------
-    leeren(halten) { this.s.streu = 0; this.s.knallZiel = 0; this.s.knallHalt = false; this.zerlegt = null; this.s.leben = []; this.s.lebZiel = 1; this.s.boden = null; this.s.schein = null; this.s.titelZiel = 1; this.menge = null; this.reise = null; this.s.saumOben = 0; this.s.feld = [0, 0, 0, 0]; this.s.punkt = 1; this.kreisel = null; this.drehungen = null; this.s.pulsHz = 0; this.formen = null; this.lebend = []; this.ziffern = []; this.R = null; this.reglerNeu = false; this.kasten = null; this.boden = false; this.urZiel = null; this.zoomZiel = 0; this.s.scharfZiel = 0; this.s.allesLoesen(halten); this.treffer = []; this.s.pulsAn = false; this.motiv = null; this.s.kern = 0; this.s.ur = [0, 0, 0]; this.groesse = null; this.s.fest = false; this.s.vorBild = null; this.s.wiegen = 0; this.s.yaw = 0; this.s.kipp = 0; this.s.kamY = this.s.kamX = 0; this.auf = null; this.s.drehX = this.s.drehY = 0; this.s.zoom = 1; this.art = ''; this.labels = []; this.sonne = null; this.leer = []; }
+    leeren(halten) { this.ein = 0; this.s.streu = 0; this.s.knallZiel = 0; this.s.knallHalt = false; this.zerlegt = null; this.s.leben = []; this.s.lebZiel = 1; this.s.boden = null; this.s.schein = null; this.s.titelZiel = 1; this.menge = null; this.reise = null; this.s.saumOben = 0; this.s.feld = [0, 0, 0, 0]; this.s.punkt = 1; this.kreisel = null; this.drehungen = null; this.s.pulsHz = 0; this.formen = null; this.lebend = []; this.ziffern = []; this.R = null; this.reglerNeu = false; this.kasten = null; this.boden = false; this.urZiel = null; this.zoomZiel = 0; this.s.scharfZiel = 0; this.s.allesLoesen(halten); this.treffer = []; this.s.pulsAn = false; this.motiv = null; this.s.kern = 0; this.s.ur = [0, 0, 0]; this.groesse = null; this.s.fest = false; this.s.vorBild = null; this.s.wiegen = 0; this.s.yaw = 0; this.s.kipp = 0; this.s.kamY = this.s.kamX = 0; this.auf = null; this.s.drehX = this.s.drehY = 0; this.s.zoom = 1; this.art = ''; this.labels = []; this.sonne = null; this.leer = []; }
     denken(frage) {
       this.leeren(); this.s.versetzen(this.feld.x + this.feld.b / 2, this.feld.y + this.feld.h / 2); this.art = 'denken'; const form = frage && window.Formen && window.Formen.raten(frage), da = form && window.Formen.lager.has(form) && this.ahnung(form); if (form && !da) window.Formen.laden(form).then((f) => { if (f && this.art === 'denken' && this.gedacht === frage) { const t = this.s; this.schriftBehalten(() => this.ahnung(form)); t.dirty = true; } }); this.gedacht = frage; const P = [], c = [this.ton(0), this.ton(1), this.ton(2)]; this.art = 'denken';
       // Wirbel: zwei Spiralarme um einen glühenden Kern, dazu ein dünner Strahl nach oben und unten
       const NW = this.s.N > 60000 ? 26000 : 14000; for (let i = 0; !da && i < NW; i++) { const q = Math.random(), arm = i % 3, rr = Math.pow(q, .62), R = 12 + rr * Math.min(190, this.feld.b * .5), w = arm * 2.094 + rr * 5.2 + (Math.random() - .5) * (.35 + .9 * (1 - rr)), d = (Math.random() - .5) * (26 * Math.exp(-rr * 5) + 5), kern = Math.exp(-rr * 5.5); if (i % 46 === 0) { const h = (Math.random() - .5), s2 = Math.abs(h) * 12; P.push((Math.random() - .5) * s2, h * 330, (Math.random() - .5) * s2, 0, 0, 0, ...c[0], .5 * (1 - Math.abs(h) * 1.8), 1.5); continue; } P.push(R * Math.cos(w), d, R * Math.sin(w), 0, 0, 0, ...c[arm === 2 ? 0 : arm].map((v) => v + (1 - v) * kern), .28 + .6 * kern + .2 * Math.random(), 1.1 + 1.1 * Math.random()); }
       if (!da) this.s.kipp = -.62; const uhr = { t: 0 }; if (!da) this.s.vorBild = (dt) => { uhr.t += dt; this.s.yaw -= dt * (1.1 + Math.min(2.2, uhr.t * .12)); this.s.kipp = -.62 + .2 * Math.sin(uhr.t * .5); this.s.zoom = 1 + .05 * Math.sin(uhr.t * 2.2); }; if (!da) this.s.teil(P, { id: 1, spin: 1, dauer: .8 }); if (!frage) return;
       const f = this.feld, Q = [], kurz = frage.length > 90 ? frage.slice(0, 88).replace(/\s+\S*$/, '') + ' …' : frage; let px = 27, zl; do { zl = this.umbrechen(kurz, px, 800, f.b); px -= 1; } while (zl.length > 3 && px > 17); px += 1;
-      zl.slice(0, 4).forEach((t, i) => this.text(Q, t, -f.b / 2, -f.h / 2 + i * px * 1.16, { px, gew: 800, farbe: rgb(this.w.leise) })); this.s.teil(Q, { id: 9998, zug: .5, dauer: .7 });
+      zl.slice(0, 4).forEach((t, i) => this.text(Q, t, -f.b / 2, -f.h / 2 + i * px * 1.16, { px, gew: 800, farbe: rgb(this.w.leise) })); this.s.teil(Q, { id: 9998, zug: .15, dauer: .35 });
     }
     // Das Foto löst sich in Punkte auf, bekommt Tiefe und atmet, bis die Antwort aus ihm herausfließt.
     async fotoWolke(daten, frage) {
@@ -92,7 +92,7 @@
       const weich = (A, s) => { const Q = new Float32Array(w * h); for (let y = 0; y < h; y++) { let a = 0, c = 0; for (let x = -s; x < w; x++) { if (x + s < w) { a += A[y * w + x + s]; c++; } if (x - s - 1 >= 0) { a -= A[y * w + x - s - 1]; c--; } if (x >= 0) Q[y * w + x] = a / c; } } const R = new Float32Array(w * h); for (let x = 0; x < w; x++) { let a = 0, c = 0; for (let y = -s; y < h; y++) { if (y + s < h) { a += Q[(y + s) * w + x]; c++; } if (y - s - 1 >= 0) { a -= Q[(y - s - 1) * w + x]; c--; } if (y >= 0) R[y * w + x] = a / c; } } return R; };
       const s0 = Math.max(2, Math.round(w / 34)); T = weich(weich(T, s0), s0); const P = []; for (let i = 0; i < w * h; i++) { const x = i % w, y = Math.floor(i / w); P.push((x + .5 - w / 2) * r, (y + .5 - h / 2) * r + 22, (T[i] - .45) * 150, 0, 0, 0, ...[0, 1, 2].map((j) => Math.pow(D[i * 4 + j] / 255, hell)), 1, r * 1.5); }
       const s = this.s; s.kipp = 0; s.yaw = 0; let t = 0; s.vorBild = (dt) => { t += dt; s.yaw = Math.sin(t * .9) * .42 * Math.min(1, t / 2); s.kipp = Math.sin(t * .6) * .12; s.streu = Math.min(1, Math.max(0, t - 2.2) / 5) * (.65 + .35 * Math.sin(t * 1.7)); }; s.teil(P, { id: 1, spin: 1, zug: .7, dauer: .9, reihe: (p, j) => (p[j + 1] + H / 2) / H });
-      const Q = [], px = 22; this.umbrechen(frage, px, 800, f.b).slice(0, 2).forEach((z, i) => this.text(Q, z, -f.b / 2, -f.h / 2 + i * 26, { px, gew: 800, farbe: rgb(this.w.leise) })); s.teil(Q, { id: 9998, zug: .4, dauer: .7 }); this.gedacht = null;
+      const Q = [], px = 22; this.umbrechen(frage, px, 800, f.b).slice(0, 2).forEach((z, i) => this.text(Q, z, -f.b / 2, -f.h / 2 + i * 26, { px, gew: 800, farbe: rgb(this.w.leise) })); s.teil(Q, { id: 9998, zug: .15, dauer: .35 }); this.gedacht = null;
     }
     schriftBehalten(f) { const s = this.s, M = s.d[6], weg = []; for (let i = 0; i < s.N; i++) if (M[i * 3 + 1] > 0 && M[i * 3 + 1] < 9000) { s.alsStaub(i, 0, .9); weg.push(i); } s.mischen(weg); s.frei.push(...weg); s.naechste = Math.max(2, s.naechste); f(); }
     zeile(z) { for (const k of ['kopf', 'punkt', 'balken', 'knoten', 'kante', 'koerper', 'strom', 'marke', 'strecke', 'vieleck', 'winkel', 'formel', 'kurve', 'stelle', 'pol', 'kreis', 'ecke', 'bauteil', 'kugel', 'mal', 'vorlage']) if (z[k]) this[k](z[k]); if (z.zeile) this.reihe(z.zeile); }
@@ -124,9 +124,21 @@
     achsen() {
       const k = this.k, P = [], le = rgb(this.w.leise); this.gu = this.u - 24; this.go = this.o + 26;
       this.X = (v) => this.l + 4 + (v - k.x[0]) / (k.x[1] - k.x[0]) * (this.r - this.l - 10); this.Y = (v) => this.gu - (v - k.y[0]) / (k.y[1] - k.y[0]) * (this.gu - this.go);
-      for (const v of k.stufen || []) { const y = this.Y(v); this.punktlinie(P, this.l, y, this.r, y, le, v === k.y[0] ? .9 : .5, v === k.y[0] ? 2.5 : 6); if (v !== k.y[0]) { const t = this.text(P, v + (k.kurz ? ' ' + k.kurz : ''), this.l + 3, y - 21, { px: 15, farbe: le }); this.leer.push([this.l, y - 22, this.l + t.b + 8, y]); } }
-      for (const v of k.marken || []) this.text(P, v + (k.marke ? '\u00a0' + k.marke : ''), Math.max(this.l + 16, Math.min(this.r - 16, this.X(v))), this.gu + 6, { px: 15, farbe: le, aus: 'mitte' });
+      for (const v of k.stufen || []) { const y = this.Y(v); this.punktlinie(P, this.l, y, this.r, y, le, v === k.y[0] ? .9 : .5, v === k.y[0] ? 2.5 : 6); }
+      this.stufenOffen = (k.stufen || []).filter((v) => v !== k.y[0]);
+      { const M = k.marken || [], T = M.map((v, i) => (k.namen && k.namen.length === M.length && k.namen[i]) || String(v).replace('.', ',') + (k.marke ? '\u00a0' + k.marke : '')), eng = M.length > 1 ? Math.min(...M.slice(1).map((v, i) => Math.abs(this.X(v) - this.X(M[i])))) : 1e9; let px = 15; const breit = () => Math.max(0, ...T.map((t) => this.breite(t, px, 400))); while (px > 11.5 && breit() + 5 > eng) px -= .5; let kurz = breit() + 3 > eng; if (kurz && k.namen) { T.forEach((t, i) => { T[i] = t[0]; }); px = 13; kurz = breit() + 3 > eng; } const schritt = kurz ? Math.ceil((breit() + 6) / eng) : 1;   // passt nicht alles, dann gleichmäßig weniger, nie nur die ersten
+      M.forEach((v, i) => { if (i % schritt) return; const h = this.breite(T[i], px, 400) / 2; this.text(P, T[i], Math.max(this.l - 8 + h, Math.min(this.r + 8 - h, this.X(v))), this.gu + 6, { px, farbe: le, aus: 'mitte' }); }); }
       this.s.teil(P, { zug: .5, reihe: (p, q) => (p[q] - this.l) / (this.r - this.l) });
+    }
+    // Achsenzahlen erst, wenn die Linie steht: Jede sucht sich die Stelle, an der sie der Linie nicht in die Quere kommt
+    stufenSchreiben() {
+      const S = this.stufenOffen, L = this.spur; if (!S || !S.length || !L) return; this.stufenOffen = null; const k = this.k, le = rgb(this.w.leise), P = [], hoehe = (x) => { for (let i = 1; i < L.length; i++) if (x <= L[i][0]) { const [a, b] = L[i - 1], [c, d] = L[i]; return b + (d - b) * Math.max(0, Math.min(1, (x - a) / (c - a || 1))); } return L[L.length - 1][1]; };
+      const komma = Math.min(3, Math.max(...S.map((v) => (String(v).split('.')[1] || '').length)));
+      for (const v of S) { const y = this.Y(v), t = v.toLocaleString('de-DE', { minimumFractionDigits: komma, maximumFractionDigits: komma }) + (k.kurz ? ' ' + k.kurz : ''), b = this.breite(t, 15, 400); const platz = (x, o) => Math.min(...[0, .5, 1].map((q) => hoehe(x + b * q)).map((h) => (h < o - 3 ? o - 3 - h : h - o - 21)));
+        // alle am linken Rand, über der Hilfslinie, notfalls darunter; nur wenn beides die Linie trifft, rückt die Zahl nach rechts
+        let ort = null; for (let i = 0; i <= 12 && !ort; i++) for (const o of [y - 21, y + 3]) { const x = this.l + 9 + (this.r - this.l - b - 12) * i / 12; if (!ort && o + 20 < this.gu && platz(x, o) > 3) ort = [x, o]; }
+        ort = ort || [this.l + 9, y - 21]; this.text(P, t, ...ort, { px: 15, farbe: ort[1] > hoehe(ort[0]) ? this.farbeOder(null) : le }); }
+      this.s.teil(P, { zug: .2, dauer: .5 });
     }
     punkt(p) {
       const x = this.X(p.x), y = this.Y(p.y), c = this.ton(0), c2 = this.ton(1), a = this.alt, P = [], id = this.s.naechste++;
@@ -136,7 +148,11 @@
         this.fuellen(P, a.x, Math.min(a.y, y), x, this.gu, c, (px, py) => { const oben = a.y + (y - a.y) * (px - a.x) / (x - a.x); return py < oben + 3 ? 0 : .08 + .62 * Math.pow(1 - (py - oben) / (this.gu - this.go), 2.2); });
       }
       for (let i = 0; i < 190; i++) { const w = i * 2.4, r = Math.sqrt(i / 190) * (p.ende ? 7.5 : 5); P.push(x + Math.cos(w) * r, y + Math.sin(w) * r, 4, 0, 0, 0, ...c2, 1, 1.7); }
-      if (p.ende) this.text(P, p.anzeige, this.r, y - 42, { px: 26, gew: 800, farbe: c2, aus: 'rechts' });
+      const spur = this.spur = a ? [...(this.spur || []), [x, y]] : [[x, y]];
+      if (p.ende) {   // die Zahl steht über der Linie, nie auf ihr: höchster Punkt der Linie im Bereich des Textes
+        const li = this.r - this.breite(p.anzeige, 26, 800) - 8; let oben = y; for (let i = 1; i < spur.length; i++) { const [xa, ya] = spur[i - 1], [xb, yb] = spur[i]; if (xb < li) continue; oben = Math.min(oben, yb, xa < li ? ya + (yb - ya) * (li - xa) / (xb - xa) : ya); }
+        this.text(P, p.anzeige, this.r, Math.max(this.go - 44, oben - 42), { px: 26, gew: 800, farbe: c2, aus: 'rechts' }); this.stufenSchreiben();
+      }
       this.s.teil(P, { id, zug: .45, dauer: .8, reihe: (q, i) => a ? (q[i] - a.x) / (x - a.x) : 0 });
       this.alt = { x, y }; this.treffer.push({ id, name: p.name || String(p.x), wert: p.gross || p.anzeige, info: p.info, d: (X) => Math.abs(X - x) });
     }

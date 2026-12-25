@@ -54,7 +54,7 @@
     ende(s, dt) {
       const gl = this.gl, hell = s.hell; gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(this.leer);
       const S = this.st, px = (z) => [1 / z.w, 1 / z.h], fliegt = s.zeit < (s.fertigUm || 0) || s.knall > .01; this.flug += ((fliegt ? 1 : 0) - this.flug) * Math.min(1, dt * (fliegt ? 8 : 2.4));
-      const un = s.fest && s.scharfMix > .01, F = s.scharfOrt2 || [0, 0, 0], objektiv = (u) => { gl.uniform4f(u.uF, F[0], F[1], F[2], un ? s.scharfMix : 0); gl.uniform4f(u.uG, s.mitte[0], s.mitte[1], s.weit * s.zoom, s.hell ? 0 : s.dunkler || 0); gl.uniform2f(u.uW, s.W, s.H); };
+      const un = s.fest && s.scharfMix > .01, F = s.scharfOrt2 || [0, 0, 0], objektiv = (u) => { gl.uniform4f(u.uF, F[0], F[1], F[2], un ? s.scharfMix : 0); gl.uniform4f(u.uG, s.mitte[0] + s.schub, s.mitte[1], s.weit * s.zoom, s.hell ? 0 : s.dunkler || 0); gl.uniform2f(u.uW, s.W, s.H); };
       if (un) this.lauf(this.objektiv, this.ob, [this.szene, this.szene, this.szene, this.szene, this.szene, this.szene.dt], (u) => { gl.uniform2f(u.uS, 1 / this.w, 1 / this.h); gl.uniform4f(u.uP, 13 * s.dpr, 0, 0, 0); objektiv(u); });
       if (!hell) {
         this.lauf(this.hell, S[0], [this.szene], (u) => { gl.uniform2f(u.uS, ...px(this.szene)); gl.uniform4f(u.uP, s.fest ? .84 : .56, .2, 0, 0); });
